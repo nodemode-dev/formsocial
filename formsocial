@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+case "${1:-}" in
+  "") ;;
+  *) exec go run ./cmd/formsocial "$@" ;;
+esac
+
+[ -d web/node_modules ] || { echo "STOP: the web client packages are missing. Run ./formsocial_oc_install first"; exit 1; }
+
+pids=()
+stop() {
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+}
+trap stop EXIT INT TERM
+
+echo "server      http://127.0.0.1:8760  (data in ./data)"
+echo "dev client  http://localhost:5760  (open this one)"
+
+go run ./cmd/formsocial serve &
+pids+=("$!")
+(cd web && npm run dev) &
+pids+=("$!")
+
+wait -n

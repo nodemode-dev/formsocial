@@ -4,3 +4,9 @@ https://github.com/nodemode-dev/formsocial
 
 This product is licensed under the GNU General Public License v3.0 (SPDX GPL-3.0-only, see LICENSE).
 Third-party work it comes to carry keeps its own licence and is listed here before it is added.
+
+Third-party material:
+
+- modernc.org/sqlite and what it brings, BSD-3-Clause and MIT, linked into the server.
+
+Every dependency and what it obliges is listed in LICENSES.md.
