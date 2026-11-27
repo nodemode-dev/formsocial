@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="studio-dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>FormSocial</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("formsocial.theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html { background: #0b0b0d; color-scheme: dark; }
+      html[data-theme="paper-light"] { background: #f4f3ef; color-scheme: light; }
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="overlay-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+:root {
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-rail: 200;
+  --z-dock: 300;
+  --z-popover: 500;
+  --z-dialog: 700;
+  --z-toast: 900;
+  --z-debug: 1000;
+}
+
+#overlay-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-popover);
+}
+
+#overlay-root > * {
+  pointer-events: auto;
+}
