@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "formsocial": {
+      "type": "http",
+      "url": "${FORMSOCIAL_MCP_URL:-http://127.0.0.1:8760}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FORMSOCIAL_MCP_TOKEN}"
+      }
+    }
+  }
+}
