@@ -11,8 +11,14 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/config"
 	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/events"
+	"github.com/nodemode-dev/formsocial/internal/account"
+	"github.com/nodemode-dev/formsocial/internal/importer"
 	"github.com/nodemode-dev/formsocial/internal/job"
+	"github.com/nodemode-dev/formsocial/internal/media"
+	"github.com/nodemode-dev/formsocial/internal/post"
+	"github.com/nodemode-dev/formsocial/internal/script"
 	"github.com/nodemode-dev/formsocial/internal/secrets"
+	"github.com/nodemode-dev/formsocial/internal/settings"
 	"github.com/nodemode-dev/formsocial/internal/static"
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
@@ -48,6 +54,49 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 		events.Module(hub),
 		job.Module(queue),
 	}
+	fail := func(err error) (*app.Deps, []app.Module, error) {
+		st.Close()
+		return nil, nil, err
+	}
+
+	settingsSvc, err := settings.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Settings = settingsSvc
+	accountSvc, err := account.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Accounts = accountSvc
+	postSvc, err := post.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Posts = postSvc
+	mediaSvc, err := media.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Media = mediaSvc
+	scriptSvc, err := script.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Scripts = scriptSvc
+	importSvc, err := importer.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Importer = importSvc
+	modules = append(modules,
+		settings.Module(settingsSvc),
+		account.Module(accountSvc),
+		post.Module(postSvc),
+		media.Module(mediaSvc),
+		script.Module(scriptSvc),
+		importer.Module(importSvc),
+	)
 
 	modules = append(modules, static.Module())
 	return deps, modules, nil
