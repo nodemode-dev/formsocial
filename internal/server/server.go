@@ -10,17 +10,23 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/auth"
 	"github.com/nodemode-dev/formsocial/internal/config"
 	"github.com/nodemode-dev/formsocial/internal/contract"
+	"github.com/nodemode-dev/formsocial/internal/dockapi"
+	"github.com/nodemode-dev/formsocial/internal/elevenlabs"
 	"github.com/nodemode-dev/formsocial/internal/events"
 	"github.com/nodemode-dev/formsocial/internal/account"
 	"github.com/nodemode-dev/formsocial/internal/importer"
 	"github.com/nodemode-dev/formsocial/internal/job"
+	"github.com/nodemode-dev/formsocial/internal/mcp"
 	"github.com/nodemode-dev/formsocial/internal/media"
 	"github.com/nodemode-dev/formsocial/internal/post"
+	"github.com/nodemode-dev/formsocial/internal/render"
+	"github.com/nodemode-dev/formsocial/internal/review"
 	"github.com/nodemode-dev/formsocial/internal/script"
 	"github.com/nodemode-dev/formsocial/internal/secrets"
 	"github.com/nodemode-dev/formsocial/internal/settings"
 	"github.com/nodemode-dev/formsocial/internal/static"
 	"github.com/nodemode-dev/formsocial/internal/store"
+	"github.com/nodemode-dev/formsocial/internal/voice"
 )
 
 func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, log *slog.Logger) (*app.Deps, []app.Module, error) {
@@ -97,6 +103,43 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 		script.Module(scriptSvc),
 		importer.Module(importSvc),
 	)
+
+	speechSvc, err := elevenlabs.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Speech = speechSvc
+	voiceSvc, err := voice.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Voice = voiceSvc
+	renderSvc, err := render.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Rendering = renderSvc
+	reviewSvc, err := review.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Reviews = reviewSvc
+	modules = append(modules,
+		elevenlabs.Module(speechSvc),
+		voice.Module(voiceSvc),
+		render.Module(renderSvc),
+		review.Module(reviewSvc),
+	)
+
+	mcpSvc, err := mcp.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	dockSvc, err := dockapi.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	modules = append(modules, mcp.Module(mcpSvc), dockapi.Module(dockSvc))
 
 	modules = append(modules, static.Module())
 	return deps, modules, nil
