@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "formsocial": {
+      "serverUrl": "http://127.0.0.1:8760/mcp",
+      "headers": {
+        "Authorization": "Bearer fsl_replace_with_your_token"
+      }
+    }
+  }
+}
