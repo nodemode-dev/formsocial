@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+echo "== 1 of 2: web client"
+[ -d web/node_modules ] || (cd web && npm install --no-audit --no-fund)
+(cd web && npm run build)
+
+echo "== 2 of 2: binary"
+mkdir -p bin
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/formsocial ./cmd/formsocial
+
+echo "Built bin/formsocial ($(./bin/formsocial version)). Run it with: ./bin/formsocial"
