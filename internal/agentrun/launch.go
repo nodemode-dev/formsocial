@@ -1,0 +1,151 @@
+package agentrun
+
+import (
+	"context"
+	"net/http"
+	"os"
+	"strings"
+
+	"github.com/nodemode-dev/formsocial/internal/agentlookup"
+	"github.com/nodemode-dev/formsocial/internal/httpx"
+	"github.com/nodemode-dev/formsocial/internal/store"
+)
+
+var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "ollama"}
+
+func launch(argv []string) []string { return agentlookup.StartArgv(argv, nil, "") }
+
+func failed(err error) error {
+	return httpx.Fail(http.StatusBadRequest, "terminal_failed", "The terminal did not start: "+err.Error()+".")
+}
+
+func (s *Service) Open(ctx context.Context, userID, kind, prompt, resume string, cols, rows int) (*Session, error) {
+	switch kind {
+	case "", "shell":
+		return s.openShell(userID, cols, rows)
+	case "claude":
+		return s.openClaude(ctx, userID, prompt, resume, cols, rows)
+	case "codex", "cursor", "antigravity":
+		return s.openAgent(ctx, userID, kind, cols, rows)
+	case "ollama":
+		return s.openOllama(ctx, userID, cols, rows)
+	}
+	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity or ollama.")
+}
+
+func (s *Service) openShell(userID string, cols, rows int) (*Session, error) {
+	cwd, err := s.workFolder(userID)
+	if err != nil {
+		return nil, err
+	}
+	sess, err := s.Terms.Open(userID, "", "shell", cwd, nil, s.childEnv(""), cols, rows)
+	if err != nil {
+		return nil, failed(err)
+	}
+	return sess, nil
+}
+
+func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string, cols, rows int) (*Session, error) {
+	extra := []string{}
+	title := "Claude Code"
+	if resume != "" {
+		extra = append(extra, "--resume", resume)
+		title = "Claude Code (from Chat)"
+	} else if prompt != "" {
+		extra = append(extra, prompt)
+	}
+	found := s.findProgram("claude")
+	if found.State != "runs" {
+		return nil, httpx.Fail(http.StatusBadRequest, "claude_missing", said(found))
+	}
+	cwd, err := s.workFolder(userID)
+	if err != nil {
+		return nil, err
+	}
+	token, revoke, err := s.tabToken(ctx, userID, "Claude Code tab in FormSocial")
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := tabConfigFile(s.d.Config.DataDir, store.NewID(), s.EngineURL(), token)
+	if err != nil {
+		revoke()
+		return nil, err
+	}
+	end := func() {
+		revoke()
+		_ = os.Remove(cfg)
+	}
+	argv := launch(append([]string{found.Path, "--mcp-config", cfg, "--allowedTools", ToolPrefix, "--append-system-prompt", Note}, extra...))
+	sess, err := s.Terms.Open(userID, title, "claude", cwd, argv, s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
+	sess.OnClose(end)
+	return sess, nil
+}
+
+func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows int) (*Session, error) {
+	found := s.findProgram(kind)
+	if found.State != "runs" {
+		return nil, httpx.Fail(http.StatusBadRequest, "agent_missing", said(found))
+	}
+	cwd, err := s.workFolder(userID)
+	if err != nil {
+		return nil, err
+	}
+	title := agentlookup.Programs[kind].Title
+	argv := []string{found.Path}
+	if kind == "codex" {
+		argv = append(argv, codexArgs(s.EngineURL())...)
+	}
+	if kind == "cursor" {
+		if _, err := cursorConfig(cwd); err != nil {
+			return nil, failed(err)
+		}
+	}
+	token, revoke, err := s.tabToken(ctx, userID, title+" tab in FormSocial")
+	if err != nil {
+		return nil, err
+	}
+	end := revoke
+	if kind == "antigravity" {
+		own, err := antigravityFolder(s.d.Config.DataDir, store.NewID())
+		if err == nil {
+			_, err = antigravityConfig(own, s.EngineURL(), token)
+		}
+		if err != nil {
+			revoke()
+			_ = os.RemoveAll(own)
+			return nil, failed(err)
+		}
+		cwd = own
+		end = func() {
+			revoke()
+			antigravityForget(own, token)
+		}
+	}
+	sess, err := s.Terms.Open(userID, title, kind, cwd, launch(argv), s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
+	sess.OnClose(end)
+	return sess, nil
+}
+
+func (s *Service) ClaudeOpen(ctx context.Context, userID, prompt, tab string, fresh bool, resume string, cols, rows int) (*Session, bool, error) {
+	prompt = strings.TrimSpace(prompt)
+	running := s.Terms.RunningClaude(userID)
+	if named := s.Terms.Get(userID, tab); named != nil && named.Kind == "claude" && named.Snapshot().Alive {
+		running = named
+	}
+	if running != nil && !fresh && resume == "" {
+		if prompt != "" {
+			running.Write([]byte(prompt + "\r"))
+		}
+		return running, false, nil
+	}
+	sess, err := s.openClaude(ctx, userID, prompt, resume, cols, rows)
+	return sess, true, err
+}
