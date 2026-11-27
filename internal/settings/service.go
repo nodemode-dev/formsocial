@@ -27,6 +27,8 @@ var allowed = map[string]bool{
 	contract.SettingDictionary:   true,
 	contract.SettingOutsideAgent: true,
 	"voice.dictionary_rules":     true,
+	"agents.remote_terminals":    true,
+	"ollama.model":               true,
 	"ui.theme":                   true,
 	"ui.accent":                  true,
 }
