@@ -444,7 +444,13 @@ export class Workspace implements Hub {
     const beats = sortedBeats(s).map((b) => (b.id === beatId ? { ...b, line } : b));
     try {
       const saved = await load.saveScript(s, beats);
+      const had = s.beats.find((b) => b.id === beatId)?.take_id ?? '';
+      const lost = !!had && !saved.beats.find((b) => b.id === beatId)?.take_id;
       if (this.st.script?.id === saved.id) { this.st.script = saved; this.paintScript(); }
+      if (lost) {
+        this.ctx.toast('The line changed, so its chosen take no longer fits. Make a new take for this beat.', 'info');
+        void this.refreshTakes();
+      }
       void this.loadScripts();
       return true;
     } catch (e) {
