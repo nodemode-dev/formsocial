@@ -81,19 +81,22 @@ export function homeView(): View {
     if (!root) return;
     const r = root;
     const today = new Date();
-    const lists = await Promise.all(STATUSES.map((s) => safe<Counted>(`${ROUTES.posts}?status=${s.st}&limit=200`)));
+    const [sum, inReview, sched] = await Promise.all([
+      safe<{ statuses: Record<PostStatus, number> }>(`${ROUTES.posts}/summary`),
+      safe<Counted>(`${ROUTES.posts}?status=in_review&limit=200`),
+      safe<Counted>(`${ROUTES.posts}?status=scheduled&limit=200`),
+    ]);
+    const lists: Array<Counted | null> = [sum && { posts: [], next: '' }, inReview, null, sched];
     let todayOut = 0;
-    STATUSES.forEach((s, i) => {
-      const out = lists[i];
+    STATUSES.forEach((s) => {
       const tile = q(r, `.fs-stat[data-st="${s.st}"]`);
-      const n = out?.posts.length ?? 0;
-      setText(q(tile, '.fs-stat-count'), out?.next ? `${n}+` : String(n));
+      setText(q(tile, '.fs-stat-count'), sum ? String(sum.statuses[s.st] ?? 0) : '0');
       if (s.st === 'scheduled') {
-        todayOut = (out?.posts ?? []).filter((p) => sameDay(p.publish_at, today)).length;
+        todayOut = (sched?.posts ?? []).filter((p) => sameDay(p.publish_at, today)).length;
         setText(q(tile, '.fs-stat-sub'), todayOut ? `${todayOut} ${todayOut === 1 ? 'goes' : 'go'} out today` : s.sub);
       }
     });
-    const review = lists[1]?.posts.length ?? 0;
+    const review = sum ? (sum.statuses.in_review ?? 0) : (inReview?.posts.length ?? 0);
     const parts: string[] = [];
     if (review) parts.push(`${review} ${review === 1 ? 'post waits' : 'posts wait'} for review.`);
     if (todayOut) parts.push(`${todayOut} ${todayOut === 1 ? 'goes' : 'go'} out today.`);
