@@ -85,11 +85,15 @@ func (s *Service) check(ctx context.Context, accountID string) (checked, error) 
 				updated.Handle = handle
 			}
 		}
-		msg = fmt.Sprintf("%s accepted the sign-in", info.Name)
-		if handle != "" {
-			msg += " for " + handle
+		if len(info.Fields) == 0 && !info.OAuth {
+			msg = fmt.Sprintf("%s is posted to by hand, so there is no sign-in to check. FormSocial prepares the text and the file and you post them yourself.", info.Name)
+		} else {
+			msg = fmt.Sprintf("%s accepted the sign-in", info.Name)
+			if handle != "" {
+				msg += " for " + handle
+			}
+			msg += ". This account can post."
 		}
-		msg += ". This account can post."
 		if handle != "" && a.Handle != "" && !sameHandle(handle, a.Handle) {
 			msg += fmt.Sprintf(" %s says the account is %s, but it is saved as %s. Change the saved handle if that is wrong.", info.Name, handle, a.Handle)
 		}
