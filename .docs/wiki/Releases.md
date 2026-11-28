@@ -12,7 +12,7 @@ Branch `feat/publish-0.3.0`.
 - 19 new MCP tools (67 in all), including `people_list` for finding a reviewer, and two new sub-skills in the `formsocial-harness` pack, publishing and recipes-and-hooks. See [[Agents-and-MCP]].
 - Migration `0002_publish.sql`.
 - Fixes to problems found by running 0.2.0 end to end: the models list with no key, script status following its sound, a whole-script read that can replace chosen takes and an estimate before it, a stale-screen check on status changes, post lists that fill their texts and clips, a posts summary, re-imports that keep scripts edited in the app, a user lookup by id, and a render that reports nothing changed.
-- Not done: nothing was run against a real platform, a real receiver or a real GitHub. Several platform facts are unconfirmed and listed on [[Publishing-Platforms]]. A pending Instagram or Threads post has no confirmed way to finish itself. There is no recipe delete tool and no way for an agent to create hooks.
+- Not done: nothing was run against a real platform, a real receiver or a real GitHub. Several platform facts are unconfirmed and listed on [[Publishing-Platforms]]. A pending Instagram or Threads post is finished with Check again in the history; it does not finish on its own. There is no recipe delete tool and no way for an agent to create hooks.
 
 ## 0.2.0 · the working app
 
