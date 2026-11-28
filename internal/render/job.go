@@ -33,6 +33,7 @@ func (s *Service) runJob(ctx context.Context, job contract.Job, report func(floa
 		s.mark(p.RenderID, "failed", msg, "")
 		return nil, err
 	}
+	s.keepPrint(p.RenderID, p.Print)
 	s.mark(p.RenderID, "ready", "", res.Render.OutputAssetID)
 	if r, err := s.getRender(context.Background(), p.RenderID); err == nil {
 		res.Render = r

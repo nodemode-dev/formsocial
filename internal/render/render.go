@@ -18,6 +18,7 @@ type payload struct {
 	PostID        string       `json:"post_id"`
 	SourceAssetID string       `json:"source_asset_id"`
 	Mix           contract.Mix `json:"mix"`
+	Print         string       `json:"print,omitempty"`
 }
 
 type result struct {
@@ -140,7 +141,7 @@ func (s *Service) RenderAsset(ctx context.Context, postID, sourceAssetID string)
 	if err != nil {
 		return contract.Job{}, err
 	}
-	j, err := s.d.Services.Jobs.Enqueue(ctx, jobKind, payload{RenderID: id, PostID: postID, SourceAssetID: sourceAssetID, Mix: m})
+	j, err := s.d.Services.Jobs.Enqueue(ctx, jobKind, payload{RenderID: id, PostID: postID, SourceAssetID: sourceAssetID, Mix: m, Print: s.print(ctx, m, sourceAssetID)})
 	if err != nil {
 		_, _ = s.d.Store.Write.ExecContext(context.Background(), `UPDATE renders SET status = 'failed', error = ?, finished_at = ? WHERE id = ?`, "The render could not be queued.", store.Now(), id)
 		return contract.Job{}, err

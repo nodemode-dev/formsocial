@@ -56,14 +56,15 @@ func (s *Service) routes(r *httpx.Router) {
 		return nil
 	})
 	handle("POST "+base+"/posts/{id}", func(w http.ResponseWriter, req *http.Request) error {
-		jobs, err := s.RenderPost(req.Context(), req.PathValue("id"))
-		if err != nil && len(jobs) == 0 {
+		force, err := readForce(w, req)
+		if err != nil {
 			return err
 		}
-		if jobs == nil {
-			jobs = []contract.Job{}
+		jobs, same, err := s.renderPostUnlessSame(req.Context(), req.PathValue("id"), force)
+		if err != nil && len(jobs) == 0 && len(same) == 0 {
+			return err
 		}
-		out := map[string]any{"jobs": jobs, "error": ""}
+		out := map[string]any{"jobs": jobs, "unchanged": same, "error": ""}
 		if err != nil {
 			out["error"] = err.Error()
 		}
@@ -71,6 +72,20 @@ func (s *Service) routes(r *httpx.Router) {
 		return nil
 	})
 	handle("POST "+base+"/posts/{id}/assets/{assetId}", func(w http.ResponseWriter, req *http.Request) error {
+		force, err := readForce(w, req)
+		if err != nil {
+			return err
+		}
+		if !force {
+			r, same, err := s.unchanged(req.Context(), req.PathValue("id"), req.PathValue("assetId"))
+			if err != nil {
+				return err
+			}
+			if same {
+				httpx.JSON(w, http.StatusOK, unchangedView{Render: r, Unchanged: true, Note: unchangedNote})
+				return nil
+			}
+		}
 		j, err := s.RenderAsset(req.Context(), req.PathValue("id"), req.PathValue("assetId"))
 		if err != nil {
 			return err
