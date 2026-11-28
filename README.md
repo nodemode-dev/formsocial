@@ -18,7 +18,7 @@
 - **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
 - **Audio** · timed voice-over scripts, voices from your own ElevenLabs library, takes fitted to each line's window with overruns flagged, sound effects, music, a mix with ducking and one loudness target, and a render that puts the audio into every size of a clip without re-encoding the video.
 - **Review** · request, approve or send back, threaded comments, and one markdown file of every script for review.
-- **Agents** · a dock with terminals and Claude Code (the default), Codex, Cursor, Antigravity and Ollama, an MCP server with 67 tools over HTTP and stdio, and the `formsocial-harness` skills pack.
+- **Agents** · a dock with terminals and Claude Code (the default), Codex, Cursor, Antigravity and Ollama, an MCP server with 69 tools over HTTP and stdio, and the `formsocial-harness` skills pack.
 - **Publish** · one connector per platform: X (free compose link, or the paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off. A plan that names every problem before anything goes out, dry runs, a confirm before each real post, and a history.
 - **Recipes and webhooks** · a step graph that runs on a trigger (a post approved, a render ready, a GitHub release, a schedule, an incoming hook), six built-in recipes, and signed webhooks in and out with a delivery log.
 - **Importers** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit.

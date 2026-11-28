@@ -36,7 +36,7 @@ A tab token (from the dock) may call every tool. A token made in Settings may al
 
 It writes `~/.claude.json` for Claude Code, `~/.codex/config.toml` for Codex, `~/.cursor/mcp.json` for Cursor and `~/.gemini/config/mcp_config.json` for Antigravity. The files hold the variable names, not the token. Antigravity's documentation does not say whether variables are expanded, so its entry uses the stdio form.
 
-## The 67 tools
+## The 69 tools
 
 34 read-only and 33 that change something. `references/tools.md` in the skills pack has every argument.
 
@@ -48,10 +48,10 @@ It writes `~/.claude.json` for Claude Code, `~/.codex/config.toml` for Codex, `~
 | Review | `reviews_queue`, `comments_list`, `review_export`, `review_request`, `review_decide`, `comment_add`, `comment_resolve`, `people_list` |
 | Jobs | `job_get`, `job_wait` |
 | Publishing | `connectors_list`, `publish_plan`, `publications_list`, `publication_get`, `links_status`, `publish_variant`, `publish_post`, `account_check` |
-| Recipes and hooks | `recipes_list`, `recipe_get`, `recipe_step_kinds`, `runs_list`, `run_get`, `hooks_list`, `recipe_save`, `recipe_set_enabled`, `recipe_run`, `hook_send_test` |
+| Recipes and hooks | `recipes_list`, `recipe_get`, `recipe_step_kinds`, `runs_list`, `run_get`, `hooks_list`, `recipe_save`, `recipe_set_enabled`, `recipe_delete`, `recipe_run`, `hook_send_test`, `hook_create` |
 | Imports | `import_vo_scripts`, `import_social_folder`, `import_post_kit` |
 
-The four generators spend credits. `publish_variant` and `publish_post` default to a dry run, and `dry_run` must be set to false for a real post. Owner only: the three imports, `account_check`, `recipe_save`, `recipe_set_enabled` and `hook_send_test`. There is no tool to delete a post or recipe, to create or edit a hook, or to read any secret.
+The four generators spend credits. `publish_variant` and `publish_post` default to a dry run, and `dry_run` must be set to false for a real post. Owner only: the three imports, `account_check`, `recipe_save`, `recipe_set_enabled`, `recipe_delete`, `hook_send_test` and `hook_create`. There is no tool to delete a post, to edit or delete a hook, or to read a secret after it was made.
 
 ## The skills pack
 
