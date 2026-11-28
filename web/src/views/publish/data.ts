@@ -68,13 +68,15 @@ export const load = {
     const [a, s] = await Promise.all(['approved', 'scheduled'].map((st) => api.get<{ posts: Post[] }>(`${ROUTES.posts}?status=${st}&with=variants,assets&limit=200`)));
     return [...(s?.posts ?? []), ...(a?.posts ?? [])];
   },
-  recent: (limit: number) => api.get<{ posts: Post[] }>(`${ROUTES.posts}?status=published&limit=${limit}`).then((r) => r.posts),
+  recentPublications: (limit: number) => api.get<{ publications: Publication[] }>(`${PUB}/publications?limit=${limit}`).then((r) => r.publications),
 };
 
 export const act = {
   publishVariant: (id: string, dryRun: boolean) => api.post<{ id: string }>(`${PUB}/variants/${enc(id)}`, dryRun ? { dry_run: true } : {}),
   publishPost: (id: string) => api.post<{ jobs: Array<{ id: string }>; skipped: string[] }>(`${PUB}/posts/${enc(id)}`, {}),
   check: (id: string) => api.post<CheckResult>(`${PUB}/accounts/${enc(id)}/check`),
+  posted: (id: string, url: string) => api.post<Publication>(`${PUB}/publications/${enc(id)}/posted`, { url }),
+  checkAgain: (id: string) => api.post<Publication>(`${PUB}/publications/${enc(id)}/check`),
   oauth: (id: string) => api.post<{ url: string; redirect_uri: string }>(`${OAUTH}/${enc(id)}/start`),
   addAccount: (body: { platform: string; handle: string; label: string; meta: Record<string, string> }) => api.post<{ account: Account }>(ROUTES.accounts, body),
   editAccount: (id: string, body: { handle: string; label: string; meta: Record<string, string> }) => api.patch<{ account: Account }>(`${ROUTES.accounts}/${enc(id)}`, body),
