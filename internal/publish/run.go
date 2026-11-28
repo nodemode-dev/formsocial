@@ -16,10 +16,7 @@ func (s *Service) credential(ctx context.Context, info contract.ConnectorInfo, a
 	cred, err := s.d.Services.Accounts.Credential(ctx, a.ID)
 	var f *httpx.Failure
 	if errors.As(err, &f) && f.Code == "no_credential" {
-		if len(info.Fields) == 0 {
-			return map[string]string{}, nil
-		}
-		return nil, fmt.Errorf("the %s account %s has no sign-in details yet. Add them under Accounts, then try again.", info.Name, handleOf(a))
+		return map[string]string{}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -90,8 +87,8 @@ func (s *Service) run(ctx context.Context, pub *contract.Publication, in payload
 	}
 	res, cerr := p.Conn.Publish(ctx, req)
 	bg := context.WithoutCancel(ctx)
-	if res.Credential != nil {
-		if err := s.d.Services.Accounts.SetCredential(bg, acct.ID, res.Credential); err != nil {
+	if len(res.Credential) > 0 {
+		if err := s.d.Services.Accounts.SetCredential(bg, acct.ID, mergeCredential(cred, res.Credential)); err != nil {
 			s.d.Log.Warn("could not store a refreshed credential", "account", acct.ID, "err", err)
 		}
 	}

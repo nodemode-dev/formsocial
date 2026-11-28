@@ -56,8 +56,8 @@ func (s *Service) check(ctx context.Context, accountID string) (checked, error) 
 	}
 	handle, fresh, cerr := conn.Check(ctx, a, cred, s.client())
 	bg := context.WithoutCancel(ctx)
-	if fresh != nil {
-		if err := accounts.SetCredential(bg, a.ID, fresh); err != nil {
+	if len(fresh) > 0 {
+		if err := accounts.SetCredential(bg, a.ID, mergeCredential(cred, fresh)); err != nil {
 			s.d.Log.Warn("could not store a refreshed credential", "account", a.ID, "err", err)
 		}
 	}
