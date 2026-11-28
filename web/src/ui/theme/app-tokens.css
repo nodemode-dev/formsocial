@@ -1,0 +1,32 @@
+:root {
+  --fs-titlebar-h: 40px;
+  --fs-tabs-h: 32px;
+  --fs-status-h: 28px;
+  --fs-nav-w: 232px;
+  --fs-nav-mini-w: 64px;
+  --fs-inspector-w: 308px;
+  --fs-page-max: 1180px;
+  --fs-tabs-row: 0px;
+  --ft-dock-h: 0px;
+  --z-toast: 3000;
+
+  --fs-st-draft: var(--text-muted);
+  --fs-st-review: var(--accent-ink);
+  --fs-st-changes: color-mix(in srgb, var(--warn) 78%, var(--text-primary));
+  --fs-st-approved: color-mix(in srgb, var(--ok) 70%, var(--text-primary));
+  --fs-st-scheduled: #3b82f6;
+  --fs-st-published: var(--ok);
+  --fs-st-failed: var(--danger-soft);
+  --fs-st-archived: var(--text-muted);
+}
+
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) { --ft-dock-h: min(var(--ft-dock-size, 280px), 70vh); }
+:root[data-ft-dock="open"][data-ft-dock-side="right"] { --ft-dock-w: min(var(--ft-dock-wsize, 420px), 60vw); }
+
+.fs-menu, .fs-dd-pop, .fs-flyout, .fs-search-pop, .fs-pop {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
