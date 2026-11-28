@@ -121,7 +121,6 @@ export class HandoffSection {
       const saved = await act.posted(p.id, url);
       this.s.putPub(saved);
       this.done.add(p.variant_id);
-      this.s.ctx.toast(`The ${name} text is marked as published.`);
       this.onPosted(saved);
       this.paint();
     } catch (e) {
