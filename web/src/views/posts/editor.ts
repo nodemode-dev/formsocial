@@ -7,7 +7,7 @@ import type { ViewContext } from '../../ui/frame/api';
 import { ClipStrip } from './clips';
 import { fillOptions } from './library';
 import { stopAll } from './media';
-import { MOVE_LABEL, NEXT, STATUS_LABEL, allPosts, apps, debounce, emptyHtml, fromLocalInput, grow, growAll, isStatus, rememberDetail, sentence, toLocalInput, when } from './shared';
+import { MOVE_LABEL, NEXT, STATUS_LABEL, apps, debounce, summary, emptyHtml, fromLocalInput, grow, growAll, isStatus, rememberDetail, sentence, toLocalInput, when } from './shared';
 import { Variants } from './variants';
 
 type Field = 'title' | 'app_id' | 'series' | 'caption';
@@ -100,9 +100,9 @@ export class Editor {
   async load(): Promise<void> {
     await this.refresh(true);
     void apps().then((list) => { fillOptions(this.appSel, 'No app', list.map((a) => ({ v: a.id, t: a.name }))); if (this.post) setValue(this.appSel, this.post.app_id); });
-    void allPosts().then((ps) => {
+    void summary().then((sum) => {
       const dl = q(this.root, 'datalist');
-      const series = [...new Set(ps.map((p) => p.series).filter(Boolean))].sort();
+      const series = sum.series.map((x) => x.series).filter(Boolean);
       dl.replaceChildren(...series.map((s) => { const o = document.createElement('option'); o.value = s; return o; }));
     }).catch(() => undefined);
   }
@@ -250,7 +250,7 @@ export class Editor {
     }
     if (to === 'archived' && !(await this.ctx.confirm('Archive this post?', 'It leaves the working lists. You can bring it back to draft at any time.', 'Archive'))) return;
     try {
-      const p = await api.post<Post>(`${ROUTES.posts}/${encodeURIComponent(this.id)}/status`, { status: to });
+      const p = await api.post<Post>(`${ROUTES.posts}/${encodeURIComponent(this.id)}/status`, { status: to, rev: this.post.rev });
       this.post = { ...this.post, ...p, variants: this.post.variants ?? [], assets: this.post.assets ?? [] };
       this.paintStatus();
       this.hooks.changed(this.post);
