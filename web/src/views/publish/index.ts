@@ -55,9 +55,10 @@ function paintBanner(): void {
 async function reloadAll(): Promise<void> {
   if (!store) return;
   stale = false;
-  await Promise.all([store.loadAccounts(), store.loadSettings(), load.platforms().then((p) => accounts?.setSpecs(p)).catch(() => undefined), ready?.reload()]);
+  await Promise.all([store.loadAccounts(), store.loadSettings(), load.platforms().then((p) => accounts?.setSpecs(p)).catch(() => undefined), history?.reload()]);
+  await ready?.reload();
   syncFromQueue();
-  await history?.reload();
+  history?.paint();
   void syncDone();
 }
 
