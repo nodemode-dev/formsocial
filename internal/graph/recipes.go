@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"reflect"
 	"strings"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -86,14 +85,11 @@ func (s *Service) Save(ctx context.Context, r contract.Recipe) (contract.Recipe,
 	if len(r.Name) > 120 {
 		return r, httpx.Fail(http.StatusBadRequest, "name_too_long", "Keep the recipe name under 120 characters.")
 	}
-	strict := true
-	var old contract.Recipe
+	strict := r.Enabled
 	if r.ID != "" {
-		var err error
-		if old, err = s.Get(ctx, r.ID); err != nil {
+		if _, err := s.Get(ctx, r.ID); err != nil {
 			return r, err
 		}
-		strict = r.Enabled || old.TriggerKind != r.TriggerKind || !reflect.DeepEqual(old.Graph, r.Graph)
 	}
 	if probs := Check(r.TriggerKind, r.Graph, strict); len(probs) > 0 {
 		return r, badGraph(probs)
