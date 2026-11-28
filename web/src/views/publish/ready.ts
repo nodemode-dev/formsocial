@@ -48,9 +48,11 @@ export class ReadySection {
         if (e) e.post = p; else this.entries.set(p.id, { post: p, plan: null, error: '', busy: new Set(), msgs: new Map() });
       }
       this.order = posts.sort((a, b) => (a.publish_at || Infinity) - (b.publish_at || Infinity) || b.updated_at - a.updated_at).map((p) => p.id);
+      const first = !this.loaded;
+      if (first) await Promise.all(posts.map((p) => this.loadPlan(p.id)));
       this.loaded = true;
       this.paint();
-      await Promise.all(posts.map((p) => this.loadPlan(p.id)));
+      if (!first) await Promise.all(posts.map((p) => this.loadPlan(p.id)));
     } catch (e) {
       setText(this.err, `The posts waiting to go out did not load. ${sentence(e)}`);
       setHidden(this.err, false);
