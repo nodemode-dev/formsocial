@@ -27,7 +27,7 @@ Nothing in FormSocial has been run against a live ElevenLabs account or a live s
 - Agents: [[Agents-and-MCP]]
 - Running it for real: [[Deploying-on-a-Private-Server]]
 - History: [[Releases]]
-- Branches, pull requests, tags: [Branching](https://github.com/nodemode-dev/formsocial/blob/main/.docs/BRANCHING.md)
+- Branches, pull requests, tags: [[BRANCHING]]
 
 ## Editing this wiki
 

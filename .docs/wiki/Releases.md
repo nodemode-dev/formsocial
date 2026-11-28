@@ -1,6 +1,6 @@
 # Releases
 
-Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [Branching](https://github.com/nodemode-dev/formsocial/blob/main/.docs/BRANCHING.md). The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
+Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [[BRANCHING]]. The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
 
 ## 0.3.0 · publishing, recipes and webhooks
 
@@ -36,4 +36,4 @@ Branch `feat/scaffold-0.1.0`, merged as pull request 1.
 
 ## Related
 
-[[Home]] · [Branching](https://github.com/nodemode-dev/formsocial/blob/main/.docs/BRANCHING.md)
+[[Home]] · [[BRANCHING]]
