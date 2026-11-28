@@ -41,7 +41,7 @@ The setting is read on every call, so the person's change takes effect at once. 
 ## Which tokens can do what
 
 - A token made by FormSocial's own agent panel (a tab token) may call every tool. The person opened that panel, so the server treats its agent as acting for them.
-- A token made in Settings, Agents (an api token) always may call the 22 read-only tools, and the write tools only when the setting is Allowed.
+- A token made in Settings, Agents (an api token) always may call the read-only tools, and the write tools only when the setting is Allowed.
 - `tools/list` shows every tool to every token, so you can see what exists even when a change would be refused.
 
 ## Telling a skill problem from a server problem
