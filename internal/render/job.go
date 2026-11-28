@@ -37,6 +37,9 @@ func (s *Service) runJob(ctx context.Context, job contract.Job, report func(floa
 	s.mark(p.RenderID, "ready", "", res.Render.OutputAssetID)
 	if r, err := s.getRender(context.Background(), p.RenderID); err == nil {
 		res.Render = r
+		if h := s.d.Services.Hooks; h != nil {
+			h.Emit(ctx, contract.EventRenderReady, r)
+		}
 	}
 	s.afterReady(context.Background(), p.PostID, p.Mix.ScriptID)
 	return res, nil

@@ -102,5 +102,11 @@ func (s *Service) setStatus(ctx context.Context, id, status string, want *int) (
 		return out, err
 	}
 	s.publish(out)
+	if h := s.d.Services.Hooks; h != nil {
+		h.Emit(ctx, contract.EventPostStatus, out)
+	}
+	if r := s.d.Services.Recipes; r != nil && status == "approved" {
+		r.Fire(ctx, contract.TriggerPostApproved, id, nil)
+	}
 	return out, nil
 }
