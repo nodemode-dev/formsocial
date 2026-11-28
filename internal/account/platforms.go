@@ -35,6 +35,9 @@ func (s *Service) fieldsFor(platform string) ([]Field, bool) {
 	}
 	out := []Field{}
 	for _, f := range c.Info().Fields {
+		if f.Filled == "connector" || f.Name == "expires_at" {
+			continue
+		}
 		out = append(out, Field{Name: f.Name, Label: f.Label, Help: f.Help, Secret: f.Secret, FilledBy: f.Filled})
 	}
 	return out, true
