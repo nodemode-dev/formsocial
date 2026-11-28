@@ -112,7 +112,7 @@ export function accountsSection(ctx: ViewContext): PrefsSection {
     root.append(moved);
     const g1 = grp('Platforms');
     const plist = el('<div class="fs-list fs-set-platforms"></div>');
-    g1.append(note('Publishing to these accounts arrives in the next version of FormSocial. For now you can keep the accounts and their sign-in details ready.'), plist);
+    g1.append(note('How each platform is posted to. Checking an account, connecting by sign-in and each platform\'s setup steps are on the Publish screen.'), plist);
     const g2 = grp('Your accounts');
     const alist = el('<div class="fs-list"></div>');
     const empty = note('No accounts yet.');
@@ -137,7 +137,7 @@ export function accountsSection(ctx: ViewContext): PrefsSection {
         const p = platforms.find((x) => x.id === n.dataset.key);
         if (!p) continue;
         setText(q(n, '.fs-row-title'), `${p.name}${p.handle ? ` · ${p.handle}` : ''}`);
-        setText(q(n, '.fs-row-sub'), `Posting: ${p.posting || 'not known yet'}${p.researched ? '' : ' · not researched yet'}`);
+        setText(q(n, '.fs-row-sub'), `Posting: ${p.posting || 'not known yet'}${p.researched ? '' : ' · cannot be posted to in this build'}`);
         setDisabled(q<HTMLButtonElement>(n, '[data-act="add"]'), !owner);
       }
       patchList(alist, accounts, {
