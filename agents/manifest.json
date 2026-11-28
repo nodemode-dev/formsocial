@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.2.0",
+  "app_version": "0.3.0",
   "mcp": {
     "tools": [
       "account_check",
