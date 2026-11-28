@@ -24,7 +24,7 @@
 .fs-audio-head-text { min-width: 0; }
 .fs-audio-head .fs-page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-audio-head-sub { display: flex; align-items: center; gap: var(--space-3); min-height: 24px; }
-.fs-audio-head-sub .fs-link { max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+.fs-audio-head-sub .fs-link { order: 1; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
 .fs-audio-head-sub .fs-link:disabled { color: var(--text-muted); cursor: default; text-decoration: none; }
 .fs-audio-credits { display: grid; gap: 5px; flex: none; width: 250px; min-height: 52px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-lg); background: var(--surface-2); }
 .fs-audio-credits-left { overflow: hidden; color: var(--text-primary); font-size: var(--fs-12); text-overflow: ellipsis; white-space: nowrap; }
