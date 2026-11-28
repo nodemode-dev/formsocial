@@ -1,4 +1,5 @@
 import type { Voice } from '../../api/types';
+import { Dialog } from '../../ui/kit/dialogs';
 import { enhanceSelect } from '../../ui/kit/dropdown';
 import { el, q, setChecked, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
@@ -118,6 +119,11 @@ export class Header {
       this.modelSel.replaceChildren(...nodes.map((m) => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; return o; }));
     }
     if (this.modelSel.value !== cur) this.modelSel.value = cur;
+    const group = this.modelSel.parentElement;
+    let mark = group?.querySelector<HTMLElement>('[data-k="models-note"]') ?? null;
+    if (group && !mark) { mark = el('<span class="fs-note" data-k="models-note">built-in list, add a key to see yours</span>'); group.append(mark); }
+    const builtIn = st.modelsSource === 'built_in';
+    if (mark && mark.style.visibility !== (builtIn ? 'visible' : 'hidden')) mark.style.visibility = builtIn ? 'visible' : 'hidden';
   }
 
   paint(job: { progress: number; note: string } | null): void {
@@ -170,5 +176,61 @@ export class Header {
     const s = this.hub.st.script;
     const lines = s ? sortedBeats(s).filter((b) => spokenLine(b.line)) : [];
     return { chars: lines.reduce((n, b) => n + chars(b.line), 0), lines: lines.length };
+  }
+}
+
+export interface ReadEstimate { characters: number; beats: number; credits_left: number; voice_id: string; voice_name: string; model_id: string; can_run: boolean; problems: string[] }
+
+export class VoiceAllDialog extends Dialog {
+  private readonly facts = el('<dl class="fs-kv"></dl>');
+  private readonly problems = el('<div></div>');
+  private readonly fix = el<HTMLButtonElement>('<button class="fs-btn fs-btn-sm" type="button"></button>');
+  private readonly replace = el<HTMLInputElement>('<input type="checkbox">');
+  private readonly extra = el('<p class="fs-note"></p>');
+  private readonly ok: HTMLButtonElement;
+  private resolve: ((v: { replace: boolean } | null) => void) | null = null;
+  private fixRun: () => void = () => undefined;
+  private static one: VoiceAllDialog | null = null;
+  static shared(): VoiceAllDialog { VoiceAllDialog.one ??= new VoiceAllDialog(); return VoiceAllDialog.one; }
+
+  constructor() {
+    super('Voice the whole script?', 480);
+    const check = el('<label class="fs-check"></label>');
+    check.append(this.replace, document.createTextNode('Replace the chosen takes'));
+    this.body.append(this.facts, this.problems, this.fix, check, this.extra);
+    this.fix.addEventListener('click', () => { const run = this.fixRun; this.finish(null); run(); });
+    this.button('Cancel', 'ghost', () => this.finish(null));
+    this.ok = this.button('Voice it', 'primary', () => this.finish({ replace: this.replace.checked }));
+    this.onClose = () => this.finish(null);
+  }
+
+  ask(est: ReadEstimate, hasChosen: boolean, extra: string, fixes: { voice: () => void; key: () => void }): Promise<{ replace: boolean } | null> {
+    const rows: Array<[string, string]> = [
+      ['Lines', est.beats.toLocaleString()],
+      ['Characters', `${est.characters.toLocaleString()}, about ${est.characters.toLocaleString()} credits`],
+      ['Credits left', est.credits_left > 0 || est.can_run ? est.credits_left.toLocaleString() : 'Not known'],
+      ['Voice', est.voice_name || est.voice_id || 'None picked'],
+      ['Model', est.model_id || 'Default model'],
+    ];
+    this.facts.replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; return [dt, dd]; }));
+    this.problems.replaceChildren(...est.problems.map((p) => { const n = el('<p class="fs-note is-error"></p>'); n.textContent = p; return n; }));
+    const needVoice = !est.voice_id && est.problems.length > 0;
+    const needKey = !needVoice && est.problems.some((p) => /\bkey\b/i.test(p));
+    this.fixRun = needVoice ? fixes.voice : needKey ? fixes.key : () => undefined;
+    setText(this.fix, needVoice ? 'Pick a voice' : needKey ? 'Open Settings' : '');
+    setHidden(this.fix, !needVoice && !needKey);
+    this.replace.checked = hasChosen;
+    setText(this.extra, extra);
+    setHidden(this.extra, !extra);
+    setDisabled(this.ok, !est.can_run);
+    this.open(est.can_run ? this.ok : needVoice || needKey ? this.fix : null);
+    return new Promise((r) => { this.resolve = r; });
+  }
+
+  private finish(v: { replace: boolean } | null): void {
+    const r = this.resolve;
+    this.resolve = null;
+    if (this.isOpen) this.close();
+    r?.(v);
   }
 }

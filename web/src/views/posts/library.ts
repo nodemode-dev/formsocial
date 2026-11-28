@@ -5,7 +5,7 @@ import { el, patchList, q, setClass, setHidden, setText, setTitle, setValue } fr
 import { icon } from '../../ui/kit/icons';
 import type { ViewContext } from '../../ui/frame/api';
 import { paintPlayer, playerBox } from './media';
-import { PLATFORM_ICON, STATUSES, STATUS_LABEL, ago, allPosts, apps, debounce, emptyHtml, isStatus, postDetail, ratio, sentence, sizeLabel } from './shared';
+import { PLATFORM_ICON, STATUSES, STATUS_LABEL, ago, apps, debounce, emptyHtml, isStatus, postDetail, ratio, rememberDetail, sentence, sizeLabel, summary } from './shared';
 
 const PAGE = 30;
 
@@ -100,6 +100,7 @@ export class Library {
   private query(after: string): string {
     const p = new URLSearchParams();
     p.set('limit', String(PAGE));
+    p.set('with', 'variants,assets');
     if (this.filters.status) p.set('status', this.filters.status);
     if (this.filters.app) p.set('app_id', this.filters.app);
     if (this.filters.series) p.set('series', this.filters.series);
@@ -160,23 +161,22 @@ export class Library {
     setText(badge, STATUS_LABEL[p.status] ?? p.status);
     setText(q(n, '[data-k="updated"]'), ago(p.updated_at));
     setTitle(q(n, '[data-k="updated"]'), new Date(p.updated_at).toLocaleString());
-    void postDetail(p.id, p.updated_at).then((d) => {
-      if (!d || !n.isConnected) return;
-      const clips = (d.assets ?? []).filter((a) => a.kind !== 'audio');
-      const first = clips[0];
-      paintPlayer(q(n, '.fs-posts-player'), first?.id ?? '', first ? ratio(first) : '4 / 5', first?.name ?? title, first?.kind ?? 'image');
-      const plats = [...new Set((d.variants ?? []).map((v) => v.platform))];
-      chips(n.querySelectorAll<HTMLElement>('.fs-posts-chips')[0] as HTMLElement, plats.map((x) => ({ k: x, t: PLATFORM_ICON[x] ?? x.toUpperCase(), title: `${(d.variants ?? []).filter((v) => v.platform === x).length} for ${x}` })), 'No variants');
-      const sizes = [...new Set(clips.map(sizeLabel))];
-      chips(q(n, '[data-k="clips"]'), sizes.map((s) => ({ k: s, t: s, title: `${clips.filter((c) => sizeLabel(c) === s).length} at ${s}` })), 'No clips');
-    }).catch(() => undefined);
+    const d = { variants: p.variants ?? [], assets: p.assets ?? [] };
+    rememberDetail({ ...p, ...d });
+    const clips = d.assets.filter((a) => a.kind !== 'audio');
+    const first = clips[0];
+    paintPlayer(q(n, '.fs-posts-player'), first?.id ?? '', first ? ratio(first) : '4 / 5', first?.name ?? title, first?.kind ?? 'image');
+    const plats = [...new Set(d.variants.map((v) => v.platform))];
+    chips(n.querySelectorAll<HTMLElement>('.fs-posts-chips')[0] as HTMLElement, plats.map((x) => ({ k: x, t: PLATFORM_ICON[x] ?? x.toUpperCase(), title: `${d.variants.filter((v) => v.platform === x).length} for ${x}` })), 'No variants');
+    const sizes = [...new Set(clips.map(sizeLabel))];
+    chips(q(n, '[data-k="clips"]'), sizes.map((s) => ({ k: s, t: s, title: `${clips.filter((c) => sizeLabel(c) === s).length} at ${s}` })), 'No clips');
   }
 
   private async loadOptions(): Promise<void> {
-    const [list, posts] = await Promise.all([apps(true), allPosts().catch(() => [] as Post[])]);
+    const [list, sum] = await Promise.all([apps(true), summary().catch(() => null)]);
     this.appNames = new Map(list.map((a: App) => [a.id, a.name]));
     fillOptions(this.appSel, 'Every app', list.map((a) => ({ v: a.id, t: a.name })));
-    const series = [...new Set(posts.map((p) => p.series).filter(Boolean))].sort();
+    const series = (sum?.series ?? []).map((x) => x.series).filter(Boolean);
     fillOptions(this.seriesSel, 'Every series', series.map((s) => ({ v: s, t: s })));
     setValue(this.appSel, this.filters.app);
     setValue(this.seriesSel, this.filters.series);

@@ -169,6 +169,15 @@ func (s *Service) VOScripts(ctx context.Context, markdownPath string) (contract.
 	for _, sc := range existing {
 		bySeq[sc.Seq] = sc
 	}
+	revs, err := s.loadRevs(ctx)
+	if err != nil {
+		return r.ImportReport, err
+	}
+	defer func() {
+		if err := s.saveRevs(ctx, revs); err != nil {
+			r.warn("The import could not remember which scripts it wrote, so the next import may overwrite edits made here.")
+		}
+	}()
 	for _, sec := range sections {
 		postID := ""
 		for _, f := range sec.files {
@@ -185,6 +194,10 @@ func (s *Service) VOScripts(ctx context.Context, markdownPath string) (contract.
 		in := contract.Script{
 			PostID: postID, Seq: sec.seq, Number: sec.number, Title: sec.title,
 			LengthMS: sec.lengthMS, FullRead: sec.fullRead, Status: "proposed", Beats: []contract.Beat{},
+		}
+		if prev, ok := bySeq[sec.seq]; ok && revs.changed(prev.ID, prev.Rev) {
+			r.skip("Script %d (%s) was changed in FormSocial after it was imported, so the file did not overwrite it. To take the file's version, delete the script here and import again.", sec.seq, sec.title)
+			continue
 		}
 		if prev, ok := bySeq[sec.seq]; ok {
 			in.ID, in.Rev, in.Status, in.VoiceID, in.ModelID = prev.ID, prev.Rev, prev.Status, prev.VoiceID, prev.ModelID
@@ -210,6 +223,7 @@ func (s *Service) VOScripts(ctx context.Context, markdownPath string) (contract.
 			r.skip("Script %d (%s) was not saved: %s", sec.seq, sec.title, err.Error())
 			continue
 		}
+		revs.revs[saved.ID] = saved.Rev
 		r.Scripts++
 		r.Beats += len(saved.Beats)
 	}

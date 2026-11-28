@@ -11,6 +11,7 @@ export interface AudioState {
   postTakes: Take[];
   voices: Voice[];
   models: Model[];
+  modelsSource?: string;
   status: SpeechStatus | null;
   usage: Usage | null;
   mix: Mix | null;

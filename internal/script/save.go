@@ -77,7 +77,10 @@ func (s *Service) Save(ctx context.Context, in contract.Script) (contract.Script
 				return err
 			}
 		}
-		return nil
+		if in.ID == "" {
+			return nil
+		}
+		return settleAfter(ctx, tx, id, old)
 	})
 	if err != nil {
 		return in, err
@@ -200,8 +203,10 @@ func (s *Service) SaveBeat(ctx context.Context, in contract.Beat) (contract.Beat
 		if fullRead == "" || fullRead == prev {
 			fullRead = joinLines(beats)
 		}
-		_, err = tx.ExecContext(ctx, `UPDATE scripts SET full_read = ?, updated_at = ? WHERE id = ?`, fullRead, store.Now(), scriptID)
-		return err
+		if _, err := tx.ExecContext(ctx, `UPDATE scripts SET full_read = ?, updated_at = ? WHERE id = ?`, fullRead, store.Now(), scriptID); err != nil {
+			return err
+		}
+		return settleAfter(ctx, tx, scriptID, sc.Beats)
 	})
 	if err != nil {
 		return in, err

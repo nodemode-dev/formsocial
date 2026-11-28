@@ -105,6 +105,12 @@ func (s *Service) Request(ctx context.Context, postID, reviewerID, note string) 
 		}
 	}
 	s.tell("review", postID, r)
+	if h := s.d.Services.Hooks; h != nil {
+		h.Emit(ctx, contract.EventReviewRequested, r)
+	}
+	if rc := s.d.Services.Recipes; rc != nil {
+		rc.Fire(ctx, contract.TriggerReviewRequested, postID, map[string]string{"review_id": r.ID, "reviewer_id": r.ReviewerID, "note": r.Note})
+	}
 	return r, nil
 }
 
@@ -141,6 +147,9 @@ func (s *Service) Decide(ctx context.Context, reviewID, state, note string) (con
 		return r, err
 	}
 	s.tell("review", r.PostID, r)
+	if h := s.d.Services.Hooks; h != nil {
+		h.Emit(ctx, contract.EventReviewDecided, r)
+	}
 	return r, nil
 }
 

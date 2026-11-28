@@ -60,6 +60,10 @@ func wordList(states []string) string {
 }
 
 func (s *Service) SetStatus(ctx context.Context, id, status string) (contract.Post, error) {
+	return s.setStatus(ctx, id, status, nil)
+}
+
+func (s *Service) setStatus(ctx context.Context, id, status string, want *int) (contract.Post, error) {
 	if !validStatus(status) {
 		return contract.Post{}, httpx.Fail(http.StatusBadRequest, "bad_status", "That status is not one FormSocial knows. Use draft, in_review, approved, scheduled, published or archived.")
 	}
@@ -72,6 +76,9 @@ func (s *Service) SetStatus(ctx context.Context, id, status string) (contract.Po
 	}
 	if err != nil {
 		return contract.Post{}, err
+	}
+	if want != nil && *want != rev {
+		return contract.Post{}, errStale
 	}
 	if cur == status {
 		return contract.Post{}, httpx.Fail(http.StatusConflict, "same_status", fmt.Sprintf("This post is already %s. From here it can move to %s.", statusWords[cur], wordList(nextStates[cur])))
@@ -95,5 +102,11 @@ func (s *Service) SetStatus(ctx context.Context, id, status string) (contract.Po
 		return out, err
 	}
 	s.publish(out)
+	if h := s.d.Services.Hooks; h != nil {
+		h.Emit(ctx, contract.EventPostStatus, out)
+	}
+	if r := s.d.Services.Recipes; r != nil && status == "approved" {
+		r.Fire(ctx, contract.TriggerPostApproved, id, nil)
+	}
 	return out, nil
 }

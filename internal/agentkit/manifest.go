@@ -23,6 +23,8 @@ var SubSkills = []string{
 	"import-formai",
 	"mix-and-render",
 	"posts-and-variants",
+	"publishing",
+	"recipes-and-hooks",
 	"review",
 	"sound-effects-and-music",
 	"voice-over",

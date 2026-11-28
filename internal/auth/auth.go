@@ -332,6 +332,18 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		httpx.JSON(w, http.StatusOK, map[string]any{"users": list})
 		return rows.Err()
 	})))
+	r.Handle("GET "+base+"/users/{id}", s.Require(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
+		var id, name, display, role string
+		err := s.st.Read.QueryRowContext(req.Context(), `SELECT id, name, display, role FROM users WHERE id = ?`, req.PathValue("id")).Scan(&id, &name, &display, &role)
+		if errors.Is(err, sql.ErrNoRows) {
+			return httpx.Fail(http.StatusNotFound, "not_found", "That person is not in FormSocial. They may have been removed.")
+		}
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, map[string]string{"id": id, "name": name, "display": display, "role": role})
+		return nil
+	})))
 	r.Handle("POST "+base+"/users", s.RequireOwner(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
 		var in credentials
 		if err := httpx.Decode(w, req, &in); err != nil {

@@ -9,7 +9,7 @@ import { Editor } from './editor';
 import { PostInspector } from './inspector';
 import { Library } from './library';
 import { stopAll } from './media';
-import { allPosts, focus, forgetDetail, saveText, sentence } from './shared';
+import { focus, forgetDetail, saveText, sentence, summary } from './shared';
 
 let ctx: ViewContext | null = null;
 let host: HTMLElement | null = null;
@@ -186,8 +186,8 @@ const commands: ViewCommand[] = [
 ];
 
 async function countOpen(): Promise<number> {
-  const [d, r] = await Promise.all([allPosts('&status=draft'), allPosts('&status=in_review')]);
-  return d.length + r.length;
+  const s = await summary();
+  return (s.statuses.draft ?? 0) + (s.statuses.in_review ?? 0);
 }
 
 export const view: View = {

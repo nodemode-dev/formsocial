@@ -14,7 +14,7 @@ A post is ready for another person to look at, or the person wants to know what 
 Asking for review:
 
 1. `post_get`: the post must be a draft or already in review, with its variants written.
-2. `review_request` with `post_id`, `reviewer_id` and an optional `note` saying what to look at. The post moves to in_review.
+2. `review_request` with `post_id`, `reviewer_id` (found with `people_list`, see below) and an optional `note` saying what to look at. The post moves to in_review.
 
 Reading what is waiting:
 
@@ -36,7 +36,7 @@ Sending it out:
 
 ## The reviewer id
 
-The reviewer is a user id. No tool lists people. If the person names someone and you do not have the id from an earlier review or comment (`reviews_queue`, `comments_list` show author and reviewer ids), ask the person for it. Do not invent one.
+The reviewer is a user id. Call `people_list` to find it: it returns the id, name, display name and role of each person. Match the name the person gave you against name or display name and use that id. If two people match, or none does, ask the person which one they mean. Do not invent an id. The ids in `reviews_queue` and `comments_list` are the same ids.
 
 ## What a good result looks like
 

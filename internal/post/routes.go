@@ -73,6 +73,14 @@ func (s *Service) mount(r *httpx.Router) {
 		httpx.JSON(w, http.StatusOK, map[string]any{"count": count, "limit": limit})
 		return nil
 	})
+	s.handle(r, "GET "+base+"/summary", func(w http.ResponseWriter, req *http.Request) error {
+		out, err := s.summary(req.Context())
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, out)
+		return nil
+	})
 	s.handle(r, "GET "+base, func(w http.ResponseWriter, req *http.Request) error {
 		q := req.URL.Query()
 		f := contract.PostFilter{Status: q.Get("status"), AppID: q.Get("app_id"), Series: q.Get("series"), Query: q.Get("q"), After: q.Get("after")}
@@ -83,8 +91,15 @@ func (s *Service) mount(r *httpx.Router) {
 			}
 			f.Limit = n
 		}
+		withVariants, withAssets, err := parseWith(q.Get("with"))
+		if err != nil {
+			return err
+		}
 		list, err := s.List(req.Context(), f)
 		if err != nil {
+			return err
+		}
+		if err := s.fillParts(req.Context(), list, withVariants, withAssets); err != nil {
 			return err
 		}
 		next := ""
@@ -140,11 +155,12 @@ func (s *Service) mount(r *httpx.Router) {
 	s.handle(r, "POST "+base+"/{id}/status", func(w http.ResponseWriter, req *http.Request) error {
 		var b struct {
 			Status string `json:"status"`
+			Rev    *int   `json:"rev"`
 		}
 		if err := httpx.Decode(w, req, &b); err != nil {
 			return err
 		}
-		p, err := s.SetStatus(req.Context(), req.PathValue("id"), b.Status)
+		p, err := s.setStatus(req.Context(), req.PathValue("id"), b.Status, b.Rev)
 		if err != nil {
 			return err
 		}

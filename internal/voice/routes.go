@@ -45,15 +45,25 @@ func (s *Service) routes(r *httpx.Router) {
 	})
 
 	handle("POST "+base+"/scripts/{id}/generate", func(w http.ResponseWriter, req *http.Request) error {
-		var opt contract.TakeOptions
-		if err := decodeOptional(w, req, &opt); err != nil {
+		var body scriptBody
+		if err := decodeOptional(w, req, &body); err != nil {
 			return err
 		}
-		j, err := s.GenerateScript(req.Context(), req.PathValue("id"), opt)
+		j, err := s.generateScript(req.Context(), req.PathValue("id"), body.TakeOptions, body.Replace)
 		if err != nil {
 			return err
 		}
 		httpx.JSON(w, http.StatusAccepted, j)
+		return nil
+	})
+
+	handle("GET "+base+"/scripts/{id}/estimate", func(w http.ResponseWriter, req *http.Request) error {
+		q := req.URL.Query()
+		out, err := s.estimateScript(req.Context(), req.PathValue("id"), contract.TakeOptions{VoiceID: q.Get("voice_id"), ModelID: q.Get("model_id")})
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, out)
 		return nil
 	})
 

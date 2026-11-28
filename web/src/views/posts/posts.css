@@ -106,3 +106,4 @@ textarea.fs-posts-var-body { min-height: 120px; overflow-y: hidden; resize: none
   .fs-posts-var-list { grid-template-columns: minmax(0, 1fr); }
 }
 .fs-posts-pick-more { justify-self: center; }
+.fs-posts-var-ready { display: inline-flex; align-items: center; gap: var(--space-2); margin-right: var(--space-2); color: var(--text-secondary); font-size: var(--fs-12); cursor: pointer; }

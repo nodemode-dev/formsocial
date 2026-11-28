@@ -1,10 +1,10 @@
 # Tool reference
 
-All 48 tools of the formsocial MCP server, in two groups. An argument in square brackets is required. Read-only tools change nothing and work for every token. Write tools may be refused for a token made in Settings, Agents unless the person chose Allowed there. The three import tools also need the owner.
+All 67 tools of the formsocial MCP server, in two groups. An argument in square brackets is required. Read-only tools change nothing and work for every token. Write tools may be refused for a token made in Settings, Agents unless the person chose Allowed there. The three import tools, `account_check`, `recipe_save`, `recipe_set_enabled` and `hook_send_test` also need the owner.
 
 Contents: read-only tools, write tools.
 
-## Read-only tools (22)
+## Read-only tools (34)
 
 | Tool | Arguments | What it does | Sub-skill |
 | --- | --- | --- | --- |
@@ -30,8 +30,20 @@ Contents: read-only tools, write tools.
 | `review_export` | [post_ids] | The posts as one Markdown text, in `structuredContent.markdown`. | review |
 | `accounts_list` | none | Connected social accounts, no secrets. | posts-and-variants |
 | `dictionary_get` | none | Pronunciation rules. | voice-over |
+| `connectors_list` | none | Each platform's connector: mode, sizes, media needs, public address need, credential fields, setup text, unverified notes. | publishing |
+| `publish_plan` | [post_id] | Per platform text: connector, accounts, chosen file, count and limit, problems. Posts nothing. | publishing |
+| `publications_list` | [post_id] | A post's publish attempts. | publishing |
+| `publication_get` | [id] | One publication with its link, error and hand-off steps. | publishing |
+| `links_status` | none | Whether a public https address is set. | publishing |
+| `recipes_list` | none | Recipes. | recipes-and-hooks |
+| `recipe_get` | [id] | One recipe with its graph and rev. | recipes-and-hooks |
+| `recipe_step_kinds` | none | The step kinds a recipe can use. | recipes-and-hooks |
+| `runs_list` | recipe_id, post_id, limit | Recent runs. | recipes-and-hooks |
+| `run_get` | [id] | One run with its steps. | recipes-and-hooks |
+| `hooks_list` | none | Outgoing and incoming hooks; never a secret. | recipes-and-hooks |
+| `people_list` | none | id, name, display name and role of each person. | review |
 
-## Write tools (26)
+## Write tools (33)
 
 | Tool | Arguments | What it does | Sub-skill |
 | --- | --- | --- | --- |
@@ -61,10 +73,18 @@ Contents: read-only tools, write tools.
 | `import_social_folder` | [path] | Owner only. Imports a folder of social media on the server. | import-formai |
 | `import_post_kit` | [path] | Owner only. Imports a post kit HTML file on the server. | import-formai |
 | `fmc_export` | [post_id], [source_asset_id] | Writes a FormCut project file; returns its server path. | mix-and-render |
+| `publish_variant` | [variant_id], account_id, asset_id, dry_run | Job: publishes one platform text. `dry_run` is true unless you pass false; false posts publicly to a real account. | publishing |
+| `publish_post` | [post_id], dry_run | One job per platform text marked ready. `dry_run` is true unless you pass false. | publishing |
+| `account_check` | [account_id] | Owner only. Checks an account's sign-in with the platform. | publishing |
+| `recipe_run` | [recipe_id], post_id, payload | Starts a run by hand. Works on a recipe that is off. | recipes-and-hooks |
+| `recipe_save` | id, rev, name, description, trigger_kind, graph, enabled | Owner only. Creates a recipe (needs name) or changes one (needs id and rev); omitted fields keep their value. | recipes-and-hooks |
+| `recipe_set_enabled` | [id], [enabled] | Owner only. Turns a recipe on or off. | recipes-and-hooks |
+| `hook_send_test` | [hook_id], event (default test.ping) | Owner only. Sends one signed test call to an outgoing hook. | recipes-and-hooks |
 
 ## Notes
 
 - `job_get` and `job_wait` read a job that a generator or a render started. `job_wait` waits up to 120 seconds and may be called again.
 - The four generators `voice_generate_beat`, `voice_generate_script`, `voice_generate_sfx` and `voice_generate_music` spend the owner's ElevenLabs credits.
+- `publish_variant` and `publish_post` post for real only with `dry_run` set to false. Read `sub-skills/publishing/SUB-SKILL.md` first.
 - `dictionary_set` and `variant_delete` are destructive: they replace or remove what was there.
 - Unknown arguments are refused with a sentence, so spell argument names exactly as above.

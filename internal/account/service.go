@@ -144,12 +144,19 @@ func (s *Service) setCredential(ctx context.Context, id string, cred map[string]
 		return a, err
 	}
 	clean := map[string]string{}
-	for k, v := range cred {
-		if v = strings.TrimSpace(v); v != "" {
+	pasted := 0
+	if old, oerr := s.Credential(ctx, id); oerr == nil {
+		for k, v := range old {
 			clean[k] = v
 		}
 	}
-	if len(clean) == 0 {
+	for k, v := range cred {
+		if v = strings.TrimSpace(v); v != "" {
+			clean[k] = v
+			pasted++
+		}
+	}
+	if pasted == 0 {
 		return a, httpx.Fail(http.StatusBadRequest, "empty_credential", "paste at least one value")
 	}
 	raw, err := json.Marshal(clean)

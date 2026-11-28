@@ -109,6 +109,9 @@ export async function allPosts(filter = ''): Promise<Post[]> {
   return out;
 }
 
+export interface Summary { total: number; statuses: Record<PostStatus, number>; series: Array<{ series: string; count: number }>; without_series: number }
+export const summary = (): Promise<Summary> => api.get<Summary>(`${ROUTES.posts}/summary`);
+
 const details = new Map<string, { at: number; p: Promise<Post | null> }>();
 const waiting: Array<() => void> = [];
 let running = 0;

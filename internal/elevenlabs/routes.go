@@ -74,14 +74,23 @@ func (s *Service) mount(r *httpx.Router, d *app.Deps) {
 	})))
 
 	r.Handle("GET "+base+"/models", need(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
+		if !s.Configured(req.Context()) {
+			httpx.JSON(w, http.StatusOK, map[string]any{"models": builtInModels(), "source": "built_in", "error": ""})
+			return nil
+		}
 		list, err := s.Models(req.Context())
 		if err != nil {
-			return err
+			var f *httpx.Failure
+			if !errors.As(err, &f) {
+				return err
+			}
+			httpx.JSON(w, http.StatusOK, map[string]any{"models": builtInModels(), "source": "built_in", "error": f.Message})
+			return nil
 		}
 		if list == nil {
 			list = []contract.Model{}
 		}
-		httpx.JSON(w, http.StatusOK, map[string]any{"models": list})
+		httpx.JSON(w, http.StatusOK, map[string]any{"models": list, "source": "live", "error": ""})
 		return nil
 	})))
 }
