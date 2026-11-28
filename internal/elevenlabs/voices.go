@@ -60,6 +60,9 @@ func (s *Service) Voices(ctx context.Context, refresh bool) ([]contract.Voice, e
 		if len(list) > 0 && (store.Now()-fetched < cacheLife.Milliseconds() || !s.Configured(ctx)) {
 			return list, nil
 		}
+		if !s.Configured(ctx) {
+			return []contract.Voice{}, nil
+		}
 		fresh, err := s.fetchVoices(ctx)
 		if err != nil {
 			if len(list) > 0 {
