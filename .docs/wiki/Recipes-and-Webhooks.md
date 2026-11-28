@@ -52,7 +52,7 @@ A run is stored step by step. A wait step parks without holding anything, so it 
 
 ## Webhooks
 
-Nine events can go out: `post.created`, `post.status`, `review.requested`, `review.decided`, `render.ready`, `publication.done`, `publication.failed`, `run.finished`, `hook.received`. Only the owner creates, edits or deletes hooks; an agent can list them and send a test.
+Nine events can go out: `post.created`, `post.status`, `review.requested`, `review.decided`, `render.ready`, `publication.done`, `publication.failed`, `run.finished`, `hook.received`. Only the owner creates, edits or deletes hooks; an agent with an owner token can list them, add an outgoing one and send a test.
 
 An outgoing hook must be https (http only for localhost), cannot name a private or link-local address unless `hooks.allow_private` is on, and is checked again at send time. FormSocial posts the body `{"id","event","created_at","data"}` with headers `X-FormSocial-Event`, `X-FormSocial-Delivery` and `X-FormSocial-Signature: t=<unix seconds>,v1=<hex>`. Any 2xx counts as delivered. A failed send is tried up to 8 times (waits of 30 seconds, 2, 10 and 30 minutes, 2, 6 and 12 hours); 100 failed deliveries in a row turn the hook off.
 
@@ -74,7 +74,7 @@ def verify(secret, header, body, now=None):
     return hmac.compare_digest(mac, parts["v1"]) and abs(now - int(parts["t"])) <= 300
 ```
 
-This receiver is written from the signing rule and has not been run.
+This function was run in a receiver against real deliveries from FormSocial 0.3.1 and accepted all of them.
 
 ### Incoming hooks
 
