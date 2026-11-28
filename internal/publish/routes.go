@@ -88,6 +88,9 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		httpx.JSON(w, http.StatusOK, p)
 		return nil
 	})))
+	r.Handle("GET "+base+"/publications", need(wrap(s.recentRoute)))
+	r.Handle("POST "+base+"/publications/{id}/posted", need(wrap(s.postedRoute)))
+	r.Handle("POST "+base+"/publications/{id}/check", need(wrap(s.resumeRoute)))
 	r.Handle("POST "+base+"/accounts/{id}/check", owner(wrap(func(w http.ResponseWriter, req *http.Request) error {
 		c, err := s.check(req.Context(), req.PathValue("id"))
 		if err != nil {
