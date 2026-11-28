@@ -1,15 +1,8 @@
-import "./ui/theme/tokens.css";
-import "./ui/theme/z-layers.css";
-import "./ui/base.css";
-import { signIn } from "./ui/gate";
-import { startShell } from "./ui/shell";
+import "./ui/frame/index.css";
+import "./styles/dock-tokens.css";
+import { startApp } from "./ui/frame/frame";
+import { mountDock } from "./dock-adapter";
+import { VIEWS } from "./views/registry";
 
 const root = document.getElementById("app");
-
-if (root) {
-  signIn(root)
-    .then((user) => startShell(root, user))
-    .catch(() => {
-      root.textContent = "FormSocial could not reach its server. Start it with ./formsocial and reload.";
-    });
-}
+if (root) void startApp(root, VIEWS, { mountDock });
