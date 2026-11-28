@@ -3,11 +3,9 @@ package mcp
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
-	"github.com/nodemode-dev/formsocial/internal/httpx"
 )
 
 func (s *Service) publishing() (contract.Publishing, error) {
@@ -34,7 +32,7 @@ func (s *Service) registerPublishRead() {
 		Description: "Each platform's connector: how it posts (mode), which video shapes it takes (aspects), whether it needs media, whether it needs a public address for FormSocial, the credential fields to fill, its setup text and any facts not yet confirmed against the real platform. Use it to explain what a platform needs before publishing.",
 		Handler:     s.connectorsList})
 	s.add(&Tool{Name: "publish_plan", Title: "Plan a publish", ReadOnly: true,
-		Description: "For one post, what publishing would do per variant: the connector, the connected accounts that could be used, the asset that would go with it, the character count against the limit, and problems that would stop it (no account, text too long, no media, no public address). Changes nothing and posts nothing. Use it before publish_post.",
+		Description: "For one post, the same plan the Publish screen shows: per variant the connector, the account that would be used, the asset that would go with it, the character count against the limit, ready (true only when it would go out now) and every problem that would stop it in words. Changes nothing and posts nothing. Use it before publish_post.",
 		Props:       map[string]any{"post_id": str("Post id")}, Required: []string{"post_id"}, Handler: s.publishPlan})
 	s.add(&Tool{Name: "publications_list", Title: "List publications", ReadOnly: true,
 		Description: "The publish attempts of one post, newest first: platform, account, state (pending, published, handoff, failed), whether it was a dry run, the remote link, any error and the job. Use it to see what was really posted.",
@@ -74,33 +72,6 @@ func (s *Service) connectorsList(ctx context.Context, _ json.RawMessage) (any, s
 	return map[string]any{"connectors": orEmpty(list)}, plural(len(list), "connector", "connectors") + ".", nil
 }
 
-type planItem struct {
-	VariantID string          `json:"variant_id"`
-	Platform  string          `json:"platform"`
-	Label     string          `json:"label"`
-	Connector *planConnector  `json:"connector"`
-	Accounts  []planAccount   `json:"accounts"`
-	Asset     *contract.Asset `json:"asset"`
-	Count     int             `json:"count"`
-	Limit     int             `json:"limit"`
-	Problems  []string        `json:"problems"`
-	Status    string          `json:"status"`
-}
-
-type planConnector struct {
-	Name        string `json:"name"`
-	Mode        string `json:"mode"`
-	NeedsMedia  bool   `json:"needs_media"`
-	NeedsPublic bool   `json:"needs_public_url"`
-}
-
-type planAccount struct {
-	ID     string `json:"id"`
-	Handle string `json:"handle"`
-	Label  string `json:"label"`
-	State  string `json:"state"`
-}
-
 func (s *Service) publishPlan(ctx context.Context, raw json.RawMessage) (any, string, error) {
 	var in postArg
 	if err := decode(raw, &in); err != nil {
@@ -109,80 +80,38 @@ func (s *Service) publishPlan(ctx context.Context, raw json.RawMessage) (any, st
 	if err := need("the post id", in.PostID); err != nil {
 		return nil, "", err
 	}
-	posts, err := s.posts()
-	if err != nil {
-		return nil, "", err
-	}
 	pub, err := s.publishing()
 	if err != nil {
 		return nil, "", err
 	}
-	post, err := posts.Get(ctx, in.PostID)
+	planner, ok := pub.(interface {
+		Plan(context.Context, string) (any, error)
+	})
+	if !ok {
+		return nil, "", errMissing
+	}
+	out, err := planner.Plan(ctx, in.PostID)
 	if err != nil {
 		return nil, "", err
 	}
-	publicOK := false
-	if l := s.d.Services.Links; l != nil {
-		publicOK = l.Available()
+	var shape struct {
+		Variants []struct {
+			Ready    bool     `json:"ready"`
+			Problems []string `json:"problems"`
+		} `json:"variants"`
 	}
-	items := make([]planItem, 0, len(post.Variants))
-	problems := 0
-	for _, v := range post.Variants {
-		it := planItem{VariantID: v.ID, Platform: v.Platform, Label: v.Label, Status: v.Status, Accounts: []planAccount{}, Problems: []string{}}
-		it.Count, it.Limit = posts.Measure(v.Platform, v.Body, v.Link)
-		if it.Limit > 0 && it.Count > it.Limit {
-			it.Problems = append(it.Problems, fmt.Sprintf("The text is %d long and %s allows %d. Shorten it.", it.Count, v.Platform, it.Limit))
-		}
-		var info *contract.ConnectorInfo
-		if c, ok := pub.Connector(v.Platform); ok {
-			ci := c.Info()
-			info = &ci
-			it.Connector = &planConnector{Name: ci.Name, Mode: ci.Mode, NeedsMedia: ci.NeedsMedia, NeedsPublic: ci.NeedsPublic}
-		} else {
-			it.Problems = append(it.Problems, "FormSocial has no connector for "+v.Platform+".")
-		}
-		if accts, err := s.accounts(); err == nil {
-			list, err := accts.ForPlatform(ctx, v.Platform)
-			if err != nil {
-				return nil, "", err
-			}
-			for _, a := range list {
-				it.Accounts = append(it.Accounts, planAccount{ID: a.ID, Handle: a.Handle, Label: a.Label, State: a.State})
-			}
-		}
-		if len(it.Accounts) == 0 {
-			it.Problems = append(it.Problems, "No "+v.Platform+" account is connected. Ask the person to add one in Settings, Accounts.")
-		}
-		asset, err := pub.PickAsset(ctx, post, v.Platform)
-		if err != nil {
-			it.Problems = append(it.Problems, errText(err))
-		}
-		it.Asset = asset
-		if info != nil {
-			if info.NeedsMedia && asset == nil {
-				it.Problems = append(it.Problems, "No video or image fits "+v.Platform+". Attach one to the post.")
-			}
-			if info.NeedsPublic && !publicOK {
-				it.Problems = append(it.Problems, v.Platform+" fetches the media from FormSocial, which has no public address set. Ask the person to set one.")
-			}
-		}
-		problems += len(it.Problems)
-		items = append(items, it)
+	if raw, merr := json.Marshal(out); merr == nil {
+		_ = json.Unmarshal(raw, &shape)
 	}
-	sum := plural(len(items), "variant", "variants") + " planned, " + plural(problems, "problem", "problems") + ". Nothing was posted."
-	return map[string]any{"post_id": post.ID, "variants": items}, sum, nil
-}
-
-func errText(err error) string {
-	var te *toolError
-	if errors.As(err, &te) {
-		return te.msg
+	ready, problems := 0, 0
+	for _, v := range shape.Variants {
+		problems += len(v.Problems)
+		if v.Ready {
+			ready++
+		}
 	}
-	var f *httpx.Failure
-	if errors.As(err, &f) {
-		return f.Message
-	}
-	return "the asset could not be chosen"
+	sum := plural(len(shape.Variants), "variant", "variants") + " planned, " + fmt.Sprintf("%d ready to publish, ", ready) + plural(problems, "problem", "problems") + ". Nothing was posted."
+	return out, sum, nil
 }
 
 func (s *Service) publicationsList(ctx context.Context, raw json.RawMessage) (any, string, error) {
