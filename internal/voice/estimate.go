@@ -16,14 +16,15 @@ type scriptBody struct {
 }
 
 type estimateReply struct {
-	Characters  int      `json:"characters"`
-	Beats       int      `json:"beats"`
-	CreditsLeft int64    `json:"credits_left"`
-	VoiceID     string   `json:"voice_id"`
-	VoiceName   string   `json:"voice_name"`
-	ModelID     string   `json:"model_id"`
-	CanRun      bool     `json:"can_run"`
-	Problems    []string `json:"problems"`
+	Characters   int      `json:"characters"`
+	Beats        int      `json:"beats"`
+	CreditsLeft  int64    `json:"credits_left"`
+	CreditsKnown bool     `json:"credits_known"`
+	VoiceID      string   `json:"voice_id"`
+	VoiceName    string   `json:"voice_name"`
+	ModelID      string   `json:"model_id"`
+	CanRun       bool     `json:"can_run"`
+	Problems     []string `json:"problems"`
 }
 
 func sentence(err error) (string, bool) {
@@ -95,7 +96,7 @@ func (s *Service) estimateScript(ctx context.Context, scriptID string, opt contr
 			}
 			out.Problems = append(out.Problems, msg)
 		} else {
-			out.CreditsLeft = sub.CreditsLeft
+			out.CreditsLeft, out.CreditsKnown = sub.CreditsLeft, true
 			if sub.CreditsLeft < int64(out.Characters) {
 				out.Problems = append(out.Problems, fmt.Sprintf("This needs about %d credits, but your ElevenLabs plan has %d left. Wait for the reset or add credits, then try again.", out.Characters, sub.CreditsLeft))
 			}
