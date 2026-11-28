@@ -32,6 +32,44 @@ func (s *Service) registerHooksWrite() {
 		Props: map[string]any{
 			"hook_id": str("Outbound hook id from hooks_list"), "event": str("Event name to send; default hook.test"),
 		}, Required: []string{"hook_id"}, Handler: s.hookSendTest})
+	s.add(&Tool{Name: "hook_create", Title: "Add an outbound hook", Owner: true,
+		Description: "Owner only. Adds an outbound hook: FormSocial will call the address with a signed request when any of the events happen. Events are post.created, post.status, review.requested, review.decided, render.ready, publication.done, publication.failed and run.finished, or * for all; an unknown name is refused. Returns the hook and its signing secret. The secret is shown only this once, so give it to the person straight away and do not store it anywhere else. Private and local addresses are refused unless the person allowed them in Settings, Publishing.",
+		Props: map[string]any{
+			"name": str("A short name for the hook"), "url": str("The https address to call"),
+			"events": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Event names, or [\"*\"] for all"},
+		}, Required: []string{"name", "url", "events"}, Handler: s.hookCreate})
+}
+
+func (s *Service) hookCreate(ctx context.Context, raw json.RawMessage) (any, string, error) {
+	var in struct {
+		Name   string   `json:"name"`
+		URL    string   `json:"url"`
+		Events []string `json:"events"`
+	}
+	if err := decode(raw, &in); err != nil {
+		return nil, "", err
+	}
+	if err := need("the hook name", in.Name); err != nil {
+		return nil, "", err
+	}
+	if err := need("the address", in.URL); err != nil {
+		return nil, "", err
+	}
+	svc, err := s.hookSvc()
+	if err != nil {
+		return nil, "", err
+	}
+	maker, ok := svc.(interface {
+		CreateOutbound(context.Context, string, string, []string) (contract.HookOut, string, error)
+	})
+	if !ok {
+		return nil, "", errMissing
+	}
+	h, secret, err := maker.CreateOutbound(ctx, in.Name, in.URL, in.Events)
+	if err != nil {
+		return nil, "", err
+	}
+	return map[string]any{"hook": h, "secret": secret}, "Hook " + h.Name + " was added. Its secret is shown only now.", nil
 }
 
 func (s *Service) hooksList(ctx context.Context, _ json.RawMessage) (any, string, error) {
