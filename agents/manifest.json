@@ -1,0 +1,118 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formsocial",
+  "app_version": "0.2.0",
+  "mcp": {
+    "tools": [
+      "accounts_list",
+      "apps_list",
+      "asset_get",
+      "assets_list",
+      "beat_save",
+      "comment_add",
+      "comment_resolve",
+      "comments_list",
+      "dictionary_get",
+      "dictionary_set",
+      "elevenlabs_status",
+      "fmc_export",
+      "import_post_kit",
+      "import_social_folder",
+      "import_vo_scripts",
+      "job_get",
+      "job_wait",
+      "mix_get",
+      "mix_save",
+      "models_list",
+      "platforms_list",
+      "post_attach_asset",
+      "post_create",
+      "post_get",
+      "post_measure",
+      "post_set_status",
+      "post_update",
+      "posts_list",
+      "render_asset",
+      "render_post",
+      "renders_list",
+      "review_decide",
+      "review_export",
+      "review_request",
+      "reviews_queue",
+      "script_get",
+      "script_save",
+      "scripts_list",
+      "take_choose",
+      "take_reject",
+      "takes_list",
+      "variant_delete",
+      "variant_save",
+      "voice_generate_beat",
+      "voice_generate_music",
+      "voice_generate_script",
+      "voice_generate_sfx",
+      "voices_list"
+    ],
+    "read_only": [
+      "accounts_list",
+      "apps_list",
+      "asset_get",
+      "assets_list",
+      "comments_list",
+      "dictionary_get",
+      "elevenlabs_status",
+      "job_get",
+      "job_wait",
+      "mix_get",
+      "models_list",
+      "platforms_list",
+      "post_get",
+      "post_measure",
+      "posts_list",
+      "renders_list",
+      "review_export",
+      "reviews_queue",
+      "script_get",
+      "scripts_list",
+      "takes_list",
+      "voices_list"
+    ],
+    "approval_gated": [],
+    "transports": [
+      "http",
+      "stdio"
+    ]
+  },
+  "skills": [
+    {
+      "name": "formsocial-harness",
+      "sub_skills": [
+        "connect-server",
+        "import-formai",
+        "mix-and-render",
+        "posts-and-variants",
+        "review",
+        "sound-effects-and-music",
+        "voice-over"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "chat",
+      "terminal",
+      "claude",
+      "codex",
+      "cursor",
+      "antigravity",
+      "ollama"
+    ]
+  },
+  "extensions": null
+}

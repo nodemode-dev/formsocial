@@ -1,5 +1,5 @@
 package app
 
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 const Name = "FormSocial"

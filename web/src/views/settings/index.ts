@@ -1,11 +1,13 @@
-import type { View } from "../registry";
-import { placeholder } from "../../ui/placeholder";
+import './settings.css';
+import type { ViewContext } from '../../ui/frame/api';
+import { accountsSection } from './accounts';
+import { agentsSection } from './agents';
+import { elevenLabsSection } from './elevenlabs';
+import { peopleSection } from './people';
 
-export const view: View = {
-  id: "settings",
-  title: "Settings",
-  icon: "settings",
-  mount(root) {
-    placeholder(root, "Settings", "The ElevenLabs key, accounts and people arrive with the next version.", "web/src/views/settings/");
-  },
-};
+export function registerSettings(ctx: ViewContext): void {
+  ctx.registerPrefsSection(elevenLabsSection(ctx));
+  ctx.registerPrefsSection(accountsSection(ctx));
+  ctx.registerPrefsSection(agentsSection(ctx));
+  ctx.registerPrefsSection(peopleSection(ctx));
+}

@@ -1,0 +1,15 @@
+.fs-set-inline { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.fs-set-inline > .fs-input, .fs-set-inline > .fs-set-code { flex: 1 1 auto; min-width: 0; }
+.fs-set-grow { display: flex; min-width: 0; }
+.fs-set-grow > .fs-dd-btn { flex: 1 1 auto; min-width: 0; }
+.fs-set-credits { display: grid; gap: 5px; min-width: 0; }
+.fs-set-warn { color: var(--fs-st-changes); }
+.fs-set-fields { display: grid; gap: var(--space-3); }
+.fs-set-token { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--accent-line); border-radius: var(--radius-md); background: var(--surface-1); }
+.fs-set-token[hidden] { display: none; }
+.fs-set-code { margin: 0; padding: 6px 8px; overflow-x: auto; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface-field); color: var(--text-primary); font-size: var(--fs-11); line-height: 1.5; white-space: pre; user-select: all; }
+.fs-set-tools { max-height: 300px; overflow-y: auto; }
+.fs-set-platforms .fs-row-sub { white-space: normal; }
+.fs-prefs-dlg .fs-prefs-group .fs-search { margin-bottom: 2px; }
+.fs-prefs-dlg .fs-prefs-group .fs-field[hidden] { display: none; }
+.fs-set-tool { grid-template-columns: minmax(0, 1fr) auto; }

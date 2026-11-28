@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "formsocial": {
+      "command": "formsocial",
+      "args": ["mcp"],
+      "env": {
+        "FORMSOCIAL_MCP_URL": "http://127.0.0.1:8760",
+        "FORMSOCIAL_MCP_TOKEN": "fsl_replace_with_your_token"
+      }
+    }
+  }
+}

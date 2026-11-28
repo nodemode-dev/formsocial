@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "formsocial": {
+      "type": "stdio",
+      "command": "formsocial",
+      "args": ["mcp"],
+      "env": {
+        "FORMSOCIAL_MCP_URL": "${FORMSOCIAL_MCP_URL:-http://127.0.0.1:8760}",
+        "FORMSOCIAL_MCP_TOKEN": "${FORMSOCIAL_MCP_TOKEN}"
+      }
+    }
+  }
+}

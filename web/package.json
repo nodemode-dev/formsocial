@@ -1,7 +1,7 @@
 {
   "name": "formsocial-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,5 +13,9 @@
     "@types/node": "^22.20.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.3"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0"
   }
 }

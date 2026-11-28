@@ -6,20 +6,39 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-eef0f4?style=flat-square">
+  <img alt="version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
   <img alt="Status: scaffold" src="https://img.shields.io/badge/status-scaffold-d69e2e?style=flat-square">
 </p>
 
-## What is here in 0.1.0
+## What is here in 0.2.0
 
-The scaffold: the server, sign-in, the database with its whole first schema, sealed secrets, the job queue, the event stream, and the web shell with one empty section per area. The features (posts, ElevenLabs audio, render, review, agents, MCP, publishing) arrive in the next versions and each section says so.
+- **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
+- **Audio** · timed voice-over scripts, voices from your own ElevenLabs library, takes fitted to each line's window with overruns flagged, sound effects, music, a mix with ducking and one loudness target, and a render that puts the audio into every size of a clip without re-encoding the video.
+- **Review** · request, approve or send back, threaded comments, and one markdown file of every script for review.
+- **Agents** · a dock with terminals and Claude Code (the default), Codex, Cursor, Antigravity and Ollama, an MCP server with 48 tools over HTTP and stdio, and the `formsocial-harness` skills pack.
+- **Importers** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit.
+- **The Form family look** · the family tokens and 14 theme profiles, a menu bar, a command palette, Home, and Settings.
+
+Not here yet: publishing to the platforms and the webhook recipes (0.3.0). The Publish and Recipes sections say so.
+
+Nothing in this version has been run against the live ElevenLabs API; it was built and exercised against a stand-in made from ElevenLabs' documented responses. Add your key in Settings, ElevenLabs.
+
+## Agents
+
+```bash
+./formsocial agents install --dry-run    # what it would add to each agent program found here
+./formsocial agents install              # adds FormSocial's MCP server to them
+FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
+```
+
+Make the token in Settings, Agents. An agent started from FormSocial's own dock can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents.
 
 ## Quick start
 
-Needs Go 1.26 or newer and Node 22 or newer. ffmpeg and ffprobe are needed later for audio and video work.
+Needs Go 1.26 or newer and Node 22 or newer. ffmpeg and ffprobe are needed for audio and video work.
 
 ```bash
 ./formsocial_oc_install

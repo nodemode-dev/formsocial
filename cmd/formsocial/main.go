@@ -19,8 +19,8 @@ const usage = `formsocial %s
   formsocial              start the server (the same as: formsocial serve)
   formsocial version      print the version
   formsocial where        print the address, the data folder and the settings it reads
-  formsocial mcp          the MCP server over stdio (arrives with the MCP slice)
-  formsocial agents ...   agent setup: install, manifest (arrives with the agent kit slice)
+  formsocial mcp          the MCP server over stdio, bridged to a running server (needs FORMSOCIAL_MCP_TOKEN)
+  formsocial agents ...   agent setup: install, manifest
 `
 
 func serve() error {
@@ -68,9 +68,10 @@ func main() {
 		fmt.Printf("formsocial %s\n", app.Version)
 	case "where":
 		err = where()
-	case "mcp", "agents":
-		fmt.Fprintf(os.Stderr, "formsocial %s: this part is not built yet in %s\n", verb, app.Version)
-		os.Exit(2)
+	case "mcp":
+		err = serveMCP()
+	case "agents":
+		err = agents(os.Args[2:])
 	case "help", "--help", "-h":
 		fmt.Printf(usage, app.Version)
 	default:

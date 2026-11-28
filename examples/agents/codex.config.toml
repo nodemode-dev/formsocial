@@ -1,0 +1,8 @@
+# Codex: copy this table into ~/.codex/config.toml (or $CODEX_HOME/config.toml).
+# Make a token in FormSocial under Settings, Agents, then export FORMSOCIAL_MCP_TOKEN before starting codex.
+# Change the address if FormSocial is not on this computer.
+[mcp_servers.formsocial]
+url = "http://127.0.0.1:8760/mcp"
+bearer_token_env_var = "FORMSOCIAL_MCP_TOKEN"
+startup_timeout_sec = 20
+tool_timeout_sec = 180

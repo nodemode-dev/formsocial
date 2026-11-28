@@ -1,0 +1,147 @@
+:root {
+  --dock-bg: var(--surface-1);
+  --dock-bar-bg: var(--surface-2);
+  --dock-raised: var(--surface-raised);
+  --dock-hover: var(--surface-raised);
+  --dock-input-bg: var(--surface-field);
+  --dock-border: var(--line-1);
+  --dock-edge: var(--line-1);
+  --dock-divider: var(--line-1);
+  --dock-tab-border: var(--line-2);
+  --dock-outline: var(--line-2);
+  --dock-scrim: var(--scrim, rgba(0, 0, 0, 0.5));
+  --dock-text: var(--text-primary);
+  --dock-text-dim: var(--text-secondary);
+  --dock-text-muted: var(--text-muted);
+  --dock-tab-text: var(--text-muted);
+  --dock-accent: var(--accent-color);
+  --dock-accent-line: var(--accent-line);
+  --dock-accent-ink: var(--accent-ink);
+  --dock-danger: var(--danger, #f87171);
+  --dock-danger-text: var(--danger-text, #fca5a5);
+  --dock-space-1: var(--space-1, 4px);
+  --dock-space-2: var(--space-2, 8px);
+  --dock-space-3: var(--space-3, 12px);
+  --dock-space-4: var(--space-4, 16px);
+  --dock-radius-xs: 4px;
+  --dock-radius-sm: 5px;
+  --dock-radius: 6px;
+  --dock-radius-md: 9px;
+  --dock-tab-radius: 5px;
+  --dock-head-h: 34px;
+  --dock-tab-h: 26px;
+  --dock-ibtn: 26px;
+  --dock-ask-h: 40px;
+  --dock-chat-bar-h: 30px;
+  --dock-ctl-h: 22px;
+  --dock-icon: 16px;
+  --dock-icon-sm: 14px;
+  --dock-icon-xs: 11px;
+  --dock-icon-note: 12px;
+  --dock-icon-send: 16px;
+  --dock-stage-pad: 6px 4px 0 10px;
+  --dock-ask-ctl-h: 28px;
+  --dock-tab-accent: var(--accent-color);
+  --dock-fs-xs: 11px;
+  --dock-fs-sm: 12px;
+  --dock-fs-md: 13px;
+  --dock-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+  --dock-term-bg: var(--surface-1);
+  --dock-term-fg: var(--text-primary);
+  --dock-term-cursor: var(--accent-color);
+  --dock-term-selection: var(--accent-soft);
+  --dock-term-font-size: 12px;
+  --dock-term-line-height: 1.2;
+  --dock-term-contrast: 1;
+}
+
+#dock-slot > .ft-dock {
+  height: 100%;
+  border-top-width: 0;
+}
+
+.ft-dock[data-fs-chat="ollama"] .ft-chat-handoff {
+  display: none;
+}
+
+.ft-dock .fs-dock-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--dock-ibtn);
+  block-size: var(--dock-ibtn);
+  padding: 0;
+  border: 1px solid var(--line-1);
+  border-radius: var(--dock-radius);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ft-dock .fs-dock-icon-btn:hover {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.ft-dock .fs-dock-icon-btn:disabled,
+.ft-dock .fs-dock-icon-btn:disabled:hover {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.ft-dock .fs-dock-btn,
+.ft-consent .fs-dock-btn,
+.ft-tour .fs-dock-btn {
+  min-block-size: var(--dock-ctl-h);
+  padding: 0 var(--dock-space-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--dock-radius);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--dock-fs-xs);
+  cursor: pointer;
+}
+
+.ft-dock .fs-dock-btn:hover,
+.ft-consent .fs-dock-btn:hover,
+.ft-tour .fs-dock-btn:hover {
+  background: var(--surface-raised);
+}
+
+.ft-dock .fs-dock-btn.is-primary,
+.ft-consent .fs-dock-btn.is-primary,
+.ft-tour .fs-dock-btn.is-primary {
+  border-color: var(--cta-bg);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+}
+
+.ft-dock .fs-dock-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.ft-dock .fs-dock-input {
+  min-inline-size: 0;
+  min-block-size: 28px;
+  padding: 0 var(--dock-space-2);
+  border: 1px solid var(--line-1);
+  border-radius: var(--dock-radius);
+  background: var(--surface-field);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--dock-fs-sm);
+}
+
+.ft-dock .fs-dock-input:focus {
+  outline: none;
+  border-color: var(--accent-line);
+}
+
+.ft-dock .fs-dock-note,
+.ft-consent .fs-dock-note,
+.ft-tour .fs-dock-note {
+  color: var(--text-muted);
+  font-size: var(--dock-fs-sm);
+}
