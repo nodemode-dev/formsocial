@@ -179,7 +179,7 @@ export class Header {
   }
 }
 
-export interface ReadEstimate { characters: number; beats: number; credits_left: number; voice_id: string; voice_name: string; model_id: string; can_run: boolean; problems: string[] }
+export interface ReadEstimate { characters: number; beats: number; credits_left: number; credits_known?: boolean; voice_id: string; voice_name: string; model_id: string; can_run: boolean; problems: string[] }
 
 export class VoiceAllDialog extends Dialog {
   private readonly facts = el('<dl class="fs-kv"></dl>');
@@ -208,7 +208,7 @@ export class VoiceAllDialog extends Dialog {
     const rows: Array<[string, string]> = [
       ['Lines', est.beats.toLocaleString()],
       ['Characters', `${est.characters.toLocaleString()}, about ${est.characters.toLocaleString()} credits`],
-      ['Credits left', est.credits_left > 0 || est.can_run ? est.credits_left.toLocaleString() : 'Not known'],
+      ['Credits left', est.credits_known ? est.credits_left.toLocaleString() : 'Not known'],
       ['Voice', est.voice_name || est.voice_id || 'None picked'],
       ['Model', est.model_id || 'Default model'],
     ];

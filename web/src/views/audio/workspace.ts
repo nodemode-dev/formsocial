@@ -394,7 +394,7 @@ export class Workspace implements Hub {
     try {
       est = await load.estimate(s.id, s.voice_id, s.model_id);
     } catch (e) {
-      est = { characters: local.chars, beats: local.lines, credits_left: this.st.status?.subscription?.credits_left ?? 0, voice_id: s.voice_id, voice_name: '', model_id: s.model_id, can_run: local.lines > 0, problems: [] };
+      est = { characters: local.chars, beats: local.lines, credits_left: this.st.status?.subscription?.credits_left ?? 0, credits_known: !!this.st.status?.subscription, voice_id: s.voice_id, voice_name: '', model_id: s.model_id, can_run: local.lines > 0, problems: [] };
       extra = `The estimate could not be read, so these numbers are counted here. ${errText(e)} ${extra}`.trim();
     }
     const hasChosen = s.beats.some((b) => !!b.take_id);
