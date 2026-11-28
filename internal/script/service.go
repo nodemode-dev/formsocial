@@ -163,11 +163,17 @@ func (s *Service) SetBeatTake(ctx context.Context, beatID, takeID string) error 
 		if err != nil {
 			return err
 		}
+		old, err := loadBeats(ctx, tx, scriptID)
+		if err != nil {
+			return err
+		}
 		if _, err := tx.ExecContext(ctx, `UPDATE script_beats SET take_id = ? WHERE id = ?`, takeID, beatID); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `UPDATE scripts SET updated_at = ? WHERE id = ?`, store.Now(), scriptID)
-		return err
+		if _, err := tx.ExecContext(ctx, `UPDATE scripts SET updated_at = ? WHERE id = ?`, store.Now(), scriptID); err != nil {
+			return err
+		}
+		return settleAfter(ctx, tx, scriptID, old)
 	})
 	if err != nil {
 		return err
