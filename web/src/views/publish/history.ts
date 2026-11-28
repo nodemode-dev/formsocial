@@ -3,7 +3,7 @@ import { el, patchList, q, setHidden, setText, setTitle, setValue } from '../../
 import { icon } from '../../ui/kit/icons';
 import { PLATFORM_ICON, ago, emptyHtml, sentence } from '../posts/shared';
 import { fillOptions } from '../posts/library';
-import { PUB_LABEL, PUB_ST, load, nameOfPlatform, type Publication } from './data';
+import { PUB_LABEL, PUB_ST, act, load, nameOfPlatform, type Publication } from './data';
 import type { Store } from './state';
 
 const MAX = 60;
@@ -49,15 +49,7 @@ export class HistorySection {
 
   async reload(): Promise<void> {
     try {
-      let ids: string[];
-      if (this.postId) ids = [this.postId];
-      else {
-        const recent = await load.recent(10).catch(() => []);
-        this.setPosts(recent.map((p) => ({ id: p.id, title: p.title })));
-        ids = [...this.titles.keys()].slice(0, 24);
-      }
-      const lists = await Promise.all(ids.map((id) => load.publications(id)));
-      this.s.putPubs(lists.flat());
+      this.s.putPubs(this.postId ? await load.publications(this.postId) : await load.recentPublications(MAX));
       setHidden(this.err, true);
     } catch (e) {
       setText(this.err, `The history did not load. ${sentence(e)}`);
@@ -126,7 +118,7 @@ export class HistorySection {
     const id = b?.closest<HTMLElement>('[data-pub]')?.dataset.pub;
     if (!b || !id) return;
     b.disabled = true;
-    void load.publication(id).then((p) => {
+    void act.checkAgain(id).then((p) => {
       this.msgs.set(id, { text: p.state === 'pending' ? `${nameOfPlatform(p.platform)} is still working on it. Check again in a few minutes.` : '', error: false });
       if (!this.msgs.get(id)?.text) this.msgs.delete(id);
       this.s.putPub(p);
