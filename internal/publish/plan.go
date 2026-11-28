@@ -92,7 +92,10 @@ func (s *Service) Plan(ctx context.Context, postID string) (any, error) {
 		if p.Choice.Problem != "" && !hasText(it.Problems, p.Choice.Problem) {
 			it.Problems = append(it.Problems, p.Choice.Problem)
 		}
-		it.Ready = len(p.Issues) == 0 && (v.Status == "ready" || v.Status == "draft")
+		if v.Status == "draft" {
+			it.Problems = append(it.Problems, "This text is still a draft. Mark it ready and it goes out when the post is published; one text can also be published by itself.")
+		}
+		it.Ready = len(p.Issues) == 0 && v.Status == "ready"
 		out.Variants = append(out.Variants, it)
 	}
 	return out, nil

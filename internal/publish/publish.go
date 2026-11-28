@@ -101,7 +101,7 @@ func (s *Service) publishPost(ctx context.Context, postID string, opt contract.P
 	jobs := []contract.Job{}
 	var problems []string
 	for _, v := range post.Variants {
-		if v.Status != "ready" && v.Status != "draft" {
+		if v.Status != "ready" {
 			continue
 		}
 		what := s.platformName(v.Platform)
