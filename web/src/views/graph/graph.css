@@ -26,6 +26,7 @@
 .fs-graph-skel-row { height: 76px; border-radius: var(--radius-md); background: var(--surface-1); }
 
 .fs-graph-page > * { max-width: 1440px; }
+.fs-graph-page.is-loading > .fs-page-head, .fs-graph-page.is-loading > .fs-graph-work { visibility: hidden; }
 .fs-graph-head-text { min-width: 0; }
 .fs-graph-head-text .fs-link { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .fs-graph-head-text .fs-page-sub { display: flex; align-items: center; gap: var(--space-2); }
