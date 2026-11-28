@@ -10,7 +10,7 @@
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: scaffold" src="https://img.shields.io/badge/status-scaffold-d69e2e?style=flat-square">
+  <img alt="Status: internal" src="https://img.shields.io/badge/status-internal-d69e2e?style=flat-square">
 </p>
 
 ## What is here in 0.3.0
@@ -24,7 +24,7 @@
 - **Importers** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit.
 - **The Form family look** · the family tokens and 14 theme profiles, a menu bar, a command palette, Home, and Settings.
 
-Nothing in this version has been run against a real platform or the live ElevenLabs API. Publishing was built from each platform's own documentation and exercised against stand-ins; ElevenLabs against a stand-in made from its documented responses. Publishing starts in dry-run mode: turn it off in Settings, Publishing once an account check passes. What still needs a first try with a real account is listed per platform in `.docs/wiki/Publishing-Platforms.md`.
+Nothing in this version has been run against a real platform or the live ElevenLabs API. Publishing was built from each platform's own documentation and exercised against stand-ins; ElevenLabs against a stand-in made from its documented responses. Turn on Dry run in Settings, Publishing to try an account without posting anything; every real post from the Publish screen asks for a confirm first, and an agent's publish is a dry run unless it is told otherwise. What still needs a first try with a real account is listed per platform in `.docs/wiki/Publishing-Platforms.md`.
 
 ## Agents
 
