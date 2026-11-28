@@ -27,9 +27,15 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 	auth := d.Services.Auth
 
 	r.Handle("GET "+base+"/platforms", auth.Require(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
-		out := make([]platformOut, 0, len(platforms))
-		for _, p := range platforms {
-			out = append(out, platformOut{PlatformSpec: p.spec, Fields: p.fields, Researched: p.note == "", Note: p.note})
+		list := specs()
+		out := make([]platformOut, 0, len(list))
+		for _, p := range list {
+			fields, ok := s.fieldsFor(p.ID)
+			note := ""
+			if !ok {
+				note = "This build of FormSocial cannot post to " + p.Name + "."
+			}
+			out = append(out, platformOut{PlatformSpec: p, Fields: fields, Researched: ok, Note: note})
 		}
 		httpx.JSON(w, http.StatusOK, map[string]any{"platforms": out})
 		return nil
