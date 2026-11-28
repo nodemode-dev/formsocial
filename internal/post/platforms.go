@@ -44,12 +44,12 @@ var platforms = []platform{
 		counter: countUTF16,
 	},
 	{
-		spec:       contract.PlatformSpec{ID: "reddit", Name: "Reddit", TextLimit: 40000, Aspects: []string{"16x9", "4x5"}, Handle: "r/FormAI", URL: "https://www.reddit.com/r/FormAI/", Posting: "hand-off only"},
+		spec:       contract.PlatformSpec{ID: "reddit", Name: "Reddit", TextLimit: 40000, Aspects: []string{"16x9", "4x5"}, Handle: "r/FormAI", URL: "https://www.reddit.com/r/FormAI/", Posting: "api, text or link only"},
 		titleLimit: 300,
 		counter:    countRunes,
 	},
 	{
-		spec:    contract.PlatformSpec{ID: "discord", Name: "Discord", TextLimit: 2000, Aspects: allAspects, URL: "https://discord.gg/uXqSJevSd", Posting: "hand-off only"},
+		spec:    contract.PlatformSpec{ID: "discord", Name: "Discord", TextLimit: 2000, Aspects: allAspects, URL: "https://discord.gg/uXqSJevSd", Posting: "channel webhook"},
 		counter: countRunes,
 	},
 	{
