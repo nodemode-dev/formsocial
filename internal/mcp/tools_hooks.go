@@ -33,7 +33,7 @@ func (s *Service) registerHooksWrite() {
 			"hook_id": str("Outbound hook id from hooks_list"), "event": str("Event name to send; default hook.test"),
 		}, Required: []string{"hook_id"}, Handler: s.hookSendTest})
 	s.add(&Tool{Name: "hook_create", Title: "Add an outbound hook", Owner: true,
-		Description: "Owner only. Adds an outbound hook: FormSocial will call the address with a signed request when any of the events happen. Events are post.created, post.status, review.requested, review.decided, render.ready, publication.done, publication.failed and run.finished, or * for all; an unknown name is refused. Returns the hook and its signing secret. The secret is shown only this once, so give it to the person straight away and do not store it anywhere else. Private and local addresses are refused unless the person allowed them in Settings, Publishing.",
+		Description: "Owner only. Adds an outbound hook: FormSocial will call the address with a signed request when any of the events happen. Events are post.created, post.status, review.requested, review.decided, render.ready, publication.done, publication.failed, run.finished and hook.received, or * for all; an unknown name is refused. Returns the hook and its signing secret. The secret is shown only this once, so give it to the person straight away and do not store it anywhere else. Private and local addresses are refused unless the person allowed them in Settings, Publishing.",
 		Props: map[string]any{
 			"name": str("A short name for the hook"), "url": str("The https address to call"),
 			"events": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Event names, or [\"*\"] for all"},
