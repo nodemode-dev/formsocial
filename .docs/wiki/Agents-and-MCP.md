@@ -30,6 +30,7 @@ A tab token (from the dock) may call every tool. A token made in Settings may al
 | Command | What it does |
 |---|---|
 | `formsocial agents install --dry-run` | shows what would be added to each agent program found on this machine |
+| `formsocial agents skills [folder]` | writes the `formsocial-harness` pack the binary carries into `.claude/skills` and `.agents/skills` of a folder; files that differ are kept unless `--replace` is given |
 | `formsocial agents install` | adds the `formsocial` entry; keeps other servers; backs a changed file up once as `[name].formsocial.bak`; an existing different `formsocial` entry is left alone unless `--replace` |
 | `formsocial mcp` | the MCP server over stdio, bridged to a running server (needs `FORMSOCIAL_MCP_TOKEN`), for programs that only start local commands |
 | `formsocial agents manifest` | rewrites `agents/manifest.json`; `--check` fails when it is out of date |
