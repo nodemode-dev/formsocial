@@ -434,6 +434,9 @@ type Accounts interface {
 	List(ctx context.Context) ([]Account, error)
 	Get(ctx context.Context, id string) (Account, error)
 	Credential(ctx context.Context, id string) (map[string]string, error)
+	SetCredential(ctx context.Context, id string, credential map[string]string) error
+	SetState(ctx context.Context, id, state string) (Account, error)
+	ForPlatform(ctx context.Context, platform string) ([]Account, error)
 	Platforms() []PlatformSpec
 }
 
@@ -541,4 +544,8 @@ type Services struct {
 	Voice     VoiceWork
 	Rendering Rendering
 	Reviews   Reviews
+	Publish   Publishing
+	Links     Links
+	Hooks     Hooks
+	Recipes   Recipes
 }
