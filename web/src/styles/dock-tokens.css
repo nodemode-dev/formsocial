@@ -10,13 +10,13 @@
   --dock-tab-border: var(--line-2);
   --dock-outline: var(--line-2);
   --dock-scrim: var(--scrim, rgba(0, 0, 0, 0.5));
-  --dock-text: var(--text);
-  --dock-text-dim: var(--text-2);
-  --dock-text-muted: var(--muted);
-  --dock-tab-text: var(--muted);
-  --dock-accent: var(--accent);
+  --dock-text: var(--text-primary);
+  --dock-text-dim: var(--text-secondary);
+  --dock-text-muted: var(--text-muted);
+  --dock-tab-text: var(--text-muted);
+  --dock-accent: var(--accent-color);
   --dock-accent-line: var(--accent-line);
-  --dock-accent-ink: var(--accent);
+  --dock-accent-ink: var(--accent-ink);
   --dock-danger: var(--danger, #f87171);
   --dock-danger-text: var(--danger-text, #fca5a5);
   --dock-space-1: var(--space-1, 4px);
@@ -41,14 +41,14 @@
   --dock-icon-send: 16px;
   --dock-stage-pad: 6px 4px 0 10px;
   --dock-ask-ctl-h: 28px;
-  --dock-tab-accent: var(--accent);
+  --dock-tab-accent: var(--accent-color);
   --dock-fs-xs: 11px;
   --dock-fs-sm: 12px;
   --dock-fs-md: 13px;
   --dock-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
   --dock-term-bg: var(--surface-1);
-  --dock-term-fg: var(--text);
-  --dock-term-cursor: var(--accent);
+  --dock-term-fg: var(--text-primary);
+  --dock-term-cursor: var(--accent-color);
   --dock-term-selection: var(--accent-soft);
   --dock-term-font-size: 12px;
   --dock-term-line-height: 1.2;
@@ -73,19 +73,19 @@
   border: 1px solid var(--line-1);
   border-radius: var(--dock-radius);
   background: var(--surface-2);
-  color: var(--text-2);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .ft-dock .fs-dock-icon-btn:hover {
   background: var(--surface-raised);
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 .ft-dock .fs-dock-icon-btn:disabled,
 .ft-dock .fs-dock-icon-btn:disabled:hover {
   background: var(--surface-2);
-  color: var(--muted);
+  color: var(--text-muted);
   cursor: default;
 }
 
@@ -97,7 +97,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--dock-radius);
   background: var(--surface-2);
-  color: var(--text);
+  color: var(--text-primary);
   font: inherit;
   font-size: var(--dock-fs-xs);
   cursor: pointer;
@@ -118,7 +118,7 @@
 }
 
 .ft-dock .fs-dock-btn:disabled {
-  color: var(--muted);
+  color: var(--text-muted);
   cursor: default;
 }
 
@@ -129,7 +129,7 @@
   border: 1px solid var(--line-1);
   border-radius: var(--dock-radius);
   background: var(--surface-field);
-  color: var(--text);
+  color: var(--text-primary);
   font: inherit;
   font-size: var(--dock-fs-sm);
 }
@@ -142,6 +142,6 @@
 .ft-dock .fs-dock-note,
 .ft-consent .fs-dock-note,
 .ft-tour .fs-dock-note {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: var(--dock-fs-sm);
 }
