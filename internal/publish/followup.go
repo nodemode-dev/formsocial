@@ -74,7 +74,7 @@ func (s *Service) Posted(ctx context.Context, id, address string) (contract.Publ
 		return pub, httpx.Fail(http.StatusBadRequest, "bad_address", fmt.Sprintf("That is not a web address. Open the post on %s, copy its address from the browser and paste it here.", name))
 	}
 	pub.State, pub.RemoteURL = contract.PublicationPublished, address
-	pub.Note = joinNote(pub.Note, "Posted by hand.")
+	pub.Note = "Posted by hand."
 	if err := s.markVariant(context.WithoutCancel(ctx), pub.VariantID, contract.PublishResult{RemoteID: pub.RemoteID, RemoteURL: address}); err != nil {
 		return pub, err
 	}
