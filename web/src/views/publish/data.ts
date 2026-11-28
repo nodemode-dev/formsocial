@@ -27,6 +27,7 @@ export const META: Record<string, MetaField[]> = {
   reddit: [
     { key: 'subreddit', label: 'Subreddit', help: 'Where posts go, without r/. FormAI is used when this is empty.' },
     { key: 'flair_id', label: 'Flair id', help: 'Only if the subreddit asks for flair. At most 36 characters.' },
+    { key: 'clip_link', label: 'Link to the clip in text posts', help: 'Reddit cannot take an uploaded clip from FormSocial. When this is on, a text post gets a public link to the clip that stops working after 30 days. It needs the public address set in Settings.', options: [{ v: 'on', t: 'On' }] },
   ],
   bluesky: [{ key: 'service', label: 'Service address', help: 'Only for a Bluesky host other than https://bsky.social.' }],
 };
