@@ -1,8 +1,7 @@
-import { ApiError } from '../../api/client';
 import { el, patchList, q, setHidden, setText } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
 import { copyText, download, fileUrl, sentence } from '../posts/shared';
-import { act, load, nameOfPlatform, type Publication } from './data';
+import { act, nameOfPlatform, type Publication } from './data';
 import type { Store } from './state';
 
 export function steps(text: string): string[] {
@@ -119,19 +118,12 @@ export class HandoffSection {
     if (!/^https?:\/\/\S+$/i.test(url)) { this.say(p.id, 'That is not a web address. Paste the address that starts with https://, then press I posted it again.', true); return; }
     b.disabled = true;
     try {
-      for (let i = 0; i < 2; i++) {
-        const post = await load.post(p.post_id);
-        const v = post.variants?.find((x) => x.id === p.variant_id);
-        if (!v) { this.say(p.id, 'This text no longer exists on the post, so nothing was saved.', true); return; }
-        try {
-          await act.variant(p.post_id, v, { status: 'published', remote_url: url, published_at: Date.now() });
-          this.done.add(p.variant_id);
-          this.s.ctx.toast(`The ${name} text is marked as published.`);
-          this.onPosted(p);
-          this.paint();
-          return;
-        } catch (e) { if (!(e instanceof ApiError && e.code === 'stale') || i === 1) throw e; }
-      }
+      const saved = await act.posted(p.id, url);
+      this.s.putPub(saved);
+      this.done.add(p.variant_id);
+      this.s.ctx.toast(`The ${name} text is marked as published.`);
+      this.onPosted(saved);
+      this.paint();
     } catch (e) {
       this.say(p.id, `It was not saved. ${sentence(e)}`, true);
     } finally { b.disabled = false; }
