@@ -22,6 +22,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/dockapi"
 	"github.com/nodemode-dev/formsocial/internal/elevenlabs"
 	"github.com/nodemode-dev/formsocial/internal/events"
+	"github.com/nodemode-dev/formsocial/internal/graph"
 	"github.com/nodemode-dev/formsocial/internal/hook"
 	"github.com/nodemode-dev/formsocial/internal/importer"
 	"github.com/nodemode-dev/formsocial/internal/job"
@@ -172,7 +173,12 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 	} {
 		publishSvc.Register(c)
 	}
-	modules = append(modules, hook.Module(hookSvc), links.Module(linkSvc), publish.Module(publishSvc))
+	recipeSvc, err := graph.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Recipes = recipeSvc
+	modules = append(modules, hook.Module(hookSvc), links.Module(linkSvc), publish.Module(publishSvc), graph.Module(recipeSvc))
 
 	modules = append(modules, static.Module())
 	return deps, modules, nil
