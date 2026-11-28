@@ -104,6 +104,12 @@ export function accountsSection(ctx: ViewContext): PrefsSection {
   let dlg: AccountDialog | null = null;
 
   const mount = (root: HTMLElement): void => {
+    const moved = el(`<div class="fs-field fs-prefs-run"><span>Accounts are now managed on the Publish screen, where you can also check them and connect them.</span><button class="fs-btn fs-btn-sm" type="button">${icon('publish', 14)}Open Publish</button></div>`);
+    q(moved, 'button').addEventListener('click', (e) => {
+      (e.currentTarget as HTMLElement).closest('.fs-scrim')?.querySelector<HTMLElement>('[data-close]')?.click();
+      ctx.go('publish');
+    });
+    root.append(moved);
     const g1 = grp('Platforms');
     const plist = el('<div class="fs-list fs-set-platforms"></div>');
     g1.append(note('Publishing to these accounts arrives in the next version of FormSocial. For now you can keep the accounts and their sign-in details ready.'), plist);
