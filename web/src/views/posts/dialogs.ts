@@ -4,7 +4,7 @@ import { Dialog } from '../../ui/kit/dialogs';
 import { enhanceSelect } from '../../ui/kit/dropdown';
 import { el, patchList, q, setClass, setHidden, setText } from '../../ui/kit/dom';
 import { fillOptions } from './library';
-import { allPosts, apps, sentence } from './shared';
+import { apps, sentence, summary } from './shared';
 
 export class NewPostDialog extends Dialog {
   private readonly title = el<HTMLInputElement>('<input class="fs-input" type="text" placeholder="What the post is about">');
@@ -32,9 +32,9 @@ export class NewPostDialog extends Dialog {
     this.series.value = '';
     setHidden(this.msg, true);
     void apps().then((list) => fillOptions(this.app, 'No app', list.map((a) => ({ v: a.id, t: a.name }))));
-    void allPosts().then((ps) => {
+    void summary().then((sum) => {
       const dl = q(this.body, 'datalist');
-      dl.replaceChildren(...[...new Set(ps.map((p) => p.series).filter(Boolean))].sort().map((s) => { const o = document.createElement('option'); o.value = s; return o; }));
+      dl.replaceChildren(...sum.series.map((x) => x.series).filter(Boolean).map((s) => { const o = document.createElement('option'); o.value = s; return o; }));
     }).catch(() => undefined);
     this.open(this.title);
     return new Promise((r) => { this.done = r; });
