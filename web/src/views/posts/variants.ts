@@ -90,12 +90,13 @@ export class Variants {
   private create(v: Variant): Card {
     const node = el(`<section class="fs-panel fs-posts-var">
   <div class="fs-panel-head"><span class="fs-panel-title" data-k="pname"></span><span></span>
-    <div class="fs-panel-tools"><button class="fs-btn fs-btn-sm" type="button" data-act="x-open" hidden>${icon('external', 14)}Open in X</button><button class="fs-btn fs-btn-sm fs-btn-ghost" type="button" data-act="x-copy" hidden>${icon('copy', 14)}Copy link</button><button class="fs-icon-btn is-sm" type="button" data-act="delete">${icon('trash', 14)}</button></div></div>
+    <div class="fs-panel-tools"><label class="fs-posts-var-ready" data-k="ready-wrap"><input class="fs-switch" type="checkbox" data-k="ready">Ready</label><button class="fs-btn fs-btn-sm" type="button" data-act="x-open" hidden>${icon('external', 14)}Open in X</button><button class="fs-btn fs-btn-sm fs-btn-ghost" type="button" data-act="x-copy" hidden>${icon('copy', 14)}Copy link</button><button class="fs-icon-btn is-sm" type="button" data-act="delete">${icon('trash', 14)}</button></div></div>
   <div class="fs-group-body">
     <input class="fs-input fs-posts-var-label" type="text" data-f="label" placeholder="Label, to tell versions apart" spellcheck="false">
     <textarea class="fs-input fs-posts-var-body" data-f="body" rows="4"></textarea>
     <div class="fs-posts-var-foot"><label class="fs-posts-var-link">${icon('link', 14)}<input class="fs-input is-mono" type="url" data-f="link" placeholder="Link added after the text" spellcheck="false"></label><span class="fs-posts-count fs-mono" aria-live="polite"></span></div>
     <p class="fs-note fs-posts-var-msg" role="status" hidden></p>
+    <p class="fs-note" data-k="published" hidden>Published: <a class="fs-link" target="_blank" rel="noopener noreferrer"></a></p>
   </div>
 </section>`);
     const c: Card = {
@@ -121,6 +122,7 @@ export class Variants {
       else if (act === 'x-copy') void this.compose(c, false);
       else if (act === 'reload') void this.reloadOne(c);
     });
+    node.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.k === 'ready') void this.setReady(c, t.checked); });
     this.fill(c, true);
     return c;
   }
@@ -148,7 +150,31 @@ export class Variants {
     setTitle(del, 'Delete variant');
     setHidden(q(c.node, '[data-act="x-open"]'), c.v.platform !== 'x');
     setHidden(q(c.node, '[data-act="x-copy"]'), c.v.platform !== 'x');
+    const ready = q<HTMLInputElement>(c.node, '[data-k="ready"]');
+    if (ready.checked !== (c.v.status === 'ready')) ready.checked = c.v.status === 'ready';
+    ready.setAttribute('aria-label', `This ${name} text is ready to go out`);
+    setHidden(q(c.node, '[data-k="ready-wrap"]'), c.v.status === 'published');
+    const pub = q(c.node, '[data-k="published"]');
+    setHidden(pub, c.v.status !== 'published' || !c.v.remote_url);
+    const a = q<HTMLAnchorElement>(pub, 'a');
+    if (c.v.remote_url && a.getAttribute('href') !== c.v.remote_url) { a.href = c.v.remote_url; setText(a, c.v.remote_url); }
     this.paintCount(c);
+  }
+
+  private async setReady(c: Card, on: boolean): Promise<void> {
+    if (c.inflight) await c.inflight;
+    const box = q<HTMLInputElement>(c.node, '[data-k="ready"]');
+    box.disabled = true;
+    try {
+      c.v = await api.put<Variant>(`${ROUTES.posts}/${encodeURIComponent(this.postId)}/variants/${encodeURIComponent(c.v.id)}`, { rev: c.v.rev, status: on ? 'ready' : 'draft' });
+      this.msg(c, '', false);
+      this.onSaved();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'stale') { c.stale = true; this.msg(c, 'Someone else changed this variant. Reload it, then set Ready again.', true, true); }
+      else this.msg(c, `Ready did not change. ${sentence(e)}`, true);
+    }
+    box.disabled = false;
+    this.paint(c);
   }
 
   private paintCount(c: Card): void {
