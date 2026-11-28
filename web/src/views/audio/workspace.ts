@@ -6,7 +6,7 @@ import { icon } from '../../ui/kit/icons';
 import { type BeatJob, BeatsTable } from './beats';
 import { errCode, errText, load, parseJson, sortedBeats, spokenLine } from './data';
 import { openDictionary } from './dictionary';
-import { Header } from './header';
+import { Header, type ReadEstimate, VoiceAllDialog } from './header';
 import { ScriptList } from './list';
 import { Mixer } from './mixer';
 import { stopAll } from './player';
@@ -128,11 +128,11 @@ export class Workspace implements Hub {
   }
 
   async loadSpeech(): Promise<void> {
-    const [status, usage, voices, models] = await Promise.allSettled([load.status(), load.usage(), load.voices(), load.models()]);
+    const [status, usage, voices, models] = await Promise.allSettled([load.status(), load.usage(), load.voices(), load.modelList()]);
     if (status.status === 'fulfilled') this.st.status = status.value;
     if (usage.status === 'fulfilled') this.st.usage = usage.value;
     if (voices.status === 'fulfilled') this.st.voices = voices.value;
-    if (models.status === 'fulfilled') this.st.models = models.value;
+    if (models.status === 'fulfilled') { this.st.models = models.value.models; this.st.modelsSource = models.value.source; }
     this.paintAll();
   }
 
@@ -310,9 +310,12 @@ export class Workspace implements Hub {
         else this.rememberFailure(() => this.voiceAll());
       }
       if (j.status === 'done' && j.kind === 'voice.script' && had) {
-        const r = parseJson<ScriptResult>(j.result);
-        if (r?.failed?.length) this.ctx.toast(r.note || `${r.failed.length} lines could not be voiced.`, 'error');
-        else this.ctx.toast(r?.note || 'Every line has a take.');
+        const r = parseJson<ScriptResult & { new_takes?: Array<{ position: number; chosen: boolean }> }>(j.result);
+        const fresh = [...(r?.new_takes ?? [])].sort((a, b) => a.position - b.position);
+        const list = fresh.map((t) => `${t.position + 1}${t.chosen ? '' : ' (not chosen)'}`);
+        const which = list.length ? ` New takes: line${list.length > 1 ? 's' : ''} ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]}.` : '';
+        if (r?.failed?.length) this.ctx.toast(`${r.note || `${r.failed.length} lines could not be voiced.`}${which}`, 'error');
+        else this.ctx.toast(`${r?.note || 'Every line has a take.'}${which}`);
       }
       if (j.status === 'done' && j.kind === 'voice.beat' && had) {
         const r = parseJson<BeatResult>(j.result);
@@ -385,14 +388,20 @@ export class Workspace implements Hub {
     const s = this.st.script;
     if (!s) return;
     if (this.keyMissing()) { this.openKeySettings(); return; }
-    const est = this.header.estimate();
-    const sub = this.st.status?.subscription;
-    const left = sub ? `${sub.credits_left.toLocaleString()} credits are left on your ElevenLabs plan.` : 'The credits left are not known right now.';
-    const fit = this.st.fit ? ' Lines that run long are read again a little faster, which costs more.' : '';
-    const ok = await this.ctx.confirm('Voice the whole script?', `This reads ${est.lines} lines, about ${est.chars.toLocaleString()} characters, so it costs about ${est.chars.toLocaleString()} credits. ${left}${fit}`, 'Voice it');
-    if (!ok) return;
+    const local = this.header.estimate();
+    let est: ReadEstimate;
+    let extra = this.st.fit ? 'Lines that run long are read again a little faster, which costs more.' : '';
     try {
-      const j = await api.post<Job>(`${ROUTES.voice}/scripts/${encodeURIComponent(s.id)}/generate`, this.opts());
+      est = await load.estimate(s.id, s.voice_id, s.model_id);
+    } catch (e) {
+      est = { characters: local.chars, beats: local.lines, credits_left: this.st.status?.subscription?.credits_left ?? 0, voice_id: s.voice_id, voice_name: '', model_id: s.model_id, can_run: local.lines > 0, problems: [] };
+      extra = `The estimate could not be read, so these numbers are counted here. ${errText(e)} ${extra}`.trim();
+    }
+    const hasChosen = s.beats.some((b) => !!b.take_id);
+    const answer = await VoiceAllDialog.shared().ask(est, hasChosen, extra, { voice: () => this.header.focusVoice(), key: () => this.openKeySettings() });
+    if (!answer) return;
+    try {
+      const j = await api.post<Job>(`${ROUTES.voice}/scripts/${encodeURIComponent(s.id)}/generate`, { ...this.opts(), replace: answer.replace });
       this.st.jobs.set(j.id, j);
       this.paintJobs();
     } catch (e) { this.failed(e, () => this.voiceAll()); }
