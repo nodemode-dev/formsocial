@@ -8,5 +8,11 @@ Third-party work it comes to carry keeps its own licence and is listed here befo
 Third-party material:
 
 - modernc.org/sqlite and what it brings, BSD-3-Clause and MIT, linked into the server.
+- github.com/creack/pty (MIT) and github.com/coder/websocket (ISC), linked into the server.
+- @xterm/xterm and @xterm/addon-fit, MIT, in the web client.
+- Inter and JetBrains Mono, SIL Open Font License 1.1, in web/src/fonts with their licence texts.
+- Parts of formvis, FormDeck and Form.md, Copyright NodeAgentc, Inc., Apache License 2.0: the design tokens, the
+  dock module, the command registry and the files LICENSES.md lists as copied or changed. The Apache text is at
+  web/src/ui/kit/LICENSE-formvis.txt.
 
 Every dependency and what it obliges is listed in LICENSES.md.
