@@ -30,7 +30,7 @@ func (s *Service) registerHooksWrite() {
 	s.add(&Tool{Name: "hook_send_test", Title: "Send a test to a hook", Owner: true,
 		Description: "Owner only. Sends a test event to one outbound hook and returns the delivery (state, status code, error). The receiver gets a real request, so use it only when the person asked to test a hook.",
 		Props: map[string]any{
-			"hook_id": str("Outbound hook id from hooks_list"), "event": str("Event name to send; default test.ping"),
+			"hook_id": str("Outbound hook id from hooks_list"), "event": str("Event name to send; default hook.test"),
 		}, Required: []string{"hook_id"}, Handler: s.hookSendTest})
 }
 
@@ -63,7 +63,7 @@ func (s *Service) hookSendTest(ctx context.Context, raw json.RawMessage) (any, s
 		return nil, "", err
 	}
 	if in.Event == "" {
-		in.Event = "test.ping"
+		in.Event = "hook.test"
 	}
 	svc, err := s.hookSvc()
 	if err != nil {
