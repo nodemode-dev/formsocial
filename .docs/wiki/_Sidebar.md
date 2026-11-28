@@ -16,4 +16,4 @@
 
 - [[Deploying-on-a-Private-Server]]
 - [[Releases]]
-- [[BRANCHING]]
+- [Branching](https://github.com/nodemode-dev/formsocial/blob/main/.docs/BRANCHING.md)
