@@ -6,19 +6,30 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/nodemode-dev/formsocial/internal/account"
 	"github.com/nodemode-dev/formsocial/internal/app"
 	"github.com/nodemode-dev/formsocial/internal/auth"
 	"github.com/nodemode-dev/formsocial/internal/config"
+	"github.com/nodemode-dev/formsocial/internal/connector/bluesky"
+	"github.com/nodemode-dev/formsocial/internal/connector/discord"
+	"github.com/nodemode-dev/formsocial/internal/connector/instagram"
+	"github.com/nodemode-dev/formsocial/internal/connector/reddit"
+	"github.com/nodemode-dev/formsocial/internal/connector/threads"
+	"github.com/nodemode-dev/formsocial/internal/connector/tiktok"
+	"github.com/nodemode-dev/formsocial/internal/connector/x"
+	"github.com/nodemode-dev/formsocial/internal/connector/youtube"
 	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/dockapi"
 	"github.com/nodemode-dev/formsocial/internal/elevenlabs"
 	"github.com/nodemode-dev/formsocial/internal/events"
-	"github.com/nodemode-dev/formsocial/internal/account"
+	"github.com/nodemode-dev/formsocial/internal/hook"
 	"github.com/nodemode-dev/formsocial/internal/importer"
 	"github.com/nodemode-dev/formsocial/internal/job"
+	"github.com/nodemode-dev/formsocial/internal/links"
 	"github.com/nodemode-dev/formsocial/internal/mcp"
 	"github.com/nodemode-dev/formsocial/internal/media"
 	"github.com/nodemode-dev/formsocial/internal/post"
+	"github.com/nodemode-dev/formsocial/internal/publish"
 	"github.com/nodemode-dev/formsocial/internal/render"
 	"github.com/nodemode-dev/formsocial/internal/review"
 	"github.com/nodemode-dev/formsocial/internal/script"
@@ -140,6 +151,28 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 		return fail(err)
 	}
 	modules = append(modules, mcp.Module(mcpSvc), dockapi.Module(dockSvc))
+
+	hookSvc, err := hook.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Hooks = hookSvc
+	linkSvc, err := links.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Links = linkSvc
+	publishSvc, err := publish.New(deps)
+	if err != nil {
+		return fail(err)
+	}
+	services.Publish = publishSvc
+	for _, c := range []contract.Connector{
+		x.New(), youtube.New(), discord.New(), instagram.New(), threads.New(), reddit.New(), tiktok.New(), bluesky.New(),
+	} {
+		publishSvc.Register(c)
+	}
+	modules = append(modules, hook.Module(hookSvc), links.Module(linkSvc), publish.Module(publishSvc))
 
 	modules = append(modules, static.Module())
 	return deps, modules, nil
