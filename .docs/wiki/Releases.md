@@ -1,0 +1,39 @@
+# Releases
+
+Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [[BRANCHING]]. The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
+
+## 0.3.0 · publishing, recipes and webhooks
+
+Branch `feat/publish-0.3.0`.
+
+- Publishing to eight platforms: X (compose link or paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off. One connector package per platform under `internal/connector/`. See [[Publishing]] and [[Publishing-Platforms]].
+- A publish plan that says what would go where and every problem, dry runs, publications with states, and short-lived public media links for Instagram and Threads.
+- Webhooks in and out with signatures, retries, and a GitHub release hook, and a recipe engine with six built-in recipes. See [[Recipes-and-Webhooks]].
+- 19 new MCP tools (67 in all), including `people_list` for finding a reviewer, and two new sub-skills in the `formsocial-harness` pack, publishing and recipes-and-hooks. See [[Agents-and-MCP]].
+- Migration `0002_publish.sql`.
+- Fixes to problems found by running 0.2.0 end to end: the models list with no key, script status following its sound, a whole-script read that can replace chosen takes and an estimate before it, a stale-screen check on status changes, post lists that fill their texts and clips, a posts summary, re-imports that keep scripts edited in the app, a user lookup by id, and a render that reports nothing changed.
+- Not done: nothing was run against a real platform, a real receiver or a real GitHub. Several platform facts are unconfirmed and listed on [[Publishing-Platforms]]. A pending Instagram or Threads post has no confirmed way to finish itself. There is no recipe delete tool and no way for an agent to create hooks.
+
+## 0.2.0 · the working app
+
+Branch `feat/core-0.2.0`, merged as pull request 2.
+
+- Posts with one text per platform and live counts, an app catalogue, clips in every size, the X compose link, and statuses.
+- Audio: timed voice-over scripts, voices from the owner's ElevenLabs library, takes fitted to their windows, sound effects and music, a mix with ducking and one loudness target, and renders in every size without re-encoding the video.
+- Review: requests, decisions, comments and one Markdown export.
+- Agents: the dock with terminals and a chat, an MCP server with 48 tools over HTTP and stdio, `formsocial agents install`, and the `formsocial-harness` pack with seven sub-skills.
+- Importers for the FormAI demo set, and the Form family look.
+- Everything was built against a stand-in for ElevenLabs.
+
+## 0.1.0 · the scaffold
+
+Branch `feat/scaffold-0.1.0`, merged as pull request 1.
+
+- The Go binary, the router and module seam, one SQLite file with numbered migrations and the first schema, and one contract file for every shared type and service interface.
+- Sign-in with an owner account, sealed secrets, the job queue and the event stream, and settings.
+- The web shell with theme tokens, one z-index scale, inline icons and a typed API client.
+- Install, boot and build scripts. GPL-3.0-only.
+
+## Related
+
+[[Home]] · [[BRANCHING]]
