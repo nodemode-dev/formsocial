@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const FRONTEND_PORT = 5760;
@@ -23,8 +23,19 @@ const keepDistPlaceholder: Plugin = {
   },
 };
 
+const BOOT_MARK = "/*formsocial:theme-boot*/";
+
+const inlineThemeBoot: Plugin = {
+  name: "formsocial-inline-theme-boot",
+  transformIndexHtml(html) {
+    const boot = readFileSync(resolve(import.meta.dirname, "src/ui/kit/theme-boot.js"), "utf8");
+    if (!html.includes(BOOT_MARK)) throw new Error("index.html has lost the theme boot mark");
+    return html.replace(BOOT_MARK, () => boot);
+  },
+};
+
 export default defineConfig({
-  plugins: [keepDistPlaceholder],
+  plugins: [inlineThemeBoot, keepDistPlaceholder],
   server: {
     host: false,
     port: FRONTEND_PORT,
