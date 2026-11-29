@@ -187,8 +187,12 @@ func (s *Service) chooseAsset(ctx context.Context, p *prep, name, assetID string
 	if assetID == "" && p.Variant.AssetID != "" {
 		assetID = p.Variant.AssetID
 	}
+	info := p.Info
+	if len(info.Media) == 0 && p.Account != nil && strings.EqualFold(strings.TrimSpace(p.Account.Meta["clip_link"]), "on") {
+		info.Media = []string{"video"}
+	}
 	if assetID == "" {
-		ch, err := s.pick(ctx, p.Post, p.Info)
+		ch, err := s.pick(ctx, p.Post, info)
 		if err != nil {
 			return err
 		}
@@ -212,7 +216,7 @@ func (s *Service) chooseAsset(ctx context.Context, p *prep, name, assetID string
 		return err
 	}
 	p.Choice = choice{Asset: &a, Render: a.Source == "render"}
-	if !takes(p.Info, a.Kind) {
+	if !takes(info, a.Kind) {
 		p.refuse(http.StatusConflict, "wrong_media", fmt.Sprintf("%s does not take a %s file here. Choose another file.", name, a.Kind))
 		return nil
 	}

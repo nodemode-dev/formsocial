@@ -81,7 +81,7 @@ export const load = {
   voices: (refresh = false) => api.get<{ voices: Voice[] }>(`${ROUTES.speech}/voices${refresh ? '?refresh=1' : ''}`).then((o) => o.voices),
   models: () => api.get<{ models: Model[] }>(`${ROUTES.speech}/models`).then((o) => o.models),
   modelList: () => api.get<{ models: Model[]; source: string; error?: string }>(`${ROUTES.speech}/models`),
-  estimate: (scriptId: string, voiceId: string, modelId: string) => api.get<{ characters: number; beats: number; credits_left: number; voice_id: string; voice_name: string; model_id: string; can_run: boolean; problems: string[] }>(`${ROUTES.voice}/scripts/${encodeURIComponent(scriptId)}/estimate?voice_id=${encodeURIComponent(voiceId)}&model_id=${encodeURIComponent(modelId)}`),
+  estimate: (scriptId: string, voiceId: string, modelId: string) => api.get<{ characters: number; beats: number; credits_left: number; credits_known?: boolean; voice_id: string; voice_name: string; model_id: string; can_run: boolean; problems: string[] }>(`${ROUTES.voice}/scripts/${encodeURIComponent(scriptId)}/estimate?voice_id=${encodeURIComponent(voiceId)}&model_id=${encodeURIComponent(modelId)}`),
   status: () => api.get<SpeechStatus>(`${ROUTES.speech}/status`),
   usage: () => api.get<Usage>(`${ROUTES.voice}/usage`),
   favourite: (id: string, favourite: boolean) => api.post<Voice>(`${ROUTES.speech}/voices/${encodeURIComponent(id)}/favourite`, { favourite }),

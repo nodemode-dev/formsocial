@@ -142,7 +142,11 @@ export class Variants {
     const s = this.spec(c);
     const name = s?.name ?? c.v.platform;
     setText(q(c.node, '[data-k="pname"]'), name);
-    q(c.node, '[data-f="label"]').setAttribute('aria-label', `Label for this ${name} variant`);
+    const titled = c.v.platform === 'youtube' ? 100 : c.v.platform === 'reddit' ? 300 : 0;
+    const label = q<HTMLInputElement>(c.node, '[data-f="label"]');
+    const hint = titled ? `Title shown on ${name}, up to ${titled} characters. Empty uses the post title` : 'Label, to tell versions apart';
+    if (label.placeholder !== hint) label.placeholder = hint;
+    label.setAttribute('aria-label', titled ? `Title shown on ${name}` : `Label for this ${name} variant`);
     q(c.node, '[data-f="body"]').setAttribute('aria-label', `Text for ${name}`);
     q(c.node, '[data-f="link"]').setAttribute('aria-label', `Link for ${name}`);
     const del = q(c.node, '[data-act="delete"]');

@@ -394,7 +394,7 @@ export class Workspace implements Hub {
     try {
       est = await load.estimate(s.id, s.voice_id, s.model_id);
     } catch (e) {
-      est = { characters: local.chars, beats: local.lines, credits_left: this.st.status?.subscription?.credits_left ?? 0, voice_id: s.voice_id, voice_name: '', model_id: s.model_id, can_run: local.lines > 0, problems: [] };
+      est = { characters: local.chars, beats: local.lines, credits_left: this.st.status?.subscription?.credits_left ?? 0, credits_known: !!this.st.status?.subscription, voice_id: s.voice_id, voice_name: '', model_id: s.model_id, can_run: local.lines > 0, problems: [] };
       extra = `The estimate could not be read, so these numbers are counted here. ${errText(e)} ${extra}`.trim();
     }
     const hasChosen = s.beats.some((b) => !!b.take_id);
@@ -444,7 +444,13 @@ export class Workspace implements Hub {
     const beats = sortedBeats(s).map((b) => (b.id === beatId ? { ...b, line } : b));
     try {
       const saved = await load.saveScript(s, beats);
+      const had = s.beats.find((b) => b.id === beatId)?.take_id ?? '';
+      const lost = !!had && !saved.beats.find((b) => b.id === beatId)?.take_id;
       if (this.st.script?.id === saved.id) { this.st.script = saved; this.paintScript(); }
+      if (lost) {
+        this.ctx.toast('The line changed, so its chosen take no longer fits. Make a new take for this beat.', 'info');
+        void this.refreshTakes();
+      }
       void this.loadScripts();
       return true;
     } catch (e) {

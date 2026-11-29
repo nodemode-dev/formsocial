@@ -78,7 +78,38 @@ func (s *Service) Posted(ctx context.Context, id, address string) (contract.Publ
 	if err := s.markVariant(context.WithoutCancel(ctx), pub.VariantID, contract.PublishResult{RemoteID: pub.RemoteID, RemoteURL: address}); err != nil {
 		return pub, err
 	}
-	return s.settle(ctx, pub)
+	saved, err := s.settle(ctx, pub)
+	if err != nil {
+		return saved, err
+	}
+	s.closeOpenHandoffs(context.WithoutCancel(ctx), saved)
+	return saved, nil
+}
+
+func (s *Service) closeOpenHandoffs(ctx context.Context, done contract.Publication) {
+	rows, err := s.d.Store.Read.QueryContext(ctx, `SELECT id FROM publications WHERE variant_id = ? AND state = ? AND dry_run = 0 AND id <> ?`, done.VariantID, contract.PublicationHandoff, done.ID)
+	if err != nil {
+		s.d.Log.Warn("could not look for older hand-offs", "variant", done.VariantID, "err", err)
+		return
+	}
+	var ids []string
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+	for _, id := range ids {
+		other, err := s.Publication(ctx, id)
+		if err != nil {
+			continue
+		}
+		other.State, other.RemoteURL, other.Note = contract.PublicationPublished, done.RemoteURL, "Posted by hand. Confirmed on a later entry for the same text."
+		if closed, err := s.finishPub(ctx, other); err == nil {
+			s.tell(closed)
+		}
+	}
 }
 
 func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, error) {

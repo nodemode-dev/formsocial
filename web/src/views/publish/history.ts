@@ -91,7 +91,7 @@ export class HistorySection {
     const out = q(n, '[data-k="out"]');
     const m = this.msgs.get(p.id);
     const text = m?.text || (p.state === 'failed' ? p.error || p.note || 'It failed without a reason.' : p.note);
-    const link = p.state === 'published' && p.remote_url ? p.remote_url : '';
+    const link = p.state === 'published' && !p.dry_run && p.remote_url ? p.remote_url : '';
     const key = `${link}|${text}|${m?.error ? 1 : 0}|${p.state}`;
     if (out.dataset.v !== key) {
       out.dataset.v = key;
@@ -101,9 +101,10 @@ export class HistorySection {
     }
     setHidden(q(n, '[data-k="dry"]'), !p.dry_run);
     const st = q(n, '[data-k="st"]');
-    const code = PUB_ST[p.state] ?? 'draft';
+    const tried = p.dry_run && p.state !== 'failed' && p.state !== 'queued' && p.state !== 'running';
+    const code = tried ? 'draft' : PUB_ST[p.state] ?? 'draft';
     if (st.dataset.st !== code) st.dataset.st = code;
-    setText(st, PUB_LABEL[p.state] ?? p.state);
+    setText(st, tried ? 'Not posted' : PUB_LABEL[p.state] ?? p.state);
     const w = q(n, '[data-k="when"]');
     const at = p.finished_at || p.created_at;
     setText(w, ago(at));

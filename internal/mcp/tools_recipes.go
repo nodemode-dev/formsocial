@@ -64,6 +64,9 @@ func (s *Service) registerRecipesWrite() {
 		Description: "Owner only. Turns a recipe on (it runs when its trigger happens, and may publish) or off. Changes nothing else.",
 		Props:       map[string]any{"id": str("Recipe id"), "enabled": boolp("true to turn on, false to turn off")},
 		Required:    []string{"id", "enabled"}, Handler: s.recipeSetEnabled})
+	s.add(&Tool{Name: "recipe_delete", Title: "Delete a recipe", Owner: true,
+		Description: "Owner only. Deletes a recipe the person made, stopping any run of it first; its run history is deleted with it. A built-in recipe cannot be deleted, so it is turned off instead and the result says so. This cannot be undone, so use it only when the person asked.",
+		Props:       map[string]any{"id": str("Recipe id")}, Required: []string{"id"}, Handler: s.recipeDelete})
 	s.add(&Tool{Name: "recipe_run", Title: "Run a recipe now",
 		Description: "Starts a recipe by hand, for a post if the recipe needs one, with optional payload values (text to text) the steps can read. The steps really run, and a recipe may publish posts for real, so ask the person first. Returns the run; use run_get to follow it.",
 		Props: map[string]any{
@@ -207,6 +210,36 @@ func (s *Service) recipeSave(ctx context.Context, raw json.RawMessage) (any, str
 		return nil, "", err
 	}
 	return map[string]any{"recipe": saved}, fmt.Sprintf("Saved recipe %q, now rev %d, %s.", saved.Name, saved.Rev, onOff(saved.Enabled)), nil
+}
+
+func (s *Service) recipeDelete(ctx context.Context, raw json.RawMessage) (any, string, error) {
+	var in struct {
+		ID string `json:"id"`
+	}
+	if err := decode(raw, &in); err != nil {
+		return nil, "", err
+	}
+	if err := need("the recipe id", in.ID); err != nil {
+		return nil, "", err
+	}
+	svc, err := s.recipeSvc()
+	if err != nil {
+		return nil, "", err
+	}
+	remover, ok := svc.(interface {
+		Delete(context.Context, string) (contract.Recipe, bool, error)
+	})
+	if !ok {
+		return nil, "", errMissing
+	}
+	r, gone, err := remover.Delete(ctx, in.ID)
+	if err != nil {
+		return nil, "", err
+	}
+	if !gone {
+		return map[string]any{"recipe": r, "deleted": false}, r.Name + " is built in, so it was turned off instead of deleted.", nil
+	}
+	return map[string]any{"recipe": r, "deleted": true}, r.Name + " was deleted.", nil
 }
 
 func (s *Service) recipeSetEnabled(ctx context.Context, raw json.RawMessage) (any, string, error) {

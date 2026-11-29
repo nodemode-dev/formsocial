@@ -43,7 +43,9 @@ export async function syncUiSettings(): Promise<void> {
   } catch {
     stored = '';
   }
-  if (stored && stored !== current()) {
+  let hasLocal = false;
+  try { hasLocal = localStorage.getItem(STORAGE_KEY) !== null; } catch { hasLocal = false; }
+  if (stored && stored !== current() && !hasLocal) {
     try {
       const parsed = JSON.parse(stored) as Partial<ThemeChoice>;
       if (typeof parsed.theme === 'string' && typeof parsed.accentColor === 'string') {

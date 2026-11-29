@@ -15,7 +15,7 @@ Nothing in FormSocial has been run against a live ElevenLabs account or a live s
 | Voice-over, sound, mix and render | **In testing** · ElevenLabs only as a stand-in · see [[Voice-over-and-Render]] |
 | Publishing to eight platforms | **In testing** · stand-ins only, several platform facts unconfirmed · see [[Publishing]] |
 | Recipes and webhooks | **In testing** · built-ins tried with fakes for publishing and hooks · see [[Recipes-and-Webhooks]] |
-| Agents and the MCP server (67 tools) | **In testing** · no real agent program was run against it · see [[Agents-and-MCP]] |
+| Agents and the MCP server (69 tools) | **In testing** · no real agent program was run against it · see [[Agents-and-MCP]] |
 | Private server deployment | Written from the code, **not yet tried** on a real server · see [[Deploying-on-a-Private-Server]] |
 | Automated tests | None. The owner asked for none; pieces were exercised with throwaway programs that were deleted |
 

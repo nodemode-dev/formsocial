@@ -1,6 +1,6 @@
 # Tool reference
 
-All 67 tools of the formsocial MCP server, in two groups. An argument in square brackets is required. Read-only tools change nothing and work for every token. Write tools may be refused for a token made in Settings, Agents unless the person chose Allowed there. The three import tools, `account_check`, `recipe_save`, `recipe_set_enabled` and `hook_send_test` also need the owner.
+All 69 tools of the formsocial MCP server, in two groups. An argument in square brackets is required. Read-only tools change nothing and work for every token. Write tools may be refused for a token made in Settings, Agents unless the person chose Allowed there. The three import tools, `account_check`, `recipe_save`, `recipe_set_enabled`, `recipe_delete`, `hook_send_test` and `hook_create` also need the owner.
 
 Contents: read-only tools, write tools.
 
@@ -31,7 +31,7 @@ Contents: read-only tools, write tools.
 | `accounts_list` | none | Connected social accounts, no secrets. | posts-and-variants |
 | `dictionary_get` | none | Pronunciation rules. | voice-over |
 | `connectors_list` | none | Each platform's connector: mode, sizes, media needs, public address need, credential fields, setup text, unverified notes. | publishing |
-| `publish_plan` | [post_id] | Per platform text: connector, accounts, chosen file, count and limit, problems. Posts nothing. | publishing |
+| `publish_plan` | [post_id] | The plan the Publish screen shows. Per platform text: connector, the account and file it would use, count and limit, `ready`, and each problem in words. Posts nothing. | publishing |
 | `publications_list` | [post_id] | A post's publish attempts. | publishing |
 | `publication_get` | [id] | One publication with its link, error and hand-off steps. | publishing |
 | `links_status` | none | Whether a public https address is set. | publishing |
@@ -79,7 +79,9 @@ Contents: read-only tools, write tools.
 | `recipe_run` | [recipe_id], post_id, payload | Starts a run by hand. Works on a recipe that is off. | recipes-and-hooks |
 | `recipe_save` | id, rev, name, description, trigger_kind, graph, enabled | Owner only. Creates a recipe (needs name) or changes one (needs id and rev); omitted fields keep their value. | recipes-and-hooks |
 | `recipe_set_enabled` | [id], [enabled] | Owner only. Turns a recipe on or off. | recipes-and-hooks |
-| `hook_send_test` | [hook_id], event (default test.ping) | Owner only. Sends one signed test call to an outgoing hook. | recipes-and-hooks |
+| `recipe_delete` | [id] | Owner only. Deletes a recipe the person made, with its run history. A built-in recipe is turned off instead. Cannot be undone. | recipes-and-hooks |
+| `hook_send_test` | [hook_id], event (default hook.test) | Owner only. Sends one signed test call to an outgoing hook. | recipes-and-hooks |
+| `hook_create` | [name], [url], [events] | Owner only. Adds an outgoing hook and returns its secret once. Give the secret to the person and keep it nowhere else. | recipes-and-hooks |
 
 ## Notes
 

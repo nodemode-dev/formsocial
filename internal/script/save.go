@@ -114,6 +114,11 @@ func replaceBeats(ctx context.Context, tx *sql.Tx, scriptID string, old, beats [
 				i, b.StartMS, b.EndMS, b.OnScreen, b.Line, prev.ID); err != nil {
 				return err
 			}
+			if takeOutdated(prev, b) {
+				if err := unchoose(ctx, tx, prev.ID); err != nil {
+					return err
+				}
+			}
 			continue
 		}
 		id := b.ID
@@ -166,8 +171,13 @@ func (s *Service) SaveBeat(ctx context.Context, in contract.Beat) (contract.Beat
 				at = i
 			}
 		}
+		outdated := false
 		if at >= 0 {
+			outdated = takeOutdated(beats[at], in)
 			in.TakeID = beats[at].TakeID
+			if outdated {
+				in.TakeID = ""
+			}
 			beats[at] = in
 		} else {
 			if in.Position <= 0 || in.Position > len(beats) {
@@ -185,6 +195,11 @@ func (s *Service) SaveBeat(ctx context.Context, in contract.Beat) (contract.Beat
 			saved = in.ID
 			if _, err := tx.ExecContext(ctx, `UPDATE script_beats SET start_ms = ?, end_ms = ?, on_screen = ?, line = ? WHERE id = ?`, in.StartMS, in.EndMS, in.OnScreen, in.Line, in.ID); err != nil {
 				return err
+			}
+			if outdated {
+				if err := unchoose(ctx, tx, in.ID); err != nil {
+					return err
+				}
 			}
 		} else {
 			saved = store.NewID()

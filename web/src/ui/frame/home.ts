@@ -257,9 +257,8 @@ export function homeView(): View {
     dirty = false;
     void loadUsers().then(() => { void loadPipeline(); });
     void loadRecent();
-    void loadCredits();
-    void loadAccounts();
-    void loadJobs();
+    const side = root?.querySelector<HTMLElement>('.fs-home-right');
+    void Promise.allSettled([loadCredits(), loadAccounts(), loadJobs()]).then(() => { side?.classList.remove('is-loading'); });
     void loadPlatforms();
   }
 
@@ -305,7 +304,7 @@ export function homeView(): View {
         ${empty('posts', 'No posts yet', 'Start one with New post, or drop a script above.')}
       </section>
     </div>
-    <aside class="fs-home-right">
+    <aside class="fs-home-right is-loading">
       <section class="fs-panel fs-home-block is-loading" data-block="credits">
         <div class="fs-panel-head"><span class="fs-panel-title">${icon('waveform', 14)}ElevenLabs</span><span></span><div class="fs-panel-tools"><button class="fs-btn fs-btn-sm fs-btn-ghost" type="button" data-home="voices">Voices</button></div></div>
         <div class="fs-group-body">

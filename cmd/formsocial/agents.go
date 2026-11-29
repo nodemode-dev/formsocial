@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	formsocial "github.com/nodemode-dev/formsocial"
 	"github.com/nodemode-dev/formsocial/internal/agentkit"
 	"github.com/nodemode-dev/formsocial/internal/app"
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -24,6 +25,8 @@ const (
 const agentsUsage = `formsocial agents
 
   formsocial agents install [--dry-run]   add FormSocial's MCP server to each agent program found on this computer
+  formsocial agents skills [folder] [--replace] [--dry-run]
+                                          write the formsocial-harness skills pack into a project folder (default: this one)
   formsocial agents manifest              write agents/manifest.json from the tool list
   formsocial agents manifest --check      say whether agents/manifest.json matches the tool list
 `
@@ -80,6 +83,39 @@ func agents(args []string) error {
 		}
 		for _, r := range report.Results {
 			fmt.Printf("%-12s %-10s %s\n             %s\n", r.Title, r.Status, r.Path, r.Detail)
+		}
+		return nil
+	case "skills":
+		dest, replace, dry := ".", false, false
+		for _, a := range args[1:] {
+			switch a {
+			case "--replace":
+				replace = true
+			case "--dry-run":
+				dry = true
+			default:
+				if len(a) > 0 && a[0] == '-' {
+					return fmt.Errorf("unknown option %q for agents skills", a)
+				}
+				dest = a
+			}
+		}
+		rep, err := agentkit.WriteSkills(formsocial.Skills(), dest, replace, dry)
+		if err != nil {
+			return err
+		}
+		if dry {
+			fmt.Println("Dry run: nothing was written.")
+		}
+		for _, f := range rep.Folders {
+			fmt.Println(f)
+		}
+		fmt.Printf("%d written, %d already the same, %d kept because they differ.\n", len(rep.Written), rep.Same, len(rep.Kept))
+		for _, k := range rep.Kept {
+			fmt.Println("  kept " + k)
+		}
+		if len(rep.Kept) > 0 {
+			fmt.Println("Run again with --replace to overwrite the kept files.")
 		}
 		return nil
 	case "manifest":

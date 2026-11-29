@@ -59,6 +59,10 @@ func (s *Service) cleanURL(ctx context.Context, raw string) (string, error) {
 	return u.String(), nil
 }
 
+func (s *Service) CreateOutbound(ctx context.Context, name, address string, events []string) (contract.HookOut, string, error) {
+	return s.createOut(ctx, outInput{Name: &name, URL: &address, Events: &events})
+}
+
 func (s *Service) createOut(ctx context.Context, in outInput) (contract.HookOut, string, error) {
 	if in.Name == nil || in.URL == nil || in.Events == nil {
 		return contract.HookOut{}, "", httpx.Fail(http.StatusBadRequest, "missing", "A hook needs a name, an address and a list of events.")

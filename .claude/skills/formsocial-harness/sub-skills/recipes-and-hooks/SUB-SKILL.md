@@ -52,7 +52,8 @@ A run's status is `running`, `waiting` (parked on a wait step), `done`, `failed`
 Both tools need an owner token and an outside-agent setting of Allowed.
 
 - `recipe_set_enabled` with `id` and `enabled`. Turning on a recipe with an empty required field (for example `hook_id` in the review webhook recipe) is refused with a sentence naming the step.
-- `recipe_save` with `name` (and the rest) makes a new recipe, off unless `enabled` is true. With `id` and `rev` it changes one; fields you leave out keep their value. A stale `rev` is refused: read again. There is no delete tool.
+- `recipe_save` with `name` (and the rest) makes a new recipe, off unless `enabled` is true. With `id` and `rev` it changes one; fields you leave out keep their value. A stale `rev` is refused: read again. A recipe that is off may be saved with a required field still empty; it is checked in full when it is turned on.
+- `recipe_delete` (owner only) with `id`: deletes a recipe the person made, with its run history. It cannot be undone, so ask first. A built-in recipe is turned off instead, and the result says so.
 
 Only change a recipe the person asked you to change, and show the graph first.
 
@@ -98,9 +99,11 @@ Pass it to `recipe_save`, read it back with `recipe_get`, then try it with `reci
 ## Hooks
 
 - `hooks_list`: outgoing and incoming hooks. It never shows a secret, only whether one is set.
-- `hook_send_test` (owner only) with `hook_id` and an optional `event` (default `test.ping`): sends one signed test call to an outgoing hook. Say which hook you are about to call.
+- `hook_send_test` (owner only) with `hook_id` and an optional `event` (default `hook.test`): sends one signed test call to an outgoing hook. Say which hook you are about to call.
 
-What an agent cannot do: create, edit, delete or turn hooks on or off; read or set a hook's secret; redeliver a delivery. Those are done by the owner in the app. If the person asks, tell them where, and do not look for a secret in any result.
+- `hook_create` (owner only) with `name`, `url` and `events` (names from the list below, or `["*"]`): adds an outgoing hook. The result carries the signing secret once. Give it to the person in your reply and keep it nowhere else. A private or local address is refused unless the person allowed it in Settings, Publishing.
+
+What an agent cannot do: edit, delete or turn hooks on or off; add an incoming hook; read a hook's secret later or set one; redeliver a delivery. Those are done by the owner in the app. If the person asks, tell them where, and do not look for a secret in any result.
 
 Nine events can go out through a hook: `post.created`, `post.status`, `review.requested`, `review.decided`, `render.ready`, `publication.done`, `publication.failed`, `run.finished` and `hook.received`. Dry runs send no publication events.
 

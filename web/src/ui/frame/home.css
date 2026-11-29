@@ -28,6 +28,7 @@
 .fs-home-block[data-block="review"], .fs-home-block[data-block="coming"] { min-height: calc(42px + 3 * 40px + 2 * 4px); }
 .fs-home-block[data-block="recent"] { min-height: 220px; }
 .fs-home-block.is-loading .fs-empty { display: none; }
+.fs-home-right.is-loading { visibility: hidden; }
 .fs-home-block > .fs-group-body { min-height: 92px; }
 .fs-home-block[data-block="jobs"] > .fs-group-body { min-height: 120px; }
 .fs-home-credits { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }

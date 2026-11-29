@@ -89,7 +89,8 @@ export class RecipePage implements EditorHost {
   show(id: string): void {
     setHidden(this.root, false);
     if (this.recipe?.id === id) return;
-    void this.load(id, false);
+    this.root.classList.add('is-loading');
+    void this.load(id, false).finally(() => { this.root.classList.remove('is-loading'); });
   }
 
   hide(): void { setHidden(this.root, true); }

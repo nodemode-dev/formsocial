@@ -39,7 +39,7 @@ func (connector) Info() contract.ConnectorInfo {
 			{Name: "access_token", Label: "Access token", Help: "Filled in by FormSocial. It lasts one hour.", Secret: true, Filled: "connector"},
 			{Name: "token_expires", Label: "Token expiry", Help: "Filled in by FormSocial.", Secret: false, Filled: "connector"},
 		},
-		Setup: "Signed in to Reddit as the account that will post, open https://www.reddit.com/prefs/apps and press \"are you a developer? create an app...\". Pick the type script (it can only act for your own account), give it a name such as FormSocial, and enter any redirect address (for example http://localhost:8080/unused); it is not used. Copy the app id (under the name) and the secret into this account with your username and password. Reddit's help center says use of its Data API needs a sign-up for non-commercial use and Reddit's permission for commercial use: register the app as its pages ask before posting. Account settings: subreddit (default FormAI) and flair_id (needed if the subreddit requires flair). Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; when public links are on, a link to the clip is added to text posts.",
+		Setup: "Signed in to Reddit as the account that will post, open https://www.reddit.com/prefs/apps and press \"are you a developer? create an app...\". Pick the type script (it can only act for your own account), give it a name such as FormSocial, and enter any redirect address (for example http://localhost:8080/unused); it is not used. Copy the app id (under the name) and the secret into this account with your username and password. Reddit's help center says use of its Data API needs a sign-up for non-commercial use and Reddit's permission for commercial use: register the app as its pages ask before posting. Account settings: subreddit (default FormAI) and flair_id (needed if the subreddit requires flair). Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; a link to the clip is added to text posts only when the account's clip_link setting is on (off by default; the link stops working after 30 days).",
 		Unverified: []string{
 			"Whether a personal script app posting to your own subreddit needs Reddit's approval, and whether company posts count as commercial use, are not stated on the pages that could be read.",
 			"The answer shape of /api/submit (json.errors and json.data.url, id, name) is not documented; FormSocial reads it carefully and falls back to plain words.",
@@ -135,7 +135,8 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 	link := strings.TrimSpace(req.Variant.Link)
 	text := strings.TrimSpace(req.Variant.Body)
 	clip := ""
-	if req.Asset != nil {
+	wantClip := strings.EqualFold(strings.TrimSpace(req.Account.Meta["clip_link"]), "on")
+	if req.Asset != nil && wantClip {
 		clip = publicLink(ctx, req)
 	}
 	if link != "" {
@@ -160,8 +161,10 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 			notes = append(notes, "Reddit's documented API cannot upload a clip, so a link to it was added to the post instead. That link stops working after 30 days.")
 		case clip != "":
 			notes = append(notes, "Reddit's documented API cannot upload a clip, so it was not attached. A link post has no body, so there was no place for a link to the clip: "+clip)
+		case wantClip:
+			notes = append(notes, "Reddit's documented API cannot upload a clip, so it was not attached. A link to the clip could not be made: set the public address in Settings, Publishing.")
 		default:
-			notes = append(notes, "Reddit's documented API cannot upload a clip, so it was not attached. Turn on public links to add a link to the clip to text posts.")
+			notes = append(notes, "Reddit's documented API cannot upload a clip, so it was not attached. To add a link to the clip to text posts, edit this account and turn on Link to the clip in text posts.")
 		}
 	}
 	resp, raw, err := s.call(ctx, http.MethodPost, "/api/submit", form)

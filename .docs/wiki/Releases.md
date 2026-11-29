@@ -2,6 +2,23 @@
 
 Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [[BRANCHING]]. The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
 
+## 0.3.1 · the known gaps closed
+
+Branch `fix/gaps-0.3.1`.
+
+- A beat's chosen take is dropped when its line or its window changes, and the script leaves voiced.
+- Confirming a hand-off closes older hand-offs for the same text. A dry run is never shown as published.
+- Reddit: the 30-day clip link is a per-account choice that starts off. With it on, a clip is now really picked and linked; before, the link was never added.
+- One platform list. Account fields come from each connector; the fields a connector fills in itself are not shown.
+- MCP: `publish_plan` returns the server's plan; `recipe_delete` and `hook_create` added (69 tools).
+- The skills pack is embedded in the binary; `formsocial agents skills [folder]` writes it into a project.
+- An estimate says whether the credit number is known. An unset ElevenLabs key gives an empty voice list instead of an error.
+- The look chosen in a browser is kept; the app-wide look is only the starting point. A member's look is no longer lost on reload.
+- YouTube and Reddit: the variant's label field says it is the public title.
+- Zero layout shift on Home, Posts, Publish, Recipes, Audio and Review under 4x CPU and a slow network (Publish was 0.11, a recipe page 0.076).
+- Run for the first time in the final binary, against stand-ins: every connector end to end, Check again on a pending Instagram post, sign-in by Connect for X and YouTube, a signed GitHub release hook drafting a post, a member's limits, a scheduled post picked up by the scheduler, and the wiki's receiver example.
+- Still not done: nothing was run against a real platform or the live ElevenLabs API.
+
 ## 0.3.0 · publishing, recipes and webhooks
 
 Branch `feat/publish-0.3.0`.

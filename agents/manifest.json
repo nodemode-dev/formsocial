@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.3.0",
+  "app_version": "0.3.1",
   "mcp": {
     "tools": [
       "account_check",
@@ -19,6 +19,7 @@
       "dictionary_set",
       "elevenlabs_status",
       "fmc_export",
+      "hook_create",
       "hook_send_test",
       "hooks_list",
       "import_post_kit",
@@ -44,6 +45,7 @@
       "publish_plan",
       "publish_post",
       "publish_variant",
+      "recipe_delete",
       "recipe_get",
       "recipe_run",
       "recipe_save",
