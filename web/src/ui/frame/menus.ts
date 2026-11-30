@@ -4,7 +4,7 @@ import { THEMES, readChoice, setTheme } from '../kit/themes';
 import type { View } from './api';
 
 export const LABELS: Record<string, string> = {
-  'home': 'Home', 'post-new': 'New Post', 'post-from-script': 'New Post from Script...', 'post-open': 'Open Post...', 'import': 'Import...',
+  'home': 'Home', 'post-new': 'New Post', 'post-from-script': 'New Post from Script...', 'post-open': 'Open Post...', 'folders-connect': 'Connect a Folder...', 'import': 'Import...',
   'tab-close': 'Close Tab', 'tab-close-others': 'Close Other Tabs', 'post-duplicate': 'Duplicate Post', 'post-version': 'Save Version',
   'export-post-json': 'Post as JSON', 'export-captions': 'Captions as Text', 'export-audio-wav': 'Audio as WAV', 'export-audio-mp3': 'Audio as MP3', 'export-video-mp4': 'Video as MP4',
   'preferences': 'Settings...', 'sign-out': 'Sign Out',
@@ -116,7 +116,7 @@ export const NATIVE_COMBOS = new Set(['Mod+X', 'Mod+C', 'Mod+V', 'Mod+A']);
 export function menuDefs(f: FrameActions): MenuDef[] {
   const viewItems = (): MenuItem[] => ['home', ...f.views().filter((v) => v.id !== 'home').map((v) => `go-${v.id}`)];
   return [
-    { label: 'File', items: ['home', 'post-new', 'post-from-script', 'post-open', 'import', '-', 'tab-close', 'tab-close-others', '-', 'post-duplicate', 'post-version',
+    { label: 'File', items: ['home', 'post-new', 'post-from-script', 'post-open', 'folders-connect', 'import', '-', 'tab-close', 'tab-close-others', '-', 'post-duplicate', 'post-version',
       { label: 'Export', items: ['export-post-json', 'export-captions', 'export-audio-wav', 'export-audio-mp3', 'export-video-mp4'] }, '-', 'preferences', '-', 'sign-out'] },
     { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'find-in-post', 'find-posts', '-', 'post-archive', 'post-delete'] },
     { label: 'View', items: () => [...viewItems(), '-', 'toggle-nav', 'toggle-inspector', 'nav-mini', '-', 'tab-next', 'tab-prev', '-', 'command-palette', 'reload-data', '-',
