@@ -19,7 +19,7 @@ A private, self-hosted app for two people: write and review social posts, make v
 
 - `./formsocial_oc_install` installs Go modules and web packages and looks for ffmpeg.
 - `./formsocial` runs the server on `http://127.0.0.1:8760` and the Vite client on `http://localhost:5760` (open this one).
-- `./build_app` builds the client and one binary at `bin/formsocial`.
+- `./build_app` builds the client, `bin/formsocial` and the desktop app in `src-tauri/target/release/bundle`; `--server-only` stops after `bin/formsocial`. Bump `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` with every release.
 - `make check` runs `go vet` and the TypeScript check. Run it before handing work back.
 
 ## Adding to publishing and recipes
