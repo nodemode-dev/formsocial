@@ -113,9 +113,19 @@ export function reserve(el: HTMLElement, box: { width?: number; height?: number;
 /** The app's boot reveal: #app is visibility:hidden from the critical inline
  * style; call this exactly once after the first render is in the DOM. Two
  * frames so fonts and layout settle before the single reveal. */
+type DesktopShell = { invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> };
+
+export function desktopShell(): DesktopShell | null {
+  return (window as unknown as { __TAURI_INTERNALS__?: DesktopShell }).__TAURI_INTERNALS__ ?? null;
+}
+
 export function revealApp(): void {
   if (document.body.classList.contains('app-ready')) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('app-ready')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.body.classList.add('app-ready');
+    const shell = desktopShell();
+    if (shell) requestAnimationFrame(() => { void shell.invoke('app_ready').catch(() => undefined); });
+  }));
 }
 
 /** Mount a fresh subtree from a template string ONCE into an empty host.
