@@ -24,6 +24,18 @@ FormSocial is GPL-3.0-only (LICENSE, NOTICE). Everything it carries must be comp
 | vite | ^8.3.3 | MIT | web, the build |
 | typescript | ^7.0.2 | Apache-2.0 | web, the type check |
 | @types/node | ^22.20.5 | MIT | web, types for the build config |
+| @tauri-apps/cli | 2.13.0 | Apache-2.0 or MIT | builds the desktop app |
+
+## Desktop app (src-tauri, shipped inside FormSocial.app)
+
+| Component | Version | Licence | Where |
+| --- | --- | --- | --- |
+| tauri, tauri-build | 2.13.0, as in Cargo.lock | Apache-2.0 or MIT | the window, the splash, the menu bar |
+| tauri-plugin-shell, -dialog, -opener, -single-instance | 2.x, as in Cargo.lock | Apache-2.0 or MIT | starting the server, the pickers, opening links, one copy at a time |
+| objc2, objc2-app-kit | 0.6, 0.3 | MIT | macOS only: the hidden window until ready, the round splash |
+| the other crates in src-tauri/Cargo.lock | as listed there | MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, Unlicense or CC0 (most offer a choice) | brought by Tauri |
+| cssparser, cssparser-macros, selectors, dtoa-short, option-ext | as in Cargo.lock | MPL-2.0 | brought by Tauri; used unmodified, so MPL-2.0 asks only that their source stays available, which crates.io does |
+| WebKitGTK | the system's | LGPL-2.1 | Linux only, loaded from the system, not shipped; macOS uses the system's WebKit |
 
 ## Web client (shipped to the browser)
 
@@ -64,6 +76,8 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | `internal/agentrun/`, `internal/dockapi/` | Form.md `internal/claudecode/` | renamed, the Ollama tool loop and the loopback guard added |
 | `web/src/dock-adapter.ts`, `web/src/styles/dock-tokens.css` | Form.md's files of the same names | FormSocial's kinds and token names |
 | `.mcp.json`, `.cursor/mcp.json`, `.claude/settings.json`, `examples/agents/` | Form.md's files of the same names | server name, variables and port |
+| `src-tauri/src/main.rs`, `engine_start.rs`, `reveal.rs`, `menu.rs`, `src-tauri/splash/index.html`, `tools/build_desktop`, `build_app` | Form.md's files of the same names | FormSocial's names, data folder and port; the login PATH for the server; the folder and file pickers; FormSocial's menus; Windows job object and tests left out |
+| `internal/auth/desktop.go` | Form.md `internal/auth/desktop.go` | FormSocial's users table, the owner named after the Mac's user, the window lands on Home |
 
 ### Written here from family recipes
 
