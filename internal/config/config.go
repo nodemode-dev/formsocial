@@ -1,6 +1,10 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,7 +27,12 @@ var Vars = []Var{
 	{Name: "FORMSOCIAL_OLLAMA", Default: "http://127.0.0.1:11434", Help: "address of a local Ollama server"},
 	{Name: "ELEVENLABS_API_KEY", Secret: true, Help: "ElevenLabs key; a key stored in settings wins over this"},
 	{Name: "ELEVENLABS_BASE", Default: "https://api.elevenlabs.io", Help: "ElevenLabs base address"},
+	{Name: "FORMSOCIAL_DESKTOP", Help: "set to 1 by the desktop app for the server it starts: the server makes a key that signs the app's window in once, and stays on this computer. Leave unset"},
 }
+
+const WindowKeyLine = "formsocial-window-key: "
+
+const ReadyLine = "formsocial desktop ready http://"
 
 type Config struct {
 	Addr          string
@@ -35,6 +44,17 @@ type Config struct {
 	Ollama        string
 	ElevenLabsKey string
 	ElevenLabsURL string
+	DesktopKey    string
+}
+
+func (c Config) Desktop() bool { return c.DesktopKey != "" }
+
+func windowKey() string {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	return base64.RawURLEncoding.EncodeToString(b)
 }
 
 func value(name string) string {
@@ -67,6 +87,13 @@ func Load() (Config, error) {
 	}
 	if c.KeyFile == "" {
 		c.KeyFile = filepath.Join(c.DataDir, "secret.key")
+	}
+	if value("FORMSOCIAL_DESKTOP") == "1" {
+		host, _, err := net.SplitHostPort(c.Addr)
+		if ip := net.ParseIP(host); err != nil || ip == nil || !ip.IsLoopback() {
+			return c, errors.New("FORMSOCIAL_DESKTOP needs FORMSOCIAL_ADDR on this computer, such as 127.0.0.1:8760")
+		}
+		c.DesktopKey = windowKey()
 	}
 	return c, nil
 }
