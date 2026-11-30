@@ -3,7 +3,7 @@ import { ROUTES, type Principal } from '../../api/types';
 import { brandMark } from '../kit/brand';
 import { Commands, comboOf } from '../kit/commands';
 import { anyDialogOpen, confirmAction, promptText } from '../kit/dialogs';
-import { delayedIndicator, el, mountOnce, q, revealApp, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, type Disposer } from '../kit/dom';
+import { delayedIndicator, desktopShell, el, mountOnce, q, revealApp, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, type Disposer } from '../kit/dom';
 import { icon } from '../kit/icons';
 import { MenuBar, PopupMenu } from '../kit/menu';
 import { TabStrip } from '../kit/tabs';
@@ -49,6 +49,7 @@ export async function startApp(root: HTMLElement, views: View[], opts: StartOpti
 
 function mountShell(root: HTMLElement, views: View[], user: Principal, opts: StartOptions): void {
   const commands = new Commands();
+  (window as unknown as { __formsocialRun?: (id: string) => boolean }).__formsocialRun = (id: string) => commands.run(id);
   const layout: Layout = { nav: 232, insp: 308, navHidden: false, mini: false, inspHidden: false, ...store.get<Partial<Layout>>(LAYOUT_KEY, {}) };
   const tool = (cmd: string, ic: string, label: string, cls = 'fs-tt-btn'): string => `<button class="${cls}" type="button" data-cmd="${cmd}" aria-label="${label}" title="${label}">${icon(ic, 16)}</button>`;
 
@@ -256,7 +257,10 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
     inspectorAvailable: () => !!current?.view.inspector,
     toggleDock: () => { document.dispatchEvent(new Event('formsocial:dock')); window.setTimeout(refreshChrome, 50); },
     dockOpen: () => document.documentElement.getAttribute('data-ft-dock') === 'open',
-    signOut: () => { void api.post(ROUTES.auth + '/logout').catch(() => undefined).finally(() => { location.hash = ''; location.reload(); }); },
+    signOut: () => {
+      if (desktopShell()) { toast('The FormSocial app keeps you signed in on this Mac. Quit FormSocial to close it.', 'info'); return; }
+      void api.post(ROUTES.auth + '/logout').catch(() => undefined).finally(() => { location.hash = ''; location.reload(); });
+    },
     reload: () => { for (const s of slots.values()) if (s.mounted) s.view.reload?.(); queueCounts(); void loadCredits(); toast('Data reloaded from the server.'); },
     closeTab: () => { const t = tabs.find(isActive); if (t) closeTab(t.id); },
     closeOtherTabs: () => { const keep = tabs.find(isActive); tabs = keep ? [keep] : []; paintTabs(); },
