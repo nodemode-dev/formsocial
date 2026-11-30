@@ -6,14 +6,14 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.3.1" src="https://img.shields.io/badge/version-0.3.1-eef0f4?style=flat-square">
+  <img alt="version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
   <img alt="Status: internal" src="https://img.shields.io/badge/status-internal-d69e2e?style=flat-square">
 </p>
 
-## What is here in 0.3.1
+## What is here in 0.4.0
 
 - **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
 - **Audio** · timed voice-over scripts, voices from your own ElevenLabs library, takes fitted to each line's window with overruns flagged, sound effects, music, a mix with ducking and one loudness target, and a render that puts the audio into every size of a clip without re-encoding the video.
@@ -21,7 +21,8 @@
 - **Agents** · a dock with terminals and Claude Code (the default), Codex, Cursor, Antigravity and Ollama, an MCP server with 69 tools over HTTP and stdio, and the `formsocial-harness` skills pack.
 - **Publish** · one connector per platform: X (free compose link, or the paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off. A plan that names every problem before anything goes out, dry runs, a confirm before each real post, and a history.
 - **Recipes and webhooks** · a step graph that runs on a trigger (a post approved, a render ready, a GitHub release, a schedule, an incoming hook), six built-in recipes, and signed webhooks in and out with a delivery log.
-- **Importers** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit.
+- **The Mac app** · FormSocial.app with the server inside, a splash, the Mac menu bar, the window signed in, and the Mac's own pickers.
+- **Importers and connected folders** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit, each imported once or connected so its changes are imported on their own.
 - **The Form family look** · the family tokens and 14 theme profiles, a menu bar, a command palette, Home, and Settings.
 
 Nothing in this version has been run against a real platform or the live ElevenLabs API. Publishing was built from each platform's own documentation and exercised against stand-ins; ElevenLabs against a stand-in made from its documented responses. Turn on Dry run in Settings, Publishing to try an account without posting anything; every real post from the Publish screen asks for a confirm first, and an agent's publish is a dry run unless it is told otherwise. What still needs a first try with a real account is listed per platform in `.docs/wiki/Publishing-Platforms.md`.
@@ -37,16 +38,25 @@ FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bri
 
 Make the token in Settings, Agents. An agent started from FormSocial's own dock can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents.
 
-## Quick start
+## The Mac app
 
-Needs Go 1.26 or newer and Node 22 or newer. ffmpeg and ffprobe are needed for audio and video work.
+Needs Go 1.26 or newer, Node 22 or newer, the Xcode Command Line Tools and Rust through rustup (`build_app` offers to install it). ffmpeg and ffprobe are needed for audio and video work (`brew install ffmpeg`).
+
+```bash
+./build_app
+open src-tauri/target/release/bundle/macos/FormSocial.app
+```
+
+It builds FormSocial.app and a .dmg with the server inside. The window opens signed in, your data lives in `~/FormSocial`, and File, Connect a Folder links your posts folder, scripts and post kit so changes to them are imported on their own. See `.docs/wiki/Desktop-App.md`.
+
+## Quick start in a browser
 
 ```bash
 ./formsocial_oc_install
 ./formsocial
 ```
 
-Then open `http://localhost:5760`. The first person to sign in creates the owner account.
+Then open `http://localhost:5760`. The first person to sign in creates the owner account. `./build_app --server-only` builds the server alone as `bin/formsocial`.
 
 ## Ports
 
@@ -62,7 +72,8 @@ Then open `http://localhost:5760`. The first person to sign in creates the owner
 | `./formsocial` | server and development client together |
 | `./formsocial where` | prints the address, the data folder and every setting it reads |
 | `./formsocial version` | prints the version |
-| `./build_app` | builds the web client and one binary at `bin/formsocial` that serves it |
+| `./build_app` | builds the web client, the server at `bin/formsocial`, and FormSocial.app with the server inside |
+| `./build_app --server-only` | the web client and `bin/formsocial` only |
 | `make check` | `go vet` and the TypeScript check |
 
 ## Where things live
