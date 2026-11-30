@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/config"
@@ -39,7 +40,32 @@ const (
 	readHeaderTimeout = 10 * time.Second
 )
 
+func followParent(ctx context.Context, log *slog.Logger) context.Context {
+	ctx, cancel := context.WithCancel(ctx)
+	parent := os.Getppid()
+	go func() {
+		t := time.NewTicker(2 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if os.Getppid() != parent {
+					log.Warn("the desktop app is gone, stopping")
+					cancel()
+					return
+				}
+			}
+		}
+	}()
+	return ctx
+}
+
 func Run(ctx context.Context, d *Deps, modules []Module) error {
+	if d.Config.Desktop() {
+		ctx = followParent(ctx, d.Log)
+	}
 	r := httpx.NewRouter(d.Log)
 	seen := map[string]bool{}
 	for _, m := range modules {
