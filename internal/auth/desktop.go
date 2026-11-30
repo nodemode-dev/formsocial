@@ -15,7 +15,20 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
-const desktopName = "owner"
+func desktopName() string {
+	if u, err := user.Current(); err == nil {
+		var b strings.Builder
+		for _, c := range strings.ToLower(u.Username) {
+			if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-' {
+				b.WriteRune(c)
+			}
+		}
+		if name := b.String(); name != "" && name != "root" {
+			return name
+		}
+	}
+	return "owner"
+}
 
 type desktop struct {
 	mu      sync.Mutex
@@ -64,7 +77,7 @@ func (s *Service) desktopOwner(ctx context.Context) (string, error) {
 		return "", httpx.Fail(http.StatusConflict, "no_owner", "this data folder has users but no owner")
 	}
 	id = store.NewID()
-	_, err = s.st.Write.ExecContext(ctx, `INSERT INTO users (id, name, display, role, password_hash, created_at) VALUES (?, ?, ?, 'owner', '', ?)`, id, desktopName, displayName(), store.Now())
+	_, err = s.st.Write.ExecContext(ctx, `INSERT INTO users (id, name, display, role, password_hash, created_at) VALUES (?, ?, ?, 'owner', '', ?)`, id, desktopName(), displayName(), store.Now())
 	return id, err
 }
 
