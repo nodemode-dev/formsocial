@@ -16,7 +16,7 @@ export const ROUTES = {
   auth: "/api/auth",
 } as const;
 
-export const TOPICS = ["job", "post", "take", "render", "review", "asset", "publication", "run", "hook"] as const;
+export const TOPICS = ["job", "post", "take", "render", "review", "asset", "publication", "run", "hook", "source"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export type PostStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
