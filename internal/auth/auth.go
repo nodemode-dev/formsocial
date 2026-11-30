@@ -32,7 +32,8 @@ const (
 )
 
 type Service struct {
-	st *store.Store
+	st   *store.Store
+	desk desktop
 }
 
 func New(st *store.Store) *Service { return &Service{st: st} }
@@ -246,12 +247,13 @@ func (module) ID() string { return "auth" }
 func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 	s := m.s
 	base := contract.RouteAuth
+	r.Handle("GET /desktop/enter", httpx.Wrap(d.Log, s.desktopEnter))
 	r.Handle("GET "+base+"/state", httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
 		n, err := s.userCount(req.Context())
 		if err != nil {
 			return err
 		}
-		out := map[string]any{"needs_setup": n == 0, "user": nil}
+		out := map[string]any{"needs_setup": n == 0 && !s.Desktop(), "user": nil, "desktop": s.Desktop()}
 		if p, err := s.fromRequest(req); err == nil {
 			out["user"] = p
 		}
