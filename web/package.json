@@ -1,7 +1,7 @@
 {
   "name": "formsocial-web",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
     "@types/node": "^22.20.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.3"

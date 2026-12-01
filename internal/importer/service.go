@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 
 	"github.com/nodemode-dev/formsocial/internal/app"
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -13,7 +14,9 @@ import (
 )
 
 type Service struct {
-	d *app.Deps
+	d      *app.Deps
+	mu     sync.Mutex
+	cancel context.CancelFunc
 }
 
 var _ contract.Importer = (*Service)(nil)

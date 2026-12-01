@@ -95,6 +95,17 @@ textarea.fs-posts-var-body { min-height: 120px; overflow-y: hidden; resize: none
 .fs-posts-imp { display: flex; flex-direction: column; gap: 4px; }
 .fs-posts-imp .fs-note { margin: 0; }
 .fs-posts-imp-line { display: flex; gap: var(--space-2); }
+.fs-posts-imp-line .fs-input { flex: 1; min-width: 0; }
+.fs-posts-imp-sync { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--fs-12); }
+.fs-posts-src { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line-1); }
+.fs-posts-src-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fs-posts-src-item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-raised); }
+.fs-posts-src-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.fs-posts-src-kind { color: var(--text-primary); font-weight: 600; font-size: var(--fs-12); }
+.fs-posts-src-path { overflow: hidden; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-11); text-overflow: ellipsis; white-space: nowrap; }
+.fs-posts-src-state { color: var(--text-muted); font-size: var(--fs-11); }
+.fs-posts-src-state.is-error { color: var(--danger); }
+.fs-posts-src-auto { display: flex; align-items: center; }
 .fs-posts-report { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-1); }
 .fs-posts-report-head { margin: 0 0 4px; color: var(--text-secondary); font-size: var(--fs-12); font-weight: 600; }
 .fs-posts-report-list ul { max-height: 160px; margin: 0; padding-left: 18px; overflow-y: auto; color: var(--text-secondary); font-size: var(--fs-12); line-height: 1.5; }

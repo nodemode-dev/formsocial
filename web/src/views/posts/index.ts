@@ -167,6 +167,7 @@ const commands: ViewCommand[] = [
     if (Array.isArray(files) && files.length) { void importFiles(files.filter((f): f is File => f instanceof File)); return; }
     openImport();
   } },
+  { id: 'folders-connect', label: 'Connect a Folder...', icon: 'upload', global: true, run: () => openImport() },
   { id: 'find-posts', label: 'Find Posts', icon: 'search', keys: ['Shift+Mod+F'], global: true, run: () => { ctx?.go('posts'); window.setTimeout(() => library?.focusSearch(), 0); } },
   { id: 'post-open', label: 'Open Post...', icon: 'posts', keys: ['Mod+O'], global: true, run: () => { ctx?.go('posts'); window.setTimeout(() => library?.focusSearch(), 0); } },
   { id: 'post-version', label: 'Save Version', icon: 'check', keys: ['Mod+S'], enabled: () => !!ed(), run: () => { void ed()?.flush().then((ok) => ctx?.toast(ok ? 'Everything is saved.' : 'Some changes are not saved. Look for the message on the post.', ok ? 'info' : 'error')); } },

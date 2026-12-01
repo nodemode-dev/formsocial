@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/config"
@@ -39,7 +40,32 @@ const (
 	readHeaderTimeout = 10 * time.Second
 )
 
+func followParent(ctx context.Context, log *slog.Logger) context.Context {
+	ctx, cancel := context.WithCancel(ctx)
+	parent := os.Getppid()
+	go func() {
+		t := time.NewTicker(2 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if os.Getppid() != parent {
+					log.Warn("the desktop app is gone, stopping")
+					cancel()
+					return
+				}
+			}
+		}
+	}()
+	return ctx
+}
+
 func Run(ctx context.Context, d *Deps, modules []Module) error {
+	if d.Config.Desktop() {
+		ctx = followParent(ctx, d.Log)
+	}
 	r := httpx.NewRouter(d.Log)
 	seen := map[string]bool{}
 	for _, m := range modules {
@@ -64,10 +90,18 @@ func Run(ctx context.Context, d *Deps, modules []Module) error {
 		}
 	}
 	ln, err := net.Listen("tcp", d.Config.Addr)
+	if err != nil && d.Config.Desktop() {
+		d.Log.Warn("the usual port is busy, using a free one", "addr", d.Config.Addr, "err", err)
+		ln, err = net.Listen("tcp", "127.0.0.1:0")
+	}
 	if err != nil {
 		return fmt.Errorf("cannot listen on %s: %w", d.Config.Addr, err)
 	}
 	d.Log.Info("formsocial is serving", "addr", "http://"+ln.Addr().String(), "version", Version, "modules", len(modules))
+	if d.Config.Desktop() {
+		fmt.Printf("%s%s\n", config.WindowKeyLine, d.Config.DesktopKey)
+		fmt.Printf("%s%s\n", config.ReadyLine, ln.Addr().String())
+	}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.Serve(ln) }()
 	select {

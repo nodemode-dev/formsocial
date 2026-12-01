@@ -63,6 +63,7 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 		return nil, nil, err
 	}
 	authn := auth.New(st)
+	authn.SetDesktopKey(cfg.DesktopKey)
 	services := &contract.Services{Auth: authn, Secrets: box, Jobs: queue, Events: hub}
 	deps := &app.Deps{Config: cfg, Store: st, Log: log, Dist: dist, Notice: notice, Services: services}
 

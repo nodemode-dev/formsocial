@@ -1,0 +1,71 @@
+# The desktop app
+
+FormSocial.app is the whole of FormSocial in one Mac app: the server runs inside it, the window opens signed in, and your data stays in `~/FormSocial`. It is built the same way as Form.md: a small Tauri shell around the FormSocial server.
+
+## Build it
+
+Needs Go 1.26 or newer, Node 22 or newer, the Xcode Command Line Tools (`xcode-select --install`) and Rust through rustup. `build_app` offers to install Rust if it is missing.
+
+```bash
+./build_app
+```
+
+It builds the web client, compiles the server, puts it inside the app and bundles:
+
+- `src-tauri/target/release/bundle/macos/FormSocial.app`
+- `src-tauri/target/release/bundle/dmg/FormSocial_0.4.0_aarch64.dmg` (or `_x64` on an Intel Mac)
+
+Open it with `open src-tauri/target/release/bundle/macos/FormSocial.app`, or copy it to Applications. The first build of the Rust part takes a few minutes; later builds are quicker.
+
+| Option | What it does |
+| --- | --- |
+| `--server-only` | stop after the server binary, `bin/formsocial`, as before 0.4.0 |
+| `--bundles app` | the .app only, no .dmg |
+| `--debug` | a debug build, quicker to compile |
+| `--skip-web` | reuse the web client already in `web/dist` |
+| `--clean` | clear the Rust build cache first |
+| `--yes` | answer yes to installing Rust |
+
+The app is not signed with an Apple Developer certificate. The first time, macOS may say it cannot check the app: open it with a right-click, Open, or allow it in System Settings, Privacy and Security.
+
+## What the app does when it starts
+
+1. Shows the splash.
+2. Starts the server inside the app with `FORMSOCIAL_DESKTOP=1`, the data folder `~/FormSocial` and the address `127.0.0.1:8760`. If that port is busy, the server takes a free one and tells the app which.
+3. Gives the server your login shell's PATH, so `ffmpeg`, `ffprobe`, `claude`, `codex` and the other agent programs installed with Homebrew or npm are found even though the app was opened from Finder.
+4. Opens the window with a one-time key, which signs it in as the owner. The first start makes the owner, named after your Mac user. There is no password to set.
+5. Keeps the splash up until the first screen is drawn, so the window never opens blank.
+
+Quitting the app stops its server. If the app is force-quit or crashes, its server notices within about two seconds and stops on its own.
+
+To use another data folder, start the app from Terminal with `FORMSOCIAL_DATA=/path/to/folder open -a FormSocial`. The browser version still works as before: `./formsocial`, then `http://localhost:5760`.
+
+## Connect your posts and files
+
+File, Connect a Folder (or Import on Home, or Cmd+I) opens Import and connect. There are three kinds:
+
+| Kind | Choose | What becomes of it |
+| --- | --- | --- |
+| Social posts folder | the folder that holds one folder per post or series, each with clips and a `caption.txt` | a post per folder, its clips and pictures attached |
+| Voice-over scripts | the `VO_SCRIPTS.md` file | a timed script per post, matched to the posts by their clips |
+| X post kit | the post kit `.html` file | an X variant per post in the kit |
+
+Connect the social posts folder first: the scripts and the kit attach to the posts it makes.
+
+In the app, Choose... opens the Mac's own folder or file picker. In a browser, type the full path on the computer that runs the server.
+
+With Keep it in sync on (the default), the folder or file is connected:
+
+- it is imported at once;
+- every 30 seconds FormSocial checks the names, sizes and times of its files, and imports it again when something changed, so a new post folder or a new clip shows up on its own;
+- importing again updates what is there and adds what is new; it never makes a second copy of a post or a clip.
+
+The Connected list at the top of the dialog shows each source, when it was last synced and what came in. Its switch turns syncing off or on, Sync now imports it at once, and Disconnect stops watching it. Posts it brought in stay. A folder that was moved or renamed, or is on a drive that is not plugged in, shows as not found and keeps its last report; connect it again at its new place.
+
+With Keep it in sync off, the button says Import once and nothing is remembered.
+
+Clips and pictures are copied into `~/FormSocial/media` when imported, so a post keeps its files even if the source folder changes later.
+
+## Menus
+
+The menu bar at the top of the screen carries FormSocial, File, Edit, View, Window and Help. The items run the same commands as the menus inside the window. Help, Show the Data Folder opens `~/FormSocial` in Finder.

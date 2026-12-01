@@ -2,6 +2,19 @@
 
 Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [[BRANCHING]]. The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
 
+## 0.4.0 · the Mac app and connected folders
+
+Branch `feat/desktop-0.4.0`.
+
+- `./build_app` builds FormSocial.app and a .dmg, the same way Form.md does: a Tauri shell with the server inside. `--server-only` keeps the old behaviour.
+- The window opens signed in with a one-time key; the first start makes the owner, named after the Mac's user. Data lives in `~/FormSocial`.
+- The server gets the login shell's PATH, so ffmpeg and agent programs installed with Homebrew or npm are found when the app is opened from Finder.
+- A splash until the first screen is drawn, the Mac menu bar, one copy of the app at a time, and the server stops when the app quits or dies.
+- Connected folders: the social posts folder, the scripts file and the post kit can be connected from Import and connect. Choose... opens the Mac's picker. A connected source is imported at once and again within 30 seconds of any change; the Connected list shows each one live.
+- Migration 0003 adds the connected sources.
+- Version sites now include `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`.
+- Not checked on a Mac from here: the .app, the .dmg, the Finder picker and the menu bar were built and run on Linux only.
+
 ## 0.3.1 · the known gaps closed
 
 Branch `fix/gaps-0.3.1`.

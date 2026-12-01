@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting-Started]]
+- [[Desktop-App]]
 
 **Using it**
 
