@@ -15,6 +15,7 @@ const PROGRAMS: Program[] = ["claude", "codex", "cursor", "antigravity", "grok",
 const LABELS: Partial<Record<Program, string>> = { ollama: "Ollama" };
 const CHAT_BASE: Record<Provider, string> = { claude: "/api/claude/chat", ollama: "/api/agents/ollama/chat" };
 const DOCK_EVENT = "formsocial:dock";
+const INSTALL_EVENT = "formsocial:dock-install";
 
 interface TermInfo { id: string; title: string; kind: string; alive: boolean; cwd?: string }
 interface Part { kind: "text" | "tool"; text?: string; id?: string; name?: string; input?: string; status?: string }
@@ -389,7 +390,7 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
       offline: "FormSocial did not answer. Check that it is still running, then try again.",
       noAnswer: "This terminal did not connect. Close this tab and open it again.",
       oldEngine: "This FormSocial server cannot open agent tabs yet. Update it, then try again.",
-      programMissing: "{program} is not on the computer FormSocial runs on yet: install it there with the command below, then sign in once in a terminal.",
+      programMissing: "{program} is not on the computer FormSocial runs on yet. Install it there with one click, or run the command below; it asks you to sign in the first time.",
       ...(ollamaChat ? { notInstalled: "Ollama did not answer on the computer FormSocial runs on. Start it there with the command below, then try again." } : {}),
       tourPanelTitle: "This is the agent panel",
       tourPanelBody: "This panel holds terminals, Claude Code, other agent programs and a chat, all running on the computer FormSocial runs on. It stays out of the way until you open it.",
@@ -431,6 +432,7 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
       scrollback: 5000,
     },
     agentStatus: programs,
+    ...(kinds.includes("shell") ? { install: async (kind: Program, o: { cols: number; rows: number }) => record(await request<TermInfo>("POST", "/api/agents/install", { kind, cols: o.cols, rows: o.rows })) } : {}),
     ...(kinds.includes("chat") ? { chat: chatEngine(provider, programs) } : {}),
     openSettings: () => {
       location.hash = "#/settings";
@@ -445,6 +447,10 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
   made.mount(slot);
   syncHeight();
   document.addEventListener(DOCK_EVENT, () => made.toggle());
+  document.addEventListener(INSTALL_EVENT, (e) => {
+    const kind = (e as CustomEvent<string>).detail;
+    if (typeof kind === "string" && kinds.includes(kind as Program)) void made.install(kind);
+  });
 }
 
 export function mountDock(slot: HTMLElement, user: DockUser): void {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/nodemode-dev/formsocial/internal/agentrun"
+	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
 )
 
@@ -42,6 +43,25 @@ func (s *Service) mountTerminals(r *httpx.Router, need wrap) {
 			return err
 		}
 		sess, err := s.run.Open(req.Context(), principal(req).UserID, in.Kind, strings.TrimSpace(in.Prompt), strings.TrimSpace(in.Resume), in.Cols, in.Rows)
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusCreated, sess.Snapshot())
+		return nil
+	}))
+	r.Handle("POST "+contract.RouteAgents+"/install", need(func(w http.ResponseWriter, req *http.Request) error {
+		if err := s.run.Gate(req); err != nil {
+			return err
+		}
+		var in struct {
+			Kind string `json:"kind"`
+			Cols int    `json:"cols"`
+			Rows int    `json:"rows"`
+		}
+		if err := httpx.Decode(w, req, &in); err != nil {
+			return err
+		}
+		sess, err := s.run.Install(principal(req).UserID, strings.TrimSpace(in.Kind), in.Cols, in.Rows)
 		if err != nil {
 			return err
 		}

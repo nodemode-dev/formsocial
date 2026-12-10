@@ -33,6 +33,8 @@ export const SUGGESTED_KEYS: Record<string, string[]> = {
 
 export const fallbackLabel = (id: string): string | undefined => LABELS[id];
 
+const INSTALLS: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity', grok: 'Grok' };
+
 export interface FrameActions {
   views(): View[];
   current(): string;
@@ -72,6 +74,8 @@ export function frameCommands(f: FrameActions): Command[] {
     const keys = GO_KEYS[i];
     return { id: `go-${v.id}`, label: v.title, icon: v.icon, group: 'View', run: () => f.go(v.id), checked: () => f.current() === v.id, ...(keys ? { keys: [keys] } : {}) };
   });
+  const installs: Command[] = Object.entries(INSTALLS).map(([kind, name]) => ({ id: `install-${kind}`, label: `Install ${name}`, icon: 'terminal', group: 'Agents',
+    run: () => { document.dispatchEvent(new CustomEvent('formsocial:dock-install', { detail: kind })); } }));
   const themes: Command[] = Object.entries(THEMES).map(([id, th]) => ({ id: `theme-${id}`, label: th.label, group: 'Appearance', run: () => setTheme(id), checked: () => readChoice().theme === id }));
   return [
     { id: 'home', label: 'Home', icon: 'home', keys: ['Shift+Mod+H'], run: () => f.go('home'), checked: () => f.current() === 'home' },
@@ -107,6 +111,7 @@ export function frameCommands(f: FrameActions): Command[] {
       const url = `${location.origin}/mcp`;
       void navigator.clipboard?.writeText(url).then(() => f.toast(`Copied ${url}`)).catch(() => f.toast(`The MCP address is ${url}`));
     } },
+    ...installs,
     ...themes,
   ];
 }
@@ -125,7 +130,7 @@ export function menuDefs(f: FrameActions): MenuDef[] {
       'comment-add', 'comment-next', 'comment-resolve', '-', 'post-schedule', 'post-unschedule', '-', 'post-archive', 'post-restore'] },
     { label: 'Audio', items: ['script-draft', 'script-approve', '-', 'voice-beat', 'voice-all', 'voice-retry', 'take-choose', '-', 'sfx-add', 'music-add', '-', 'mix-open', 'render-video', '-', 'voices-open', 'dictionary-open', 'elevenlabs-credits'] },
     { label: 'Publish', items: ['publish-preview', 'publish-now', 'publish-variant', 'publish-schedule', '-', 'accounts-open', 'accounts-check', '-', 'publish-history'] },
-    { label: 'Agents', items: ['agent-chat', 'claude-code', 'toggle-dock', 'terminal-new', '-', 'agent-activity', '-', { label: 'Outside Agents', items: ['agents-ask', 'agents-allowed', 'agents-blocked'] }, 'agent-connect', 'mcp-copy'] },
+    { label: 'Agents', items: ['agent-chat', 'claude-code', 'toggle-dock', 'terminal-new', '-', 'agent-activity', '-', { label: 'Install', items: Object.keys(INSTALLS).map((kind) => `install-${kind}`) }, '-', { label: 'Outside Agents', items: ['agents-ask', 'agents-allowed', 'agents-blocked'] }, 'agent-connect', 'mcp-copy'] },
     { label: 'Help', items: ['help', 'shortcuts', 'changes', '-', 'report-problem', '-', 'about'] },
   ];
 }
