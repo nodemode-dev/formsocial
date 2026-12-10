@@ -21,7 +21,7 @@ class DictionaryDialog extends Dialog {
   constructor(private readonly toast: (t: string, k?: ToastKind) => void) {
     super('Brand pronunciation', 620);
     this.body.append(
-      el('<p class="fs-note">Each rule tells ElevenLabs to say a word another way, for example FormAI as "form A I". Saving sends the rules to your ElevenLabs account, and every new take uses them.</p>'),
+      el('<p class="fs-note">Each rule tells ElevenLabs to say a word another way, for example SQL as "sequel". Saving sends the rules to your ElevenLabs account, and every new take uses them.</p>'),
       el('<div class="fs-audio-dict-head" aria-hidden="true"><span>Find</span><span>Say</span><span>Case</span><span></span></div>'),
       this.list, this.empty, this.msg,
     );
@@ -68,7 +68,7 @@ class DictionaryDialog extends Dialog {
     patchList(this.list, this.rows, {
       key: (r) => r.key,
       create: (r) => {
-        const n = el(`<div class="fs-row fs-audio-dict-row"><input class="fs-input" data-k="find" placeholder="FormAI" aria-label="Word to find" spellcheck="false"><input class="fs-input" data-k="say" placeholder="form A I" aria-label="Say it as" spellcheck="false"><label class="fs-check" title="Match capital letters exactly"><input type="checkbox" data-k="case" aria-label="Case sensitive">Exact</label><button class="fs-icon-btn is-sm" type="button" data-act="remove" aria-label="Remove this rule" title="Remove this rule">${icon('trash', 14)}</button></div>`);
+        const n = el(`<div class="fs-row fs-audio-dict-row"><input class="fs-input" data-k="find" placeholder="SQL" aria-label="Word to find" spellcheck="false"><input class="fs-input" data-k="say" placeholder="sequel" aria-label="Say it as" spellcheck="false"><label class="fs-check" title="Match capital letters exactly"><input type="checkbox" data-k="case" aria-label="Case sensitive">Exact</label><button class="fs-icon-btn is-sm" type="button" data-act="remove" aria-label="Remove this rule" title="Remove this rule">${icon('trash', 14)}</button></div>`);
         this.paintRow(n, r);
         return n;
       },

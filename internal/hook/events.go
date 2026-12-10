@@ -14,12 +14,12 @@ const (
 )
 
 func catalogue() []eventInfo {
-	post := contract.Post{ID: examplePost, AppID: "formcut", Series: "launch", Title: "FormCut 2 is out", Caption: "Cut video in your browser.", Status: "approved", Rev: 4, CreatedBy: "u1", CreatedAt: exampleTime - 86400000, UpdatedAt: exampleTime}
+	post := contract.Post{ID: examplePost, AppID: "myapp", Series: "launch", Title: "My App 2 is out", Caption: "Everything new in version 2.", Status: "approved", Rev: 4, CreatedBy: "u1", CreatedAt: exampleTime - 86400000, UpdatedAt: exampleTime}
 	review := contract.Review{ID: "r9", PostID: examplePost, RequestedBy: "u1", ReviewerID: "u2", State: "open", Note: "Please check the caption.", CreatedAt: exampleTime}
 	decided := review
 	decided.State, decided.Note, decided.DecidedAt = "approved", "Looks good.", exampleTime+600000
 	render := contract.Render{ID: "rd1", PostID: examplePost, MixID: "m1", SourceAssetID: "a1", OutputAssetID: "a2", Status: "ready", JobID: "j1", CreatedAt: exampleTime, FinishedAt: exampleTime + 42000}
-	pub := contract.Publication{ID: "p1", PostID: examplePost, VariantID: "v1", AccountID: "acc1", Platform: "x", AssetID: "a2", State: contract.PublicationPublished, RemoteID: "1862000000000000000", RemoteURL: "https://x.com/nodemode_ai/status/1862000000000000000", CreatedBy: "u1", CreatedAt: exampleTime, FinishedAt: exampleTime + 3000}
+	pub := contract.Publication{ID: "p1", PostID: examplePost, VariantID: "v1", AccountID: "acc1", Platform: "x", AssetID: "a2", State: contract.PublicationPublished, RemoteID: "1862000000000000000", RemoteURL: "https://x.com/yourname/status/1862000000000000000", CreatedBy: "u1", CreatedAt: exampleTime, FinishedAt: exampleTime + 3000}
 	failed := pub
 	failed.State, failed.RemoteID, failed.RemoteURL, failed.Error = contract.PublicationFailed, "", "", "X refused the post: the text is too long."
 	run := contract.Run{ID: "run1", RecipeID: "rc1", PostID: examplePost, Trigger: contract.TriggerPostApproved, Status: "done", StartedAt: exampleTime, FinishedAt: exampleTime + 90000}

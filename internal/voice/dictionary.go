@@ -14,10 +14,7 @@ import (
 const maxRules = 200
 
 func defaultRules() []contract.DictionaryRule {
-	return []contract.DictionaryRule{
-		{Find: "formai.studio", Say: "form A I dot studio", CaseSensitive: false},
-		{Find: "FormAT", Say: "format", CaseSensitive: true},
-	}
+	return []contract.DictionaryRule{}
 }
 
 func (s *Service) Dictionary(ctx context.Context) ([]contract.DictionaryRule, error) {

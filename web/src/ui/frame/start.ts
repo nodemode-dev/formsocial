@@ -14,7 +14,7 @@ export function startScreen(host: HTMLElement, state: AuthState | null, version:
   <div class="fs-start-center">
     <span class="fs-start-mark">${brandMark(56)}</span>
     <h1 class="fs-start-brand" id="fs-start-name">FormSocial <span class="fs-start-by">by nodemode.ai</span></h1>
-    <p class="fs-start-sub">Social posts for the Form family: write, review, voice and publish.</p>
+    <p class="fs-start-sub">Social posts for your own accounts: write, review, voice and publish.</p>
     <p class="fs-start-version fs-mono"></p>
     <form class="fs-start-form" novalidate>
       <label class="fs-start-field"><span>User name</span><input class="fs-start-input" name="name" autocomplete="username" spellcheck="false" required></label>

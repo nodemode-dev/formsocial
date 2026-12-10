@@ -14,7 +14,6 @@ import (
 
 const (
 	titleLimit   = 300
-	defaultSR    = "FormAI"
 	clipLinkTTL  = 30 * 24 * 3600
 	flairIDLimit = 36
 )
@@ -39,7 +38,7 @@ func (connector) Info() contract.ConnectorInfo {
 			{Name: "access_token", Label: "Access token", Help: "Filled in by FormSocial. It lasts one hour.", Secret: true, Filled: "connector"},
 			{Name: "token_expires", Label: "Token expiry", Help: "Filled in by FormSocial.", Secret: false, Filled: "connector"},
 		},
-		Setup: "Signed in to Reddit as the account that will post, open https://www.reddit.com/prefs/apps and press \"are you a developer? create an app...\". Pick the type script (it can only act for your own account), give it a name such as FormSocial, and enter any redirect address (for example http://localhost:8080/unused); it is not used. Copy the app id (under the name) and the secret into this account with your username and password. Reddit's help center says use of its Data API needs a sign-up for non-commercial use and Reddit's permission for commercial use: register the app as its pages ask before posting. Account settings: subreddit (default FormAI) and flair_id (needed if the subreddit requires flair). Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; a link to the clip is added to text posts only when the account's clip_link setting is on (off by default; the link stops working after 30 days).",
+		Setup: "Signed in to Reddit as the account that will post, open https://www.reddit.com/prefs/apps and press \"are you a developer? create an app...\". Pick the type script (it can only act for your own account), give it a name such as FormSocial, and enter any redirect address (for example http://localhost:8080/unused); it is not used. Copy the app id (under the name) and the secret into this account with your username and password. Reddit's help center says use of its Data API needs a sign-up for non-commercial use and Reddit's permission for commercial use: register the app as its pages ask before posting. Account settings: subreddit (needed: where posts go) and flair_id (needed if the subreddit requires flair). Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; a link to the clip is added to text posts only when the account's clip_link setting is on (off by default; the link stops working after 30 days).",
 		Unverified: []string{
 			"Whether a personal script app posting to your own subreddit needs Reddit's approval, and whether company posts count as commercial use, are not stated on the pages that could be read.",
 			"The answer shape of /api/submit (json.errors and json.data.url, id, name) is not documented; FormSocial reads it carefully and falls back to plain words.",
@@ -85,11 +84,7 @@ func (connector) Check(ctx context.Context, account contract.Account, credential
 func subreddit(meta map[string]string) string {
 	sr := strings.TrimSpace(meta["subreddit"])
 	sr = strings.TrimPrefix(sr, "/")
-	sr = strings.TrimPrefix(sr, "r/")
-	if sr == "" {
-		return defaultSR
-	}
-	return sr
+	return strings.TrimPrefix(sr, "r/")
 }
 
 func cut(s string, n int) string {
@@ -106,6 +101,9 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 		return contract.PublishResult{}, err
 	}
 	sr := subreddit(req.Account.Meta)
+	if sr == "" {
+		return contract.PublishResult{Credential: s.updated()}, errors.New("This Reddit account has no subreddit to post to. Set Subreddit in the account's settings, then publish again.")
+	}
 	if req.DryRun {
 		name, err := identity(ctx, s)
 		if err != nil {

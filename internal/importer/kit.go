@@ -183,8 +183,8 @@ func (p *scanner) str() (any, error) {
 type kitPost struct{ label, text string }
 
 type kitApp struct {
-	id, name, cat string
-	posts         []kitPost
+	id, name, cat, url string
+	posts              []kitPost
 }
 
 func parseKit(text string, r *run) ([]kitApp, error) {
@@ -209,6 +209,7 @@ func parseKit(text string, r *run) ([]kitApp, error) {
 		app.id, _ = obj["id"].(string)
 		app.name, _ = obj["name"].(string)
 		app.cat, _ = obj["cat"].(string)
+		app.url, _ = obj["url"].(string)
 		if app.id == "" {
 			r.skip("Kit entry %d has no id.", n+1)
 			continue
@@ -284,8 +285,10 @@ func (s *Service) PostKit(ctx context.Context, htmlPath string) (contract.Import
 		for i, kp := range app.posts {
 			body, hadURL := kitBody(app.id, kp.label, kp.text, r)
 			v := contract.Variant{PostID: post.ID, Platform: "x", Label: kp.label, Body: body, Status: "draft", Position: i}
-			if hadURL {
-				v.Link = "https://formai.studio/" + app.id + "/?utm_source=x"
+			if hadURL && strings.TrimSpace(app.url) != "" {
+				v.Link = strings.TrimSpace(app.url)
+			} else if hadURL {
+				r.warn("Kit app %s, post %q has a {url} but the app has no url in the kit, so it has no link.", app.id, kp.label)
 			} else {
 				r.warn("Kit app %s, post %q has no {url}, so it has no link.", app.id, kp.label)
 			}

@@ -7,13 +7,13 @@ export const OAUTH = '/api/oauth';
 export const ORDER = ['x', 'youtube', 'discord', 'instagram', 'threads', 'reddit', 'tiktok', 'bluesky'];
 export const NAMES: Record<string, string> = { x: 'X', youtube: 'YouTube', discord: 'Discord', instagram: 'Instagram', threads: 'Threads', reddit: 'Reddit', tiktok: 'TikTok', bluesky: 'Bluesky' };
 export const BRAND: Record<string, { handle: string; url: string }> = {
-  x: { handle: '@nodemode_ai', url: 'https://x.com/nodemode_ai' },
-  youtube: { handle: '@GetFormAI', url: 'https://www.youtube.com/@GetFormAI' },
-  discord: { handle: 'discord.gg/uXqSJevSd', url: 'https://discord.gg/uXqSJevSd' },
-  instagram: { handle: 'nodemode.ai', url: 'https://www.instagram.com/nodemode.ai/' },
-  threads: { handle: '@nodemode.ai', url: 'https://www.threads.com/@nodemode.ai' },
-  reddit: { handle: 'r/FormAI', url: 'https://www.reddit.com/r/FormAI/' },
-  tiktok: { handle: '@nodemode_ai', url: 'https://www.tiktok.com/@nodemode_ai' },
+  x: { handle: '', url: '' },
+  youtube: { handle: '', url: '' },
+  discord: { handle: '', url: '' },
+  instagram: { handle: '', url: '' },
+  threads: { handle: '', url: '' },
+  reddit: { handle: '', url: '' },
+  tiktok: { handle: '', url: '' },
   bluesky: { handle: '', url: '' },
 };
 
@@ -25,7 +25,7 @@ export const META: Record<string, MetaField[]> = {
     { key: 'category_id', label: 'Category number', help: 'A YouTube category number, for example 28 for Science and Technology. Leave it empty to let YouTube choose.' },
   ],
   reddit: [
-    { key: 'subreddit', label: 'Subreddit', help: 'Where posts go, without r/. FormAI is used when this is empty.' },
+    { key: 'subreddit', label: 'Subreddit', help: 'Where posts go, without r/. Needed before anything is posted.' },
     { key: 'flair_id', label: 'Flair id', help: 'Only if the subreddit asks for flair. At most 36 characters.' },
     { key: 'clip_link', label: 'Link to the clip in text posts', help: 'Reddit cannot take an uploaded clip from FormSocial. When this is on, a text post gets a public link to the clip that stops working after 30 days. It needs the public address set in Settings.', options: [{ v: 'on', t: 'On' }] },
   ],

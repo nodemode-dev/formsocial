@@ -30,7 +30,7 @@ func (s *Service) UpsertApp(ctx context.Context, a contract.App) error {
 	a.ID = strings.TrimSpace(a.ID)
 	a.Name = strings.TrimSpace(a.Name)
 	if a.ID == "" {
-		return httpx.Fail(http.StatusBadRequest, "id_needed", "Give the app an id, for example formcut.")
+		return httpx.Fail(http.StatusBadRequest, "id_needed", "Give the app an id, for example myapp.")
 	}
 	if a.Name == "" {
 		return httpx.Fail(http.StatusBadRequest, "name_needed", "Give the app a name.")
