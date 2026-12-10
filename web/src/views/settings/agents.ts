@@ -8,7 +8,7 @@ import { errText, grp, note, ownerOnly, row, say, settingsApi } from './rows';
 interface Program { title: string; installed: boolean; version: string | null; finding: string; how?: string; install?: string; said?: string; signedIn?: boolean | null }
 interface Tool { name: string; title: string; description: string; read_only: boolean }
 
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'ollama'] as const;
+const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok', 'ollama'] as const;
 const CHOICES: Array<{ v: string; label: string; text: string }> = [
   { v: 'ask', label: 'Ask', text: 'Outside agents can read. Before they can change anything, a person has to pick Allowed here. The agent tells you so when it tries.' },
   { v: 'allowed', label: 'Allowed', text: 'Outside agents with a token can read and change posts, scripts, audio and renders, as the person who made the token.' },

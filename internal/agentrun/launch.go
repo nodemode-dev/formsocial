@@ -11,7 +11,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
-var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "ollama"}
+var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "grok", "ollama"}
 
 func launch(argv []string) ([]string, error) { return agentlookup.StartArgv(argv, nil, "") }
 
@@ -25,12 +25,12 @@ func (s *Service) Open(ctx context.Context, userID, kind, prompt, resume string,
 		return s.openShell(userID, cols, rows)
 	case "claude":
 		return s.openClaude(ctx, userID, prompt, resume, cols, rows)
-	case "codex", "cursor", "antigravity":
+	case "codex", "cursor", "antigravity", "grok":
 		return s.openAgent(ctx, userID, kind, cols, rows)
 	case "ollama":
 		return s.openOllama(ctx, userID, cols, rows)
 	}
-	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity or ollama.")
+	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity, grok or ollama.")
 }
 
 func (s *Service) openShell(userID string, cols, rows int) (*Session, error) {
@@ -113,10 +113,10 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 		return nil, err
 	}
 	end := revoke
-	if kind == "antigravity" {
-		own, err := antigravityFolder(s.d.Config.DataDir, store.NewID())
+	if k, ok := fileKinds[kind]; ok {
+		own, err := tabFolder(s.d.Config.DataDir, k, store.NewID())
 		if err == nil {
-			_, err = antigravityConfig(own, s.EngineURL(), token)
+			_, err = tabConfig(k, own, s.EngineURL(), token)
 		}
 		if err != nil {
 			revoke()
@@ -126,7 +126,7 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 		cwd = own
 		end = func() {
 			revoke()
-			antigravityForget(own, token)
+			tabForget(k, own, token)
 		}
 	}
 	started, err := launch(argv)

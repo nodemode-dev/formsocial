@@ -3,15 +3,15 @@ import "./styles/dock-tokens.css";
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEngine, DockChatEvent, DockChatStatus, DockChatHandlers, DockErrorKind, DockKind, DockProgramStatus, DockTerminal } from "./dock/adapter";
 import { Dock } from "./dock/dock";
 
-type Extra = "antigravity" | "ollama";
+type Extra = "antigravity" | "grok" | "ollama";
 type Program = "claude" | "codex" | "cursor" | Extra;
 type Provider = "claude" | "ollama";
 
 type DockUser = { user_id: string; name: string; role: string };
 
 const DOCK_KEY = "formsocial.dock";
-const KINDS: Array<DockKind | Extra> = ["shell", "claude", "codex", "cursor", "antigravity", "ollama", "chat"];
-const PROGRAMS: Program[] = ["claude", "codex", "cursor", "antigravity", "ollama"];
+const KINDS: Array<DockKind | Extra> = ["shell", "claude", "codex", "cursor", "antigravity", "grok", "ollama", "chat"];
+const PROGRAMS: Program[] = ["claude", "codex", "cursor", "antigravity", "grok", "ollama"];
 const LABELS: Partial<Record<Program, string>> = { ollama: "Ollama" };
 const CHAT_BASE: Record<Provider, string> = { claude: "/api/claude/chat", ollama: "/api/agents/ollama/chat" };
 const DOCK_EVENT = "formsocial:dock";
@@ -79,7 +79,7 @@ function tokens(n: number): string {
 }
 
 function record(info: TermInfo): DockTerminal<Extra> {
-  const known = ["claude", "codex", "cursor", "antigravity", "ollama"] as const;
+  const known = ["claude", "codex", "cursor", "antigravity", "grok", "ollama"] as const;
   const kind = (known as readonly string[]).includes(info.kind) ? (info.kind as (typeof known)[number]) : "shell";
   return { id: info.id, title: info.title, alive: info.alive, kind, ...(info.cwd ? { tip: info.cwd } : {}) };
 }

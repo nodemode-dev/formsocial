@@ -32,7 +32,7 @@ type Service struct {
 
 func New(d *app.Deps) (*Service, error) {
 	sweepTabConfigs(d.Config.DataDir)
-	sweepAntigravity(d.Config.DataDir)
+	sweepTabFolders(d.Config.DataDir)
 	return &Service{d: d, Terms: newTerminals(), Claude: newChats(), Ollama: newChats(), client: &http.Client{}}, nil
 }
 

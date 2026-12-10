@@ -138,7 +138,7 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
 ```
 
-The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
+The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity, Grok and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 

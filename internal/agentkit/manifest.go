@@ -30,7 +30,7 @@ var SubSkills = []string{
 	"voice-over",
 }
 
-var DockTabs = []string{"chat", "terminal", "claude", "codex", "cursor", "antigravity", "ollama"}
+var DockTabs = []string{"chat", "terminal", "claude", "codex", "cursor", "antigravity", "grok", "ollama"}
 
 type manifestMCP struct {
 	Tools         []string `json:"tools"`
