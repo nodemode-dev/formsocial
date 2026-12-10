@@ -158,7 +158,7 @@ func (s *Service) ClaudeOpen(ctx context.Context, userID, prompt, tab string, fr
 	}
 	if running != nil && !fresh && resume == "" {
 		if prompt != "" {
-			running.Write([]byte(prompt + "\r"))
+			running.Write([]byte(pasteOn + prompt + pasteOff + "\r"))
 		}
 		return running, false, nil
 	}
