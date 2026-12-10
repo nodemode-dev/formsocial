@@ -10,7 +10,7 @@ Thank you for helping. FormSocial is a Form family app for writing, reviewing, v
 
 ## Setting up
 
-Clone the repository and run `./formsocial_oc_install`, then `./formsocial`. The first installs the web client's packages; the second starts the server on 127.0.0.1:8760 and the development client at http://localhost:5760. `./formsocial where` prints the address, the data folder and every setting it reads. You need Go 1.26 or newer and Node 22 or newer; Rust only for the desktop app, and FFmpeg for audio and video work.
+Clone the repository and run `./formsocial_oc_install`, then `./formsocial`. The first installs the web client's packages; the second starts the server on 127.0.0.1:8790 and the development client at http://localhost:5760. `./formsocial where` prints the address, the data folder and every setting it reads. You need Go 1.26 or newer and Node 22 or newer; Rust only for the desktop app, and FFmpeg for audio and video work.
 
 | Folder | What is there |
 | --- | --- |

@@ -24,7 +24,7 @@ use tauri_plugin_shell::ShellExt;
 
 const READY: &str = "formsocial desktop ready http://127.0.0.1:";
 const KEY_LINE: &str = "formsocial-window-key: ";
-const PREFERRED_ADDR: &str = "127.0.0.1:8760";
+const PREFERRED_ADDR: &str = "127.0.0.1:8790";
 const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
 const MIN_LOGICAL: (f64, f64) = (1040.0, 680.0);
 const SCREEN_FRACTION: f64 = 0.9;

@@ -178,7 +178,7 @@ cd formsocial
 ./formsocial               # the server and the development client, at http://localhost:5760
 ```
 
-The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8760 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. On Windows run both in Git Bash: the server is `bin/formsocial.exe` and the desktop app an NSIS installer, built with Rust's MSVC toolchain. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
+The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8790 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. On Windows run both in Git Bash: the server is `bin/formsocial.exe` and the desktop app an NSIS installer, built with Rust's MSVC toolchain. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
 
 > [!IMPORTANT]
 > **Status:** built and released for macOS, Windows and Linux from FormCompiler, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).

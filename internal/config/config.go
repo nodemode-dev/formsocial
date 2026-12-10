@@ -18,7 +18,7 @@ type Var struct {
 }
 
 var Vars = []Var{
-	{Name: "FORMSOCIAL_ADDR", Default: "127.0.0.1:8760", Help: "address the server listens on"},
+	{Name: "FORMSOCIAL_ADDR", Default: "127.0.0.1:8790", Help: "address the server listens on"},
 	{Name: "FORMSOCIAL_DATA", Default: "data", Help: "folder for the database, media and the key file"},
 	{Name: "FORMSOCIAL_KEY_FILE", Help: "file holding the 32 byte key that seals secrets; default is secret.key in the data folder"},
 	{Name: "FORMSOCIAL_PUBLIC_URL", Help: "public https address of this server, for platforms that fetch media by link"},
@@ -91,7 +91,7 @@ func Load() (Config, error) {
 	if value("FORMSOCIAL_DESKTOP") == "1" {
 		host, _, err := net.SplitHostPort(c.Addr)
 		if ip := net.ParseIP(host); err != nil || ip == nil || !ip.IsLoopback() {
-			return c, errors.New("FORMSOCIAL_DESKTOP needs FORMSOCIAL_ADDR on this computer, such as 127.0.0.1:8760")
+			return c, errors.New("FORMSOCIAL_DESKTOP needs FORMSOCIAL_ADDR on this computer, such as 127.0.0.1:8790")
 		}
 		c.DesktopKey = windowKey()
 	}

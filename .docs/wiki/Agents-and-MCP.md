@@ -21,7 +21,7 @@ Terminals are the powerful part, so they are gated: a browser session, an owner,
 
 ## Tokens and the outside-agent choice
 
-Make a token in Settings, Agents. It starts with `fsl_`, is shown once, and goes in the environment variable `FORMSOCIAL_MCP_TOKEN` of the agent program. `FORMSOCIAL_MCP_URL` is the server address (default `http://127.0.0.1:8760`); the endpoint is that plus `/mcp`.
+Make a token in Settings, Agents. It starts with `fsl_`, is shown once, and goes in the environment variable `FORMSOCIAL_MCP_TOKEN` of the agent program. `FORMSOCIAL_MCP_URL` is the server address (default `http://127.0.0.1:8790`); the endpoint is that plus `/mcp`.
 
 A tab token (from the dock) may call every tool. A token made in Settings may always call the read-only tools, and the write tools only when the owner chose Allowed in Settings, Agents. The choices are ask (the default, which refuses writes with a sentence inviting the choice), allowed and blocked. The setting is read on every call. Some tools also need the owner whatever the token.
 

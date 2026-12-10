@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const FRONTEND_PORT = 5760;
-const BACKEND = "http://127.0.0.1:8760";
+const BACKEND = "http://127.0.0.1:8790";
 
 const toBackend = {
   target: BACKEND,

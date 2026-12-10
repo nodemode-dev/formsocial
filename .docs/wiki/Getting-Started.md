@@ -15,7 +15,7 @@ This page takes a new computer from nothing to a signed-in FormSocial with your 
 ./formsocial
 ```
 
-`./formsocial` starts the server on `http://127.0.0.1:8760` and the Vite development client on `http://localhost:5760`. Open the second address. The development client proxies `/api` and `/mcp` to the server and listens on this computer only.
+`./formsocial` starts the server on `http://127.0.0.1:8790` and the Vite development client on `http://localhost:5760`. Open the second address. The development client proxies `/api` and `/mcp` to the server and listens on this computer only.
 
 For one program instead of two, run `./build_app`. It builds the web client and writes one binary at `bin/formsocial` that serves the client itself. `./formsocial where` prints the address, the data folder, the database and key file paths, and every setting the program reads. `./formsocial version` prints the version.
 

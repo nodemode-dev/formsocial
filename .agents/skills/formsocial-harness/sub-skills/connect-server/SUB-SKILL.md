@@ -12,7 +12,7 @@ At the start of a session, and any time a formsocial tool fails to run at all (a
 ## What a good setup looks like
 
 - The server is named `formsocial`. In Claude Code its tools appear as `mcp__formsocial__[tool]`.
-- The address is `FORMSOCIAL_MCP_URL`, default `http://127.0.0.1:8760`; the endpoint is that address plus `/mcp`.
+- The address is `FORMSOCIAL_MCP_URL`, default `http://127.0.0.1:8790`; the endpoint is that address plus `/mcp`.
 - The token is in the environment variable `FORMSOCIAL_MCP_TOKEN`, never in a file or in the chat. A token made in Settings, Agents starts with `fsl_`.
 - In this repository `.mcp.json`, `.cursor/mcp.json` and `.codex/config.toml` already point at the server. For another computer copy a file from `examples/agents/`. `formsocial agents install` writes the entry for every program found on the machine.
 

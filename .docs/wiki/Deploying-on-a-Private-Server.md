@@ -4,7 +4,7 @@ FormSocial is built for one person or a small team and runs happily on one compu
 
 ## Build and run
 
-`./build_app` builds the web client and one binary at `bin/formsocial` with the client inside. Copy that binary, plus ffmpeg and ffprobe on the server's path, and run it. It listens on `FORMSOCIAL_ADDR`, default `127.0.0.1:8760`. Keep that default and put a reverse proxy in front of it. The `/healthz` route answers when the server is up.
+`./build_app` builds the web client and one binary at `bin/formsocial` with the client inside. Copy that binary, plus ffmpeg and ffprobe on the server's path, and run it. It listens on `FORMSOCIAL_ADDR`, default `127.0.0.1:8790`. Keep that default and put a reverse proxy in front of it. The `/healthz` route answers when the server is up.
 
 ## The settings it reads
 
@@ -12,7 +12,7 @@ FormSocial is built for one person or a small team and runs happily on one compu
 
 | Variable | Default | What it does |
 |---|---|---|
-| `FORMSOCIAL_ADDR` | `127.0.0.1:8760` | address the server listens on |
+| `FORMSOCIAL_ADDR` | `127.0.0.1:8790` | address the server listens on |
 | `FORMSOCIAL_DATA` | `data` | folder for the database, media, audio, renders and the key file |
 | `FORMSOCIAL_KEY_FILE` | `secret.key` in the data folder | the 32-byte key that seals stored secrets |
 | `FORMSOCIAL_PUBLIC_URL` | empty | public https address of this server, for platforms that fetch media by link and for incoming hook addresses |
@@ -41,11 +41,11 @@ Everything else needs a signed-in person. The OAuth sign-in for X and YouTube re
 
 ## A reverse proxy
 
-The proxy terminates https and forwards to `127.0.0.1:8760`. It must pass the original `Host` header and set `X-Forwarded-Proto: https`, because the sign-in callback address is built from them. A general nginx shape, not tried here:
+The proxy terminates https and forwards to `127.0.0.1:8790`. It must pass the original `Host` header and set `X-Forwarded-Proto: https`, because the sign-in callback address is built from them. A general nginx shape, not tried here:
 
 ```
 location / {
-    proxy_pass http://127.0.0.1:8760;
+    proxy_pass http://127.0.0.1:8790;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_buffering off;

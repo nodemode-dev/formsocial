@@ -41,7 +41,7 @@ What differs on Windows: the agent dock's terminals and agent programs need macO
 ## What the app does when it starts
 
 1. Shows the splash.
-2. Starts the server inside the app with `FORMSOCIAL_DESKTOP=1`, the data folder `~/FormSocial` and the address `127.0.0.1:8760`. If that port is busy, the server takes a free one and tells the app which.
+2. Starts the server inside the app with `FORMSOCIAL_DESKTOP=1`, the data folder `~/FormSocial` and the address `127.0.0.1:8790`. If that port is busy, the server takes a free one and tells the app which.
 3. Gives the server your login shell's PATH, so `ffmpeg`, `ffprobe`, `claude`, `codex` and the other agent programs installed with Homebrew or npm are found even though the app was opened from Finder.
 4. Opens the window with a one-time key, which signs it in as the owner. The first start makes the owner, named after your Mac user. There is no password to set.
 5. Keeps the splash up until the first screen is drawn, so the window never opens blank.

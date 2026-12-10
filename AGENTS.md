@@ -22,13 +22,13 @@ FormSocial: a self-hosted app for one person or a small team to write and review
 ## Build and check
 
 - `./formsocial_oc_install` installs Go modules and web packages and looks for ffmpeg.
-- `./formsocial` runs the server on `http://127.0.0.1:8760` and the Vite client on `http://localhost:5760` (open this one).
+- `./formsocial` runs the server on `http://127.0.0.1:8790` and the Vite client on `http://localhost:5760` (open this one).
 - `./build_app` builds the client, `bin/formsocial` and the desktop app in `src-tauri/target/release/bundle`; `--server-only` stops after `bin/formsocial`. Bump `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` with every release.
 - `make check` runs `go vet` and the TypeScript check. Run it before handing work back.
 
 ## Connecting to FormSocial
 
-Make a token in Settings, Agents and export it as `FORMSOCIAL_MCP_TOKEN`. The server is named `formsocial`; `FORMSOCIAL_MCP_URL` defaults to `http://127.0.0.1:8760`. Ready files are in `examples/agents/`.
+Make a token in Settings, Agents and export it as `FORMSOCIAL_MCP_TOKEN`. The server is named `formsocial`; `FORMSOCIAL_MCP_URL` defaults to `http://127.0.0.1:8790`. Ready files are in `examples/agents/`.
 
 - Codex: `.codex/config.toml` in this repo (`url` and `bearer_token_env_var`), or copy `examples/agents/codex.config.toml` into `~/.codex/config.toml`. Project-level `.codex/config.toml` has not been confirmed against Codex; if it is ignored, use the user file.
 - Cursor: `.cursor/mcp.json` in this repo, or `examples/agents/cursor.mcp.json` for `~/.cursor/mcp.json`.
