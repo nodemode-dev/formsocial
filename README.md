@@ -1,111 +1,216 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/app-icon/formsocial-dark-256.png">
+    <img src="assets/app-icon/formsocial-light-256.png" width="128" height="128" alt="FormSocial icon: a paper plane drawn as one pink to violet ribbon, on a dark tile in dark mode and a light tile in light mode">
+  </picture>
+</p>
+
 <h1 align="center">FormSocial</h1>
 
 <p align="center">
-  <b>Social posts for your own accounts: write, review, voice and publish.</b><br>
-  One Go binary with the web client inside it and one SQLite file, self-hosted, for one person or a small team.
+  <b>Social posts for your own accounts; the publishing app of the Form family.</b><br>
+  Write a post once with a text per platform, review it, give its video a voice and publish it,<br>
+  from one Go binary and one SQLite file you host yourself. No brand built in, and agents drive it over MCP.
 </p>
 
 <p align="center">
   <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-3fb950?style=flat-square">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="macOS, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
+  <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
+  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.5.0" src="https://img.shields.io/badge/release-0.5.0-3fb950?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-editor-light.webp">
-    <img src="docs/images/formsocial-editor.webp" width="800" alt="FormSocial with a post open: The spring menu is here, a draft for the app Harbor Coffee, its caption and its cover picture of a cup of coffee, with the script, renders and review panels at the right">
-  </picture>
+  <a href="#download"><b>Download FormSocial</b></a> ·
+  <a href="#run-it-from-source">Run it from source</a>
 </p>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-home-light.webp">
+    <img src="docs/images/formsocial-home.webp" alt="FormSocial's Home: Start a post with New post, Paste a script and Use your agent, the platforms X, YouTube, Instagram, Threads, TikTok, Reddit, Discord and Bluesky, the Pipeline of draft, in review, approved, scheduled, published and archived posts, and the sections Posts, Audio, Review, Publish and Recipes on the left" width="100%">
+  </picture>
+  <br>
+  <sub>Home: start a post, see every post's stage in the pipeline, and what waits for your review.</sub>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#everything-in-the-box">In the box</a> ·
+  <a href="#part-of-the-form-family">Form family</a> ·
+  <a href="#built-for-agents">Agents</a> ·
+  <a href="#under-the-hood">Under the hood</a> ·
+  <a href="#download">Download</a> ·
+  <a href="#run-it-from-source">Run from source</a>
+</p>
+
+<br>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-publish-light.webp"><img src="docs/images/formsocial-publish.webp" alt="Publish, Accounts: the X, YouTube, Discord and Instagram cards, each with Add account and no account yet"></picture><br><b>Your accounts</b> · every platform starts empty; you add the accounts you post to.</td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-posts-light.webp"><img src="docs/images/formsocial-posts.webp" alt="Posts: four drafts for Harbor Coffee, newest change first, with status filters along the top"></picture><br><b>Posts</b> · one library of posts, with a text per platform under each.</td>
+    <td width="25%" valign="top"><h3>Your own accounts</h3>No brand is built in. Every platform starts with no account until you add yours, and the pronunciation rules start empty.</td>
+    <td width="25%" valign="top"><h3>Plan before you post</h3>Every publish is planned first and names every problem, with dry runs, a confirm before each real post and a history.</td>
+    <td width="25%" valign="top"><h3>One binary, one file</h3>The server, the web client and the database are one program and one SQLite file you back up as one folder.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>69 MCP tools over HTTP and stdio, for the agents in its own dock and for any agent you allow.</td>
   </tr>
 </table>
 
-The pictures show a made-up coffee shop, Harbor Coffee, typed into FormSocial 0.5.0 for them; the cup of coffee is scikit-image's CC0 sample photograph.
+<br>
 
-## What is here in 0.5.0
+## Features
 
-- **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
-- **Audio** · timed voice-over scripts, voices from your own ElevenLabs library, takes fitted to each line's window with overruns flagged, sound effects, music, a mix with ducking and one loudness target, and a render that puts the audio into every size of a clip without re-encoding the video.
-- **Review** · request, approve or send back, threaded comments, and one markdown file of every script for review.
-- **Agents** · a dock with terminals and Claude Code (the default), Codex, Cursor, Antigravity and Ollama, an MCP server with 69 tools over HTTP and stdio, and the `formsocial-harness` skills pack.
-- **Publish** · one connector per platform: X (free compose link, or the paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off. A plan that names every problem before anything goes out, dry runs, a confirm before each real post, and a history.
-- **Recipes and webhooks** · a step graph that runs on a trigger (a post approved, a render ready, a GitHub release, a schedule, an incoming hook), six built-in recipes, and signed webhooks in and out with a delivery log.
-- **The Mac app** · FormSocial.app with the server inside, a splash, the Mac menu bar, the window signed in, and the Mac's own pickers.
-- **Your own accounts** · nothing is built in for any brand: each platform shows the account you connect, Reddit posts only to the subreddit you set, and the pronunciation rules start empty.
-- **Importers and connected folders** · a folder of social posts, timed voice-over scripts in markdown, and an X post kit, each imported once or connected so its changes are imported on their own.
-- **The Form family look** · the family tokens and 14 theme profiles, a menu bar, a command palette, Home, and Settings.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-editor-light.webp">
+        <img src="docs/images/formsocial-editor.webp" alt="FormSocial with a post open: The spring menu is here, a draft for the made-up coffee shop Harbor Coffee, its caption and its cover picture of a cup of coffee, with the script, renders and review panels at the right" width="100%">
+      </picture>
+      <br><sub>A post open in the editor, with its script, renders and review beside it.</sub>
+      <h3>One post, every platform</h3>
+      One text per platform with a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-posts-light.webp">
+        <img src="docs/images/formsocial-posts.webp" alt="Posts: four drafts for Harbor Coffee, newest change first, with status filters along the top" width="100%">
+      </picture>
+      <br><sub>Posts: one library, filtered by where each post stands.</sub>
+      <h3>Review built in</h3>
+      Request, approve or send back, threaded comments, and one markdown file of every script for review. Voice-over, sound effects and music come from your own ElevenLabs account.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-publish-light.webp">
+        <img src="docs/images/formsocial-publish.webp" alt="Publish, Accounts: the X, YouTube, Discord and Instagram cards, each with Add account and no account yet" width="100%">
+      </picture>
+      <br><sub>Publish, Accounts: every platform starts empty.</sub>
+      <h3>Publish to your accounts</h3>
+      One connector per platform: X (the free compose link or the paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-recipes-light.webp">
+        <img src="docs/images/formsocial-recipes.webp" alt="Recipes: the built-in recipes, among them Approved: render, then publish everywhere it fits; Dry run everything; GitHub release published: draft a post; Post to X by compose link and Discord; and Publish at its time, each with its trigger, its steps and a switch" width="100%">
+      </picture>
+      <br><sub>Recipes: step lists that render, publish and call webhooks for you.</sub>
+      <h3>Recipes and webhooks</h3>
+      A step graph that runs on a trigger (a post approved, a render ready, a GitHub release, a schedule, an incoming hook), with signed webhooks in and out and a delivery log.
+    </td>
+  </tr>
+</table>
 
-Nothing in this version has been run against a real platform or the live ElevenLabs API. Publishing was built from each platform's own documentation and exercised against stand-ins; ElevenLabs against a stand-in made from its documented responses. Turn on Dry run in Settings, Publishing to try an account without posting anything; every real post from the Publish screen asks for a confirm first, and an agent's publish is a dry run unless it is told otherwise. What still needs a first try with a real account is listed per platform in `.docs/wiki/Publishing-Platforms.md`.
+## Everything in the box
 
-## Agents
+<table>
+  <tr>
+    <td width="33%" valign="top"><h4>Write and review</h4>Posts with a text per platform · Live character counts · Clips in every size · Request, approve, send back · Threaded comments · Scripts for review in one markdown file · Importers and connected folders</td>
+    <td width="33%" valign="top"><h4>Voice and render</h4>Timed voice-over scripts · Your ElevenLabs voices · Takes fitted to each line · Sound effects and music · A mix with ducking and one loudness target · Audio rendered into every size without re-encoding the video · FormCut project export</td>
+    <td width="33%" valign="top"><h4>Publish</h4>X · YouTube · Instagram · Threads · Reddit · Discord · Bluesky · TikTok hand-off · Plans that name every problem · Dry runs · A confirm before each real post · History · Recipes · Signed webhooks in and out</td>
+  </tr>
+</table>
 
-```bash
+Nothing in this version has been run against a real platform or the live ElevenLabs API: publishing was built from each platform's own documentation and exercised against stand-ins. Turn on Dry run in Settings, Publishing to try an account without posting anything; an agent's publish is a dry run unless it is told otherwise. What still needs a first try with a real account is listed per platform in [`.docs/wiki/Publishing-Platforms.md`](.docs/wiki/Publishing-Platforms.md).
+
+## Part of the Form family
+
+FormSocial is a Form app, with the family's look, menu bar, command palette and agent dock.
+
+| App | What it does with FormSocial |
+| --- | --- |
+| [FormCut](https://github.com/nodemode-dev/formcut) | Opens a post's FormCut project export, to fine-tune the edit and the mix by hand. |
+| [FormVis](https://github.com/nodemode-dev/formvis) | Where the agent dock comes from: FormSocial carries the same dock module, checked against its manifest. |
+| [FormDeck](https://github.com/nodemode-dev/formdeck) | Where the window's commands, dropdowns and toasts come from. |
+| [FormCompiler](https://github.com/nodemode-dev/formcompiler) | Builds and releases FormSocial for macOS and Linux. |
+
+## Built for agents
+
+```sh
 ./formsocial agents install --dry-run    # what it would add to each agent program found here
-./formsocial agents install              # adds FormSocial's MCP server to them
-./formsocial agents skills ~/my-project  # writes the formsocial-harness skills pack into a project folder
+./formsocial agents install              # add FormSocial's MCP server to them
+./formsocial agents skills ~/my-project  # write the formsocial-harness skills pack into a project folder
 FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
 ```
 
-Make the token in Settings, Agents. An agent started from FormSocial's own dock can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents.
+The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
 
-## The Mac app
+## Extensions
 
-Needs Go 1.26 or newer, Node 22 or newer, the Xcode Command Line Tools and Rust through rustup (`build_app` offers to install it). ffmpeg and ffprobe are needed for audio and video work (`brew install ffmpeg`).
+FormSocial does not host Form extensions: it has no Extensions menu, and FormPortal does not install into it. Its own way to add steps is recipes and webhooks, and agents reach everything over MCP as above.
 
-```bash
-./build_app
-open src-tauri/target/release/bundle/macos/FormSocial.app
+## Under the hood
+
+- **Server:** Go, one binary with the web client embedded and numbered SQL migrations in SQLite. Modules are wired by hand in `internal/server/server.go`; every shared type is in `internal/contract/`.
+- **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and the one z-index scale from `web/src/ui/theme/`. Each section is a folder in `web/src/views/`, registered in `web/src/views/registry.ts`.
+- **Desktop:** a Tauri 2 shell that starts the server beside the window, built by `build_app` and `tools/build_desktop`.
+- **Audio and video:** FFmpeg and FFprobe, found on your computer and run as separate programs (never bundled).
+- **Data:** the database, media, audio, renders and `secret.key` in the data folder (`data/` from a checkout, `~/FormSocial` in the app), never committed. Every token it keeps is sealed with that key.
+- **Network:** only what you ask for: no telemetry, no update check, and the server listens on 127.0.0.1 unless you set `FORMSOCIAL_ADDR`. It talks to a platform when you connect an account or publish, to ElevenLabs with your own key, to GitHub when a recipe watches a release, and to the address of a webhook you add.
+
+## Download
+
+| Platform | Download | Release |
+|---|---|---|
+| macOS | [Download FormSocial for macOS](https://formai.tools/get/formsocial/macos) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
+| Linux | [Download FormSocial for Linux](https://formai.tools/get/formsocial/linux) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
+
+All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. There is no Windows build; on Windows, run the server from source or on a machine your team reaches.
+
+The app opens signed in as the owner, with your data in `~/FormSocial`. Add your accounts in Publish, Accounts.
+
+## Run it from source
+
+Prefer it in your browser, want it on a server, or want to contribute? Run it straight from this repo.
+
+**Requires:** Go 1.26 or newer, Node 22 or newer and git; Rust through rustup only for the desktop app; FFmpeg and FFprobe for audio and video work (`brew install ffmpeg` or `sudo apt install ffmpeg`).
+
+```sh
+git clone git@github.com:nodemode-dev/formsocial.git
+cd formsocial
+./formsocial_oc_install    # the web client's packages
+./formsocial               # the server and the development client, at http://localhost:5760
 ```
 
-It builds FormSocial.app and a .dmg with the server inside. The window opens signed in, your data lives in `~/FormSocial`, and File, Connect a Folder links your posts folder, scripts and post kit so changes to them are imported on their own. See `.docs/wiki/Desktop-App.md`.
+The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8760 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
 
-## Quick start in a browser
+> [!IMPORTANT]
+> **Status:** released. FormSocial 0.5.0 is out for macOS and Linux from FormCompiler, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).
 
-```bash
-./formsocial_oc_install
-./formsocial
-```
+**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. Read [`CLAUDE.md`](CLAUDE.md) first. See [`.docs/wiki/BRANCHING.md`](.docs/wiki/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md); report security issues as [`SECURITY.md`](SECURITY.md) says.
 
-Then open `http://localhost:5760`. The first person to sign in creates the owner account. `./build_app --server-only` builds the server alone as `bin/formsocial`.
+## Repository
 
-## Ports
+| Path | What it is |
+|---|---|
+| `cmd/` · `internal/` | The Go server: posts, audio, review, publish, recipes, webhooks, MCP, the store |
+| `web/` | Vite app: the window, its sections, the dock |
+| `src-tauri/` · `tools/` | The Tauri 2 desktop shell · the desktop build |
+| `examples/agents/` · `agents/` | MCP settings to copy into each agent program · the agent manifest |
+| `docs/` · `.docs/wiki/` | README images · the wiki for every part |
 
-| What | Address | Note |
-| --- | --- | --- |
-| Server | `http://127.0.0.1:8760` | `FORMSOCIAL_ADDR` changes it; `/healthz` answers when it is up |
-| Development client | `http://localhost:5760` | Vite, local only (`server.host` is false), proxies `/api` and `/mcp` to the server |
+Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`.docs/wiki/BRANCHING.md`](.docs/wiki/BRANCHING.md)
 
-## Commands
+<br>
 
-| Command | What it does |
-| --- | --- |
-| `./formsocial` | server and development client together |
-| `./formsocial where` | prints the address, the data folder and every setting it reads |
-| `./formsocial version` | prints the version |
-| `./build_app` | builds the web client, the server at `bin/formsocial`, and FormSocial.app with the server inside |
-| `./build_app --server-only` | the web client and `bin/formsocial` only |
-| `make check` | `go vet` and the TypeScript check |
+---
 
-## Where things live
+## Maintainers
 
-| Path | What |
-| --- | --- |
-| `cmd/formsocial/` | the program and its verbs |
-| `internal/contract/` | every shared type and service interface; the one place the parts meet |
-| `internal/server/server.go` | where modules are wired, by hand |
-| `internal/store/migrations/` | numbered SQL, embedded in the binary |
-| `web/src/api/types.ts` | the same types for the web client |
-| `web/src/views/<area>/` | one folder per section, registered in `web/src/views/registry.ts` |
-| `web/src/ui/theme/` | colour and spacing tokens, and the one z-index scale |
-| `data/` | the database, media, audio, renders and `secret.key` (never committed) |
+| Maintainer | Role |
+|---|---|
+| [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
+| [@gbarnai](https://github.com/gbarnai) | Co-owner |
 
-## Licence
+Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
-GPL-3.0-only. Copyright (C) 2026 NodeAgentc, Inc. See `LICENSE`, `NOTICE` and `LICENSES.md`.
+## License
+
+FormSocial is licensed under the GNU General Public License, version 3 only ([`LICENSE`](LICENSE), SPDX `GPL-3.0-only`). Copyright (C) 2026 NodeAgentc, Inc. Every dependency and every family source is listed in [`NOTICE`](NOTICE) and [`LICENSES.md`](LICENSES.md).
+
+<sub>Screenshot content: a made-up coffee shop, Harbor Coffee, typed into FormSocial 0.5.0 for these pictures; the cup of coffee is scikit-image's CC0 sample photograph.</sub>
