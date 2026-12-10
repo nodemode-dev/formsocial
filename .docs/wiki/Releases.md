@@ -2,6 +2,17 @@
 
 Versions follow semver. A tag reads `v` then three dot-separated numbers, such as `v0.3.0`, and lives on `main` only. See [[BRANCHING]]. The repository clone these pages were written from held no tags yet, so the tags still need to be made on the release merges.
 
+## 0.5.0 · for anyone's own accounts
+
+Branch `feat/public-0.5.0`. The first public release, built by formcompiler for macOS and Linux x64.
+
+- No brand's accounts, handles, subreddit, Discord invite, links or pronunciation rules are built in; FormAI's own setup lives in the private `nodemode-dev/formsocial-internal`.
+- Reddit needs the account's subreddit; a post kit's link comes from the kit.
+- The owners' icon, the paper plane.
+- `build_app --config` for formcompiler, and a `ci` workflow.
+- The skill `import-formai` is `import-posts`.
+- `CHANGELOG.md` carries the release notes from here on.
+
 ## 0.4.0 · the Mac app and connected folders
 
 Branch `feat/desktop-0.4.0`.
