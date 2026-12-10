@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-eef0f4?style=flat-square">
+  <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
@@ -29,7 +29,7 @@
 
 The pictures show a made-up coffee shop, Harbor Coffee, typed into FormSocial 0.5.0 for them; the cup of coffee is scikit-image's CC0 sample photograph.
 
-## What is here in 0.4.0
+## What is here in 0.5.0
 
 - **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
 - **Audio** · timed voice-over scripts, voices from your own ElevenLabs library, takes fitted to each line's window with overruns flagged, sound effects, music, a mix with ducking and one loudness target, and a render that puts the audio into every size of a clip without re-encoding the video.
