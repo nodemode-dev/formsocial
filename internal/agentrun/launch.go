@@ -13,7 +13,7 @@ import (
 
 var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "ollama"}
 
-func launch(argv []string) []string { return agentlookup.StartArgv(argv, nil, "") }
+func launch(argv []string) ([]string, error) { return agentlookup.StartArgv(argv, nil, "") }
 
 func failed(err error) error {
 	return httpx.Fail(http.StatusBadRequest, "terminal_failed", "The terminal did not start: "+err.Error()+".")
@@ -75,7 +75,11 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 		revoke()
 		_ = os.Remove(cfg)
 	}
-	argv := launch(append([]string{found.Path, "--mcp-config", cfg, "--allowedTools", ToolPrefix, "--append-system-prompt", Note}, extra...))
+	argv, err := launch(append([]string{found.Path, "--mcp-config", cfg, "--allowedTools", ToolPrefix, "--append-system-prompt", Note}, extra...))
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
 	sess, err := s.Terms.Open(userID, title, "claude", cwd, argv, s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
 	if err != nil {
 		end()
@@ -125,7 +129,12 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 			antigravityForget(own, token)
 		}
 	}
-	sess, err := s.Terms.Open(userID, title, kind, cwd, launch(argv), s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
+	started, err := launch(argv)
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
+	sess, err := s.Terms.Open(userID, title, kind, cwd, started, s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
 	if err != nil {
 		end()
 		return nil, failed(err)

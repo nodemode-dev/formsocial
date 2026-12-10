@@ -30,7 +30,7 @@ func usageOf(u map[string]any) (int, int) {
 	return num(u["input_tokens"]) + num(u["cache_creation_input_tokens"]) + num(u["cache_read_input_tokens"]), num(u["output_tokens"])
 }
 
-func chatArgv(path, text, session, mcp string) []string {
+func chatArgv(path, text, session, mcp string) ([]string, error) {
 	argv := []string{path, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
 		"--mcp-config", mcp, "--allowedTools", ToolPrefix, "--append-system-prompt", chatNote}
 	if session != "" {
@@ -72,7 +72,12 @@ func (s *Service) StartClaude(ctx context.Context, userID, shown, prompt, note s
 		defer revoke()
 		defer os.Remove(cfg)
 		send("start", map[string]any{"text": shown, "note": note})
-		ch.runClaude(chatArgv(found.Path, prompt, session, cfg), cwd, env, send)
+		argv, err := chatArgv(found.Path, prompt, session, cfg)
+		if err != nil {
+			ch.finish(Message{Role: "assistant", Parts: []Part{}, Error: "Claude Code could not run: " + err.Error()}, time.Now(), &Meta{}, send)
+			return
+		}
+		ch.runClaude(argv, cwd, env, send)
 	}, nil
 }
 

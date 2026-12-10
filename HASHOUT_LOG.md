@@ -1,0 +1,6 @@
+# HASHOUT_LOG
+
+Why the code is the way it is, one line per decision, each naming its file. Newest at the bottom.
+
+- `internal/agentlookup/cmdline.go`: on Windows a .cmd or .bat starts through cmd.exe, which acts on `& | < > ^ ( ) ! % "` even inside quotes, so every word is checked first (`CmdSafe`, the Go port of `cmd_safe` in the family finder 1.2.0) and a refused word stops the start instead of running; an npm, pnpm or bun shim is started as the node or bun script it names, so no cmd.exe is involved at all.
+- `internal/agentlookup/cmdline.go`: when the program's path and another word both have a space, the words that name files are retried by their Windows short (8.3) names before refusing; `shortName` is in `session_windows.go` and answers nothing elsewhere.
