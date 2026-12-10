@@ -13,6 +13,22 @@
   <img alt="Status: released" src="https://img.shields.io/badge/status-released-3fb950?style=flat-square">
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-editor-light.webp">
+    <img src="docs/images/formsocial-editor.webp" width="800" alt="FormSocial with a post open: The spring menu is here, a draft for the app Harbor Coffee, its caption and its cover picture of a cup of coffee, with the script, renders and review panels at the right">
+  </picture>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-publish-light.webp"><img src="docs/images/formsocial-publish.webp" alt="Publish, Accounts: the X, YouTube, Discord and Instagram cards, each with Add account and no account yet"></picture><br><b>Your accounts</b> · every platform starts empty; you add the accounts you post to.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/formsocial-posts-light.webp"><img src="docs/images/formsocial-posts.webp" alt="Posts: four drafts for Harbor Coffee, newest change first, with status filters along the top"></picture><br><b>Posts</b> · one library of posts, with a text per platform under each.</td>
+  </tr>
+</table>
+
+The pictures show a made-up coffee shop, Harbor Coffee, typed into FormSocial 0.5.0 for them; the cup of coffee is scikit-image's CC0 sample photograph.
+
 ## What is here in 0.4.0
 
 - **Posts** · a library and an editor with one text per platform and a live character count (X, YouTube, Instagram, Threads, TikTok, Reddit, Discord, Bluesky), clips in every size, and the X compose link.
