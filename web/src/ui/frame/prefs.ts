@@ -2,10 +2,11 @@ import { api } from '../../api/client';
 import { ROUTES } from '../../api/types';
 import { brandMark } from '../kit/brand';
 import { Dialog } from '../kit/dialogs';
-import { el, q, setClass, setHidden, setText } from '../kit/dom';
+import { el, q, setChecked, setClass, setHidden, setText } from '../kit/dom';
 import { icon } from '../kit/icons';
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from '../kit/themes';
 import type { PrefsSection } from './api';
+import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-entry';
 
 const ACCENTS = ['#f97316', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const RAIL_KEY = 'formsocial.prefs.rail';
@@ -267,6 +268,17 @@ export class Prefs extends Dialog {
     }).catch(() => setText(data, 'Not known: the server did not answer.'));
     void about().then((a) => setText(ver, a.version ?? 'Not known'));
 
+    const menu = grp('Applications menu');
+    const entry = el<HTMLInputElement>('<input class="fs-switch" type="checkbox" aria-label="Add to the applications menu (AppImage)">');
+    menu.append(row('Add to the applications menu (AppImage)', entry), note('FormSocial adds itself, with its icon, to your desktop\'s applications menu when it runs as an AppImage. Turn this off to remove it.'));
+    const showEntry = (s: EntryStatus | null | undefined): void => { setHidden(menu, !s?.appimage); setChecked(entry, !!s?.enabled); };
+    showEntry(entryKnown());
+    if (entryKnown() === undefined) void entryStatus().then(showEntry);
+    entry.addEventListener('change', () => {
+      const on = entry.checked;
+      void setEntry(on).then((ok) => { if (!ok) { setChecked(entry, !on); this.hooks.toast('FormSocial could not change its applications menu entry. Try again.', 'error'); } });
+    });
+
     const reset = grp('Reset');
     const btn = el<HTMLButtonElement>('<button class="fs-btn fs-btn-danger" type="button">Reset Settings on This Computer...</button>');
     btn.addEventListener('click', () => {
@@ -284,7 +296,7 @@ export class Prefs extends Dialog {
       });
     });
     reset.append(row('Everything kept in this browser for FormSocial', btn, 'fs-prefs-run'));
-    root.append(opens, server, reset);
+    root.append(opens, server, menu, reset);
   }
 
   private appearance(root: HTMLElement): void {

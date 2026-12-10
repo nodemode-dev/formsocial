@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod menu;
 mod pick;
@@ -28,6 +30,39 @@ const SCREEN_FRACTION: f64 = 0.9;
 const STOP_WAIT: Duration = Duration::from_secs(8);
 const PATH_WAIT: Duration = Duration::from_secs(4);
 const PATH_MARK: &str = "__FORMSOCIAL_PATH__";
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formsocial",
+    name: "FormSocial",
+    comment: "Social posts for your own accounts, from the FormAI family of apps: one self-hosted app to write each post for eight platforms, voice its video, get it reviewed and publish it.",
+    categories: "Network;Office;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status<R: Runtime>(app: AppHandle<R>, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<desktop_entry::Outcome, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
 
 struct Server {
     child: Mutex<Option<CommandChild>>,
@@ -377,8 +412,13 @@ fn main() {
         })
         .manage(menu::Zoom(Mutex::new(1.0)))
         .on_menu_event(menu::handle)
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, pick::choose_folder, pick::choose_file])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, pick::choose_folder, pick::choose_file, desktop_entry_status, desktop_entry_set])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(app.handle(), &DESKTOP);
+            }
             reveal::round_splash(app.handle());
             if cfg!(target_os = "macos") {
                 let bar = menu::build(app.handle())?;

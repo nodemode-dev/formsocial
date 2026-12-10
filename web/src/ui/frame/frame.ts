@@ -11,6 +11,7 @@ import { applyTheme } from '../kit/themes';
 import { toast } from '../kit/toast';
 import { syncUiSettings } from '../kit/ui-settings';
 import type { OpenTab, StartOptions, View, ViewContext } from './api';
+import { noticeEntry } from './desktop-entry';
 import { homeView } from './home';
 import { ACCOUNT_MENU, NATIVE_COMBOS, PUBLISH_MORE, fallbackLabel, frameCommands, menuDefs, registerMissing, type FrameActions } from './menus';
 import { AboutDialog, Palette, ShortcutsDialog } from './palette';
@@ -45,6 +46,7 @@ export async function startApp(root: HTMLElement, views: View[], opts: StartOpti
   mountShell(root, [homeView(), ...views.filter((v) => v.id !== 'home')], user, opts);
   revealApp();
   void syncUiSettings();
+  noticeEntry();
 }
 
 function mountShell(root: HTMLElement, views: View[], user: Principal, opts: StartOptions): void {
