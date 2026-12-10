@@ -4,7 +4,7 @@ Guidance for Codex, Cursor, Antigravity and other agents that read `AGENTS.md`. 
 
 ## What this repo is
 
-FormSocial: a private, self-hosted app for two people to write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, and publish. One Go 1.26 binary with a vanilla TypeScript client embedded and one SQLite file. GPL-3.0-only.
+FormSocial: a self-hosted app for one person or a small team to write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, and publish. One Go 1.26 binary with a vanilla TypeScript client embedded and one SQLite file. GPL-3.0-only.
 
 ## Layout
 
@@ -52,7 +52,7 @@ Stand-in addresses replace a platform for a scratch run: `FORMSOCIAL_X_API_BASE`
 
 ## Skills
 
-`formsocial-harness` teaches an agent to operate FormSocial through MCP: posts and platform limits, voice-over, sound effects and music, mix and render, review, importing the FormAI demo set, publishing, and recipes and webhooks. It has nine sub-skills. Adding a sub-skill folder also means adding its name to `SubSkills` in `internal/agentkit/manifest.go`. It lives in `.agents/skills/formsocial-harness/`, a byte-for-byte mirror of `.claude/skills/formsocial-harness/`; change both together. Read its `SKILL.md` first; it routes to the sub-skills and `references/tools.md`.
+`formsocial-harness` teaches an agent to operate FormSocial through MCP: posts and platform limits, voice-over, sound effects and music, mix and render, review, importing a person's own posts, scripts and post kit, publishing, and recipes and webhooks. It has nine sub-skills. Adding a sub-skill folder also means adding its name to `SubSkills` in `internal/agentkit/manifest.go`. It lives in `.agents/skills/formsocial-harness/`, a byte-for-byte mirror of `.claude/skills/formsocial-harness/`; change both together. Read its `SKILL.md` first; it routes to the sub-skills and `references/tools.md`.
 
 ## Working on posts through MCP
 

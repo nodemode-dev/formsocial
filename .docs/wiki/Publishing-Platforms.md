@@ -17,7 +17,7 @@ Setup for each platform, taken from the connectors' own Setup texts, with the li
 
 Compose mode needs nothing and is the default: FormSocial opens X's post box with the text and link filled in, and you attach the video and press Post. For API mode, in the X Developer Console create an app, turn on OAuth 2.0, choose Web App (with a client secret) or Native App (without), give it read and write permission, and add the callback `<your server>/api/oauth/callback` exactly as FormSocial is reached. Paste the Client ID (and secret), set the account's mode to `api`, then press Connect. X charges per request from credits bought in advance: $0.015 for a post and $0.200 for a post with a link, as X's pricing page listed on 27 November 2026 (one source). Unconfirmed: the token answer field names, the wording of duplicate and too-long errors, the post address form, the two-hour token life.
 
-Try first: a compose post with a link; the sign-in and Check showing `@nodemode_ai`; a dry run, then one real text post without a link; one real 4x5 video post; a second post after two hours to prove the refresh.
+Try first: a compose post with a link; the sign-in and Check showing your own handle; a dry run, then one real text post without a link; one real 4x5 video post; a second post after two hours to prove the refresh.
 
 ## YouTube
 
@@ -43,9 +43,9 @@ FormSocial does not post to TikTok. TikTok keeps posts from an unaudited app pri
 
 ## Reddit
 
-Signed in as the posting account, open `https://www.reddit.com/prefs/apps`, create an app of type script with any redirect address, and paste the app id and secret with the username and password. The account must be a developer of the app. Reddit's help center says its Data API needs a sign-up for non-commercial use and permission for commercial use: register as its pages ask. Account settings: `subreddit` (default FormAI) and `flair_id` if the subreddit needs flair. Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; with public links on, a link to the clip is added to text posts. Unconfirmed: whether this use needs approval, the answer and error shapes, the body limit, password sign-in with two-factor login.
+Signed in as the posting account, open `https://www.reddit.com/prefs/apps`, create an app of type script with any redirect address, and paste the app id and secret with the username and password. The account must be a developer of the app. Reddit's help center says its Data API needs a sign-up for non-commercial use and permission for commercial use: register as its pages ask. Account settings: `subreddit` (needed: there is no default, and a publish without one is refused) and `flair_id` if the subreddit needs flair. Reddit's documented API has no way to upload a video or picture for a post, so posts are text or link only; with public links on, a link to the clip is added to text posts. Unconfirmed: whether this use needs approval, the answer and error shapes, the body limit, password sign-in with two-factor login.
 
-Try first: finish whatever sign-up Reddit asks and run Check; one text post and one link post to r/FormAI; if flair is required, see the real error without `flair_id`.
+Try first: finish whatever sign-up Reddit asks and run Check; one text post and one link post to your own subreddit; if flair is required, see the real error without `flair_id`.
 
 ## Discord
 

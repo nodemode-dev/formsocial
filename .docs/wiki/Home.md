@@ -1,8 +1,8 @@
 # FormSocial Wiki
 
-FormSocial is a private, self-hosted app for two people at one company. They write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, and publish to eight platforms. It is one Go binary with a vanilla TypeScript web client inside it and one SQLite file.
+FormSocial is a self-hosted app for one person or a small team, posting to their own accounts. They write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, and publish to eight platforms. It is one Go binary with a vanilla TypeScript web client inside it and one SQLite file.
 
-**Current version:** v0.3.0 · **Stack:** Go 1.26, vanilla TypeScript, SQLite · **Team:** two people and their agents
+**Current version:** v0.5.0 · **Stack:** Go 1.26, vanilla TypeScript, SQLite · **Team:** one person or a small team, and their agents
 
 ## Status at a glance
 

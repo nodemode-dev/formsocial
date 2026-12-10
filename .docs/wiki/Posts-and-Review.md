@@ -9,7 +9,7 @@ A post is the idea: title, caption, app, series, status and publish time. A plat
 | `internal/post/` | posts, platform texts, the status flow, platform limits and text counting |
 | `internal/post/platforms.go` | the eight platforms: text limit, link cost, video shapes |
 | `internal/review/` | review requests, decisions, comments and the one-file export |
-| `internal/importer/` | the three FormAI demo imports |
+| `internal/importer/` | the three owner-only imports: a posts folder, voice-over scripts and an X post kit |
 | `web/src/views/posts/` | the library, editor, texts, clips |
 | `web/src/views/review/` | the review screen |
 

@@ -136,7 +136,7 @@ export class AboutDialog extends Dialog {
     const head = el(`<div class="fs-about">${brandMark(36)}<div class="fs-about-text"><span class="fs-about-name">FormSocial</span></div></div>`);
     q(head, '.fs-about-text').append(this.version);
     this.body.append(head,
-      el('<p class="fs-note">Write, review, voice and publish social posts, for two people at one company. Self-hosted, one server, one database file.</p>'),
+      el('<p class="fs-note">Write, review, voice and publish social posts to your own accounts, for one person or a small team. Self-hosted, one server, one database file.</p>'),
       el('<p class="fs-note">Copyright (C) 2026 NodeAgentc, Inc. · Licence GPL-3.0-only. Parts come from the Form family design system under Apache-2.0 and MIT, and the Inter and JetBrains Mono fonts under the SIL Open Font Licence 1.1.</p>'),
       this.notice);
     this.notice.hidden = true;

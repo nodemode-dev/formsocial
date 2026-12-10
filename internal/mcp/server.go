@@ -130,7 +130,7 @@ func (s *Service) serverInfo() map[string]any {
 	return map[string]any{"name": "formsocial", "title": "FormSocial", "version": app.Version}
 }
 
-const instructions = "FormSocial is where two people write, review and publish social posts, and make the voice-over, sound effects and music for each post's video with their own ElevenLabs account. " +
+const instructions = "FormSocial is where one person or a small team write, review and publish social posts to their own accounts, and make the voice-over, sound effects and music for each post's video with their own ElevenLabs account. " +
 	"Start with posts_list or apps_list to find your way. Posts have variants (one per platform), assets (the silent videos and stills), scripts with beats (the lines a voice reads), takes (generated audio), a mix and renders. " +
 	"Updates that carry a rev must send the rev you last read; if it is stale, read the item again and retry. " +
 	"Generation and render tools start a job and return at once: call job_wait with the job id to see how it ended. Generation tools spend ElevenLabs credits, so check elevenlabs_status first and generate only what the person asked for. " +

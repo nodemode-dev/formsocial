@@ -1,6 +1,6 @@
 # Getting Started
 
-This page takes a new computer from nothing to a signed-in FormSocial with the FormAI demo set loaded.
+This page takes a new computer from nothing to a signed-in FormSocial with your own posts loaded.
 
 ## What you need
 
@@ -21,7 +21,7 @@ For one program instead of two, run `./build_app`. It builds the web client and 
 
 ## First sign-in
 
-The first person to open FormSocial creates the owner account. Everyone after that is added by the owner under Settings, People. The owner can change the outside-agent choice, save the ElevenLabs key, add accounts for platforms, import the demo set and run owner-only tools.
+The first person to open FormSocial creates the owner account. Everyone after that is added by the owner under Settings, People. The owner can change the outside-agent choice, save the ElevenLabs key, add accounts for platforms, import posts and run owner-only tools.
 
 Everything FormSocial keeps is in the data folder (default `data/`): the database, media, audio, renders and `secret.key`, the 32-byte key that seals every stored secret. Back the folder up as one piece. Without `secret.key` the stored keys and tokens cannot be read again.
 
@@ -29,15 +29,15 @@ Everything FormSocial keeps is in the data folder (default `data/`): the databas
 
 Open Settings, then ElevenLabs, paste the key and save. A key saved there wins over the `ELEVENLABS_API_KEY` environment variable. The same page shows the plan, the credits used and left, the default voice and models, and a Refresh voices button. Without a key everything else still works and every generate button says to add one. The key is never shown again after it is saved.
 
-## Import the demo set
+## Import your own posts
 
-The FormAI demo set is three files on the server's own disk. Importing is owner only, and the order matters:
+Posts you already have can come in from three kinds of file on the server's own disk. Importing is owner only, and the order matters:
 
-| Step | Import | Expect on the real data |
+| Step | Import | Makes |
 |---|---|---|
-| 1 | The folder of social media (named `1-SOCIAL-POSTS`) | 23 apps, 41 posts, 85 clips and 11 images |
-| 2 | The voice-over scripts Markdown file | 41 scripts, 236 beats |
-| 3 | The X post kit HTML file | 143 X texts on 23 posts |
+| 1 | A folder of post folders, each with its clips and a caption file | the apps, the posts, and the clips and images attached to them |
+| 2 | A voice-over scripts Markdown file | the scripts and their timed beats, linked to their posts |
+| 3 | An X post kit HTML file (a `var APPS = [...]` list; an app's `url` becomes its texts' link) | the X texts on those posts |
 
 Each import answers with a report of what was added, what was skipped and any warnings. Running one twice changes no counts. Scripts changed in the app after an import are kept and listed as skipped on the next import. That check sees only edits saved as a whole script, and scripts imported before this check existed are overwritten once more on their first re-import.
 

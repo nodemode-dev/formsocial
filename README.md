@@ -1,8 +1,8 @@
 <h1 align="center">FormSocial</h1>
 
 <p align="center">
-  <b>Social posts for the Form family: write, review, voice and publish.</b><br>
-  One Go binary with the web client inside it and one SQLite file. Private, for internal use.
+  <b>Social posts for your own accounts: write, review, voice and publish.</b><br>
+  One Go binary with the web client inside it and one SQLite file, self-hosted, for one person or a small team.
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-vanilla-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: internal" src="https://img.shields.io/badge/status-internal-d69e2e?style=flat-square">
+  <img alt="Status: released" src="https://img.shields.io/badge/status-released-3fb950?style=flat-square">
 </p>
 
 ## What is here in 0.4.0
@@ -22,7 +22,8 @@
 - **Publish** · one connector per platform: X (free compose link, or the paid API), YouTube, Instagram, Threads, Reddit, Discord, Bluesky, and TikTok as a hand-off. A plan that names every problem before anything goes out, dry runs, a confirm before each real post, and a history.
 - **Recipes and webhooks** · a step graph that runs on a trigger (a post approved, a render ready, a GitHub release, a schedule, an incoming hook), six built-in recipes, and signed webhooks in and out with a delivery log.
 - **The Mac app** · FormSocial.app with the server inside, a splash, the Mac menu bar, the window signed in, and the Mac's own pickers.
-- **Importers and connected folders** · a folder of social posts, timed voice-over scripts in markdown, and the X post kit, each imported once or connected so its changes are imported on their own.
+- **Your own accounts** · nothing is built in for any brand: each platform shows the account you connect, Reddit posts only to the subreddit you set, and the pronunciation rules start empty.
+- **Importers and connected folders** · a folder of social posts, timed voice-over scripts in markdown, and an X post kit, each imported once or connected so its changes are imported on their own.
 - **The Form family look** · the family tokens and 14 theme profiles, a menu bar, a command palette, Home, and Settings.
 
 Nothing in this version has been run against a real platform or the live ElevenLabs API. Publishing was built from each platform's own documentation and exercised against stand-ins; ElevenLabs against a stand-in made from its documented responses. Turn on Dry run in Settings, Publishing to try an account without posting anything; every real post from the Publish screen asks for a confirm first, and an agent's publish is a dry run unless it is told otherwise. What still needs a first try with a real account is listed per platform in `.docs/wiki/Publishing-Platforms.md`.
