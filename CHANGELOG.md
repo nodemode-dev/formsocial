@@ -2,6 +2,15 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.5.1
+
+The README and the community files for a released app. Nothing in the app changed.
+
+For developers:
+
+- The README has the Form family layout: the icon for dark and light, the release badge, Download through formai.tools for macOS and Linux, a hero and four features with dark and light screens, and the family's sections through Maintainers and License.
+- CODE_OF_CONDUCT.md, CONTRIBUTING.md (what CI runs, the folders, the rules) and SECURITY.md (supported versions, the routes open without a sign-in, how secrets, publishing, agents, webhooks and files are kept), and `.github/CODEOWNERS` naming both owners.
+
 ## 0.5.0
 
 FormSocial's first public release: social posts for your own accounts, with the owners' icon.
