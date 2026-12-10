@@ -29,7 +29,7 @@
     "targets": "all",
     "category": "SocialNetworking",
     "shortDescription": "Write, voice, review and publish social posts with your agents",
-    "longDescription": "FormSocial is where social posts are written, voiced with ElevenLabs, reviewed and published to every account, with Claude Code and other agents built in. The desktop app runs a private FormSocial server on this Mac and keeps its data in the FormSocial folder in your home folder.",
+    "longDescription": "FormSocial is where social posts are written, voiced with ElevenLabs, reviewed and published to every account, with Claude Code and other agents built in. The desktop app runs a private FormSocial server on this computer and keeps its data in the FormSocial folder in your home folder.",
     "publisher": "NodeAgentc, Inc.",
     "copyright": "Copyright 2026 NodeAgentc, Inc. GPL-3.0-only",
     "license": "GPL-3.0-only",

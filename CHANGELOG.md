@@ -2,6 +2,21 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.6.0
+
+FormSocial for Windows.
+
+For the person using it:
+
+- FormSocial installs on Windows 10 and 11 with its own installer, or runs from a portable zip without installing. The server runs inside the app and keeps your data in the FormSocial folder in your user folder, as on a Mac.
+- On Windows the agent dock's terminals and agent programs are off, with a sentence saying so; its Ollama chat works. Everything else is the same as on macOS and Linux.
+
+For developers:
+
+- `./build_app` runs in Git Bash on Windows: it compiles `bin/formsocial.exe`, and `tools/build_desktop` names the sidecar `formsocial-server-<triple>.exe`, asks Rust for the MSVC toolchain and bundles an NSIS installer.
+- The desktop shell passes the computer's PATH to the server unchanged on Windows; splitting it on ':' as on macOS and Linux would have broken it.
+- formcompiler builds `windows-x64` with the portable zip on.
+
 ## 0.5.1
 
 The README and the community files for a released app. Nothing in the app changed.

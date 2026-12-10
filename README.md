@@ -17,7 +17,7 @@
   <img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="macOS, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
+  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
   <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.5.0" src="https://img.shields.io/badge/release-0.5.0-3fb950?style=flat-square"></a>
 </p>
@@ -127,7 +127,7 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 | [FormCut](https://github.com/nodemode-dev/formcut) | Opens a post's FormCut project export, to fine-tune the edit and the mix by hand. |
 | [FormVis](https://github.com/nodemode-dev/formvis) | Where the agent dock comes from: FormSocial carries the same dock module, checked against its manifest. |
 | [FormDeck](https://github.com/nodemode-dev/formdeck) | Where the window's commands, dropdowns and toasts come from. |
-| [FormCompiler](https://github.com/nodemode-dev/formcompiler) | Builds and releases FormSocial for macOS and Linux. |
+| [FormCompiler](https://github.com/nodemode-dev/formcompiler) | Builds and releases FormSocial for macOS, Windows and Linux. |
 
 ## Built for agents
 
@@ -158,9 +158,10 @@ FormSocial does not host Form extensions: it has no Extensions menu, and FormPor
 | Platform | Download | Release |
 |---|---|---|
 | macOS | [Download FormSocial for macOS](https://formai.tools/get/formsocial/macos) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
+| Windows | [Download FormSocial for Windows](https://formai.tools/get/formsocial/windows) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 | Linux | [Download FormSocial for Linux](https://formai.tools/get/formsocial/linux) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 
-All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. There is no Windows build; on Windows, run the server from source or on a machine your team reaches.
+All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. Windows has an installer and a portable zip from 0.6.0; on Windows the agent dock's terminals and agent programs are off, and its Ollama chat works.
 
 The app opens signed in as the owner, with your data in `~/FormSocial`. Add your accounts in Publish, Accounts.
 
@@ -177,10 +178,10 @@ cd formsocial
 ./formsocial               # the server and the development client, at http://localhost:5760
 ```
 
-The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8760 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
+The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8760 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. On Windows run both in Git Bash: the server is `bin/formsocial.exe` and the desktop app an NSIS installer, built with Rust's MSVC toolchain. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
 
 > [!IMPORTANT]
-> **Status:** released. FormSocial 0.5.0 is out for macOS and Linux from FormCompiler, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** released. FormSocial is out for macOS and Linux from FormCompiler, with Windows from 0.6.0, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. Read [`CLAUDE.md`](CLAUDE.md) first. See [`.docs/wiki/BRANCHING.md`](.docs/wiki/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md); report security issues as [`SECURITY.md`](SECURITY.md) says.
 
