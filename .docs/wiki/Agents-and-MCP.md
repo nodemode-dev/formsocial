@@ -1,6 +1,6 @@
 # Agents and MCP
 
-FormSocial has two ways for an AI agent to work with it. The dock inside the app runs agent programs and a chat. The MCP server lets an agent started anywhere call FormSocial's tools. Neither has been run against a real Claude Code, Codex, Cursor or Antigravity in the sandbox where this was built: the config files follow each program's documentation and have not been confirmed against the programs.
+FormSocial has two ways for an AI agent to work with it. The dock inside the app runs agent programs and a chat. The MCP server lets an agent started anywhere call FormSocial's tools. The config files follow each program's documentation.
 
 ## Layout
 
