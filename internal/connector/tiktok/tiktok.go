@@ -36,7 +36,7 @@ func (connector) Info() contract.ConnectorInfo {
 func (connector) Check(_ context.Context, account contract.Account, _ map[string]string, _ *http.Client) (string, map[string]string, error) {
 	handle := strings.TrimSpace(account.Handle)
 	if handle == "" {
-		return "", nil, errors.New("TikTok needs the account name. Add the handle, for example @nodemode_ai, and check again.")
+		return "", nil, errors.New("TikTok needs the account name. Add the handle, for example @yourname, and check again.")
 	}
 	return handle, nil, nil
 }

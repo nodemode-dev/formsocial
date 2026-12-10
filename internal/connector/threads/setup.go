@@ -3,7 +3,7 @@ package threads
 const setupText = `FormSocial has no Threads sign-in button in this version. You make a token yourself and paste it here.
 
 1. At developers.facebook.com create an app with the Threads use case. Give it the permissions threads_basic and threads_content_publish.
-2. In the App Dashboard open App roles, then Roles, click Add People and choose Threads Tester. Invite the Threads account (@nodemode.ai).
+2. In the App Dashboard open App roles, then Roles, click Add People and choose Threads Tester. Invite the Threads account you post from.
 3. Sign in to Threads as that account, open Account Settings, then Website permissions, and accept the invitation.
 4. In the app's Threads settings, add an https page you control to the valid OAuth redirect addresses. Note the app ID and the Threads app secret (App settings, then Basic).
 5. In a browser signed in to Threads, open https://threads.com/oauth/authorize?client_id=APP_ID&redirect_uri=YOUR_PAGE&scope=threads_basic,threads_content_publish&response_type=code and allow it. You land on your page with code=... in the address bar. Copy that code; it works once, for one hour.

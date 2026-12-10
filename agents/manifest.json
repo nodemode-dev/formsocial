@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.4.0",
+  "app_version": "0.5.0",
   "mcp": {
     "tools": [
       "account_check",
@@ -122,7 +122,7 @@
       "name": "formsocial-harness",
       "sub_skills": [
         "connect-server",
-        "import-formai",
+        "import-posts",
         "mix-and-render",
         "posts-and-variants",
         "publishing",

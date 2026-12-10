@@ -1,6 +1,6 @@
 # FormSocial
 
-A private, self-hosted app for two people: write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, publish. One Go 1.26 binary with a vanilla TypeScript client embedded and one SQLite file. GPL-3.0-only.
+A self-hosted app for one person or a small team, posting to their own accounts: write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, publish. One Go 1.26 binary with a vanilla TypeScript client embedded and one SQLite file. GPL-3.0-only.
 
 ## Layout
 
@@ -38,7 +38,7 @@ Stand-in addresses replace a platform for a scratch run: `FORMSOCIAL_X_API_BASE`
 
 ## Skills
 
-- `formsocial-harness` (`.claude/skills/formsocial-harness/`, mirrored byte for byte in `.agents/skills/formsocial-harness/`): how an agent operates FormSocial through the `formsocial` MCP server (posts and platform limits, voice-over, sound, mix and render, review, importing the FormAI demo set, publishing, recipes and webhooks). Route through its `SKILL.md`; it lists nine sub-skills and `references/tools.md`. Change both copies together. Adding a sub-skill folder also means adding its name to `SubSkills` in `internal/agentkit/manifest.go`.
+- `formsocial-harness` (`.claude/skills/formsocial-harness/`, mirrored byte for byte in `.agents/skills/formsocial-harness/`): how an agent operates FormSocial through the `formsocial` MCP server (posts and platform limits, voice-over, sound, mix and render, review, importing a person's own posts, scripts and post kit, publishing, recipes and webhooks). Route through its `SKILL.md`; it lists nine sub-skills and `references/tools.md`. Change both copies together. Adding a sub-skill folder also means adding its name to `SubSkills` in `internal/agentkit/manifest.go`.
 
 ## Working on posts through MCP
 

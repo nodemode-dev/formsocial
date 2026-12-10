@@ -2,7 +2,7 @@ package instagram
 
 const setupText = `FormSocial has no Instagram sign-in button in this version. You make a token yourself and paste it here.
 
-1. The Instagram account (nodemode.ai) must be a professional account: business or creator. Switch it in the Instagram app under account type if it is not.
+1. The Instagram account you post from must be a professional account: business or creator. Switch it in the Instagram app under account type if it is not.
 2. At developers.facebook.com create an app and add the Instagram use case, using "API setup with Instagram business login".
 3. Give the app these two permissions: instagram_business_basic and instagram_business_content_publish.
 4. In the app dashboard open Instagram, then "API setup with Instagram business login". Click "Generate token" next to the Instagram account, sign in to Instagram, and copy the token. A token made there lasts 60 days.

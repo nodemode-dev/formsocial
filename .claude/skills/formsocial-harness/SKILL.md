@@ -1,13 +1,13 @@
 ---
 name: formsocial-harness
-description: "Operates FormSocial, the private social post studio, through its MCP server. Use whenever the user mentions FormSocial, a social post, a caption or variant for X, Instagram, Threads, Bluesky, TikTok, YouTube, Reddit or Discord, a voice-over script, beat or take, ducking or loudness, rendering 4x5, 9x16 or 16x9, review of a post, or tools such as post_get, voice_generate_script, render_post and review_export. It writes posts and per-platform texts within each platform's limit, makes voice-over, sound effects and music with the owner's ElevenLabs account, mixes audio into silent videos and renders every size, runs review, imports the FormAI demo set, publishes posts (dry run first) and runs recipes and webhooks (publish_plan, recipe_run). Also use when the formsocial server will not connect or a tool says outside agents may not make changes. Not for changing FormSocial's own source code (read AGENTS.md) and not for ElevenLabs work outside FormSocial."
+description: "Operates FormSocial, the self-hosted social post studio, through its MCP server. Use whenever the user mentions FormSocial, a social post, a caption or variant for X, Instagram, Threads, Bluesky, TikTok, YouTube, Reddit or Discord, a voice-over script, beat or take, ducking or loudness, rendering 4x5, 9x16 or 16x9, review of a post, or tools such as post_get, voice_generate_script, render_post and review_export. It writes posts and per-platform texts within each platform's limit, makes voice-over, sound effects and music with the owner's ElevenLabs account, mixes audio into silent videos and renders every size, runs review, imports a posts folder, voice-over scripts and a post kit, publishes posts (dry run first) and runs recipes and webhooks (publish_plan, recipe_run). Also use when the formsocial server will not connect or a tool says outside agents may not make changes. Not for changing FormSocial's own source code (read AGENTS.md) and not for ElevenLabs work outside FormSocial."
 license: GPL-3.0-only
 compatibility: "Needs a running FormSocial server and a token from Settings, Agents. Works with any agent that speaks MCP."
 ---
 
 # FormSocial harness
 
-FormSocial is a private app for two people: write and review social posts, give their silent videos a voice, sound effects and music from the owner's own ElevenLabs account, render every size, publish. This skill is the operating manual for an agent that works on posts through the formsocial MCP server. It does not change the app's code.
+FormSocial is a self-hosted app for one person or a small team, posting to their own accounts: write and review social posts, give their silent videos a voice, sound effects and music from the owner's own ElevenLabs account, render every size, publish. This skill is the operating manual for an agent that works on posts through the formsocial MCP server. It does not change the app's code.
 
 The server offers 69 tools. A tool is a small, plain action: read something, or change one thing. Nothing here is a script; every step is a tool call you make and check.
 
@@ -24,7 +24,7 @@ formsocial-harness/
     sound-effects-and-music/       sound effect and music takes
     mix-and-render/                the mix, loudness, renders in every size
     review/                        requests, decisions, comments, the one-file export
-    import-formai/                 the three owner-only imports of the FormAI demo set
+    import-posts/                  the three owner-only imports: posts folder, scripts, post kit
     publishing/                    plan, dry run, real post, results for eight platforms
     recipes-and-hooks/             recipes, runs, webhooks, owner-only changes
 ```
@@ -41,7 +41,7 @@ A path inside a `SUB-SKILL.md` is relative to that sub-skill's folder. `referenc
 | A sound effect or a music bed | `sub-skills/sound-effects-and-music/SUB-SKILL.md` |
 | Audio put onto the video, loudness, ducking, files for 4x5, 9x16 and 16x9 | `sub-skills/mix-and-render/SUB-SKILL.md` |
 | Someone to look at a post, an approval, a comment, a file to send for review | `sub-skills/review/SUB-SKILL.md` |
-| Loading the FormAI demo posts, clips, scripts and X posts | `sub-skills/import-formai/SUB-SKILL.md` |
+| Loading existing posts, clips, voice-over scripts or a post kit from files | `sub-skills/import-posts/SUB-SKILL.md` |
 | Posting, trying a post without posting, a pending, hand-off or failed publication, a platform's limits and setup | `sub-skills/publishing/SUB-SKILL.md` |
 | A recipe, a run that failed, running or changing a recipe, a webhook | `sub-skills/recipes-and-hooks/SUB-SKILL.md` |
 | The exact name or arguments of a tool | `references/tools.md` |

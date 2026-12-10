@@ -69,9 +69,9 @@ Contents: read-only tools, write tools.
 | `comment_add` | [post_id], [body], target_kind (default post), target_id, parent_id | Adds a comment; the author is the caller. | review |
 | `comment_resolve` | [id], resolved (default true) | Resolves or reopens a comment. | review |
 | `dictionary_set` | [rules] | Replaces every pronunciation rule. Destructive. | voice-over |
-| `import_vo_scripts` | [path] | Owner only. Imports a voice-over scripts Markdown file on the server. | import-formai |
-| `import_social_folder` | [path] | Owner only. Imports a folder of social media on the server. | import-formai |
-| `import_post_kit` | [path] | Owner only. Imports a post kit HTML file on the server. | import-formai |
+| `import_vo_scripts` | [path] | Owner only. Imports a voice-over scripts Markdown file on the server. | import-posts |
+| `import_social_folder` | [path] | Owner only. Imports a folder of social media on the server. | import-posts |
+| `import_post_kit` | [path] | Owner only. Imports a post kit HTML file on the server. | import-posts |
 | `fmc_export` | [post_id], [source_asset_id] | Writes a FormCut project file; returns its server path. | mix-and-render |
 | `publish_variant` | [variant_id], account_id, asset_id, dry_run | Job: publishes one platform text. `dry_run` is true unless you pass false; false posts publicly to a real account. | publishing |
 | `publish_post` | [post_id], dry_run | One job per platform text marked ready. `dry_run` is true unless you pass false. | publishing |

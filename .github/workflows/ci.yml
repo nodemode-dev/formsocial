@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web client packages
+        run: cd web && npm ci --no-audit --no-fund
+      - name: TypeScript check
+        run: cd web && npm run typecheck
+      - name: Web client build (embedded into the server)
+        run: cd web && npm run build
+      - name: Go formatting
+        run: |
+          out="$(gofmt -l cmd internal)"
+          if [ -n "$out" ]; then echo "gofmt would change:"; echo "$out"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: Server build and version
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o bin/formsocial ./cmd/formsocial
+          want="$(node -p 'require("./web/package.json").version')"
+          got="$(./bin/formsocial version)"
+          case "$got" in *"$want"*) echo "$got" ;; *) echo "bin/formsocial says '$got' but web/package.json says $want"; exit 1 ;; esac

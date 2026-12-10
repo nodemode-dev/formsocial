@@ -1,6 +1,6 @@
 # Deploying on a Private Server
 
-FormSocial is built for two people and runs happily on one computer. This page is for running it on a server the two of them reach over a network. It is written from the code and the notes. It has not been tried on a real server, a real domain or a real reverse proxy.
+FormSocial is built for one person or a small team and runs happily on one computer. This page is for running it on a server the team reaches over a network. It is written from the code and the notes. It has not been tried on a real server, a real domain or a real reverse proxy.
 
 ## Build and run
 

@@ -23,7 +23,7 @@ A script has beats. A beat has a start and end time, what is on screen, and the 
 4. The mix holds the layers, the duck depth (default -12 dB), the loudness target (default -14 LUFS) and the peak limit (default -1 dB). One overall gain brings the file to the target without passing the peak, so a peak-limited file ends quieter than the target.
 5. Render makes one file per attached clip, with the video stream copied and the audio replaced. A render that would change nothing since the last ready one returns that render unless forced.
 
-Brand names are spoken by pronunciation rules: `formai.studio` as "form A I dot studio" and `FormAT` as "format" to start with. Saving the rules replaces every rule.
+Brand names are spoken by pronunciation rules, which start empty: add your own, such as `SQL` as "sequel". Saving the rules replaces every rule.
 
 ## Credits
 

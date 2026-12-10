@@ -51,7 +51,7 @@ A script job chooses automatically when every non-empty beat got a ready take an
 
 ## Brand pronunciation
 
-Rules are applied before speaking. FormSocial starts with two: `formai.studio` is spoken as "form A I dot studio" (not case sensitive) and `FormAT` as "format" (case sensitive, so the ordinary word "format" is untouched). Matching is case sensitive when the rule says so, rules are tried in order and the first match wins.
+Rules are applied before speaking. FormSocial starts with none; the person adds their own brand names (for example `SQL` spoken as "sequel"). A case-sensitive rule leaves the ordinary word in other capitals untouched. Matching is case sensitive when the rule says so, rules are tried in order and the first match wins.
 
 To change them: `dictionary_get`, then `dictionary_set` with the whole list, because it replaces every rule. Sending only the new rule deletes the others. Each rule has `find`, `say` and `case_sensitive`. If speech comes out wrong for a name with a dot or a capital in it, tell the person and listen to the take before adding a rule; whether a dot inside a find text matches is not confirmed.
 

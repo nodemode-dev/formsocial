@@ -5,7 +5,7 @@ ROOT="$(pwd)"
 
 usage() {
   cat << 'EOF'
-usage: tools/build_desktop VERSION SERVER_BINARY [--debug] [--bundles LIST] [--clean] [--yes]
+usage: tools/build_desktop VERSION SERVER_BINARY [--debug] [--bundles LIST] [--config FILE] [--clean] [--yes]
 
 Bundles the FormSocial desktop app around a server binary that ./build_app has just compiled.
 Run ./build_app rather than this script.
@@ -21,8 +21,13 @@ DEBUG=0
 YES=0
 CLEAN=0
 BUNDLES=""
+CONFIG=""
 while [ $# -gt 0 ]; do
   case "$1" in
+    --config)
+      [ $# -ge 2 ] || { printf '[desktop] --config needs a file\n' >&2; exit 2; }
+      case "$2" in /*) CONFIG="$2" ;; *) CONFIG="$ROOT/$2" ;; esac
+      shift ;;
     --debug) DEBUG=1 ;;
     --yes|-y) YES=1 ;;
     --clean) CLEAN=1 ;;
@@ -128,6 +133,11 @@ say "server inside the app: $SIDECAR ($("$SIDECAR" version))"
 
 TAURI_ARGS=(build --bundles "$BUNDLES")
 [ "$DEBUG" = 1 ] && TAURI_ARGS+=(--debug)
+if [ -n "$CONFIG" ]; then
+  [ -f "$CONFIG" ] || die "the config file $CONFIG does not exist"
+  TAURI_ARGS+=(--config "$CONFIG")
+  say "merging the Tauri config $CONFIG"
+fi
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
 run_tauri() {

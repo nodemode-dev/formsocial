@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 
 usage() {
   cat << 'EOF'
-usage: ./build_app [--server-only] [--skip-web] [--debug] [--bundles LIST] [--clean] [--yes]
+usage: ./build_app [--server-only] [--skip-web] [--debug] [--bundles LIST] [--config FILE] [--clean] [--yes]
 
 Builds FormSocial start to finish: the desktop app for this computer, with the server inside it.
   1. checks Go 1.26+ and Node 22+
@@ -20,6 +20,7 @@ Options:
   --skip-web       reuse the web client already in web/dist
   --debug          a debug build of the desktop app
   --bundles LIST   which desktop packages, for example app or app,dmg
+  --config FILE    extra Tauri config merged into the bundle (formcompiler passes its signing settings here)
   --clean          clear the Rust build cache first
   --yes            answer yes to installing Rust or the Linux packages
 EOF
@@ -37,6 +38,10 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || { printf '[build_app] --bundles needs a list\n' >&2; exit 2; }
       desktop_args+=("$1" "$2"); shift ;;
     --bundles=*) desktop_args+=("--bundles" "${1#--bundles=}") ;;
+    --config)
+      [ $# -ge 2 ] || { printf '[build_app] --config needs a file\n' >&2; exit 2; }
+      desktop_args+=("$1" "$2"); shift ;;
+    --config=*) desktop_args+=("--config" "${1#--config=}") ;;
     -h|--help) usage; exit 0 ;;
     *) printf '[build_app] unknown option: %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
