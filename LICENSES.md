@@ -58,9 +58,10 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 
 | File here | Source | Licence |
 | --- | --- | --- |
-| `web/src/ui/kit/tokens.css`, `scrollbars.css`, `dom.ts`, `theme-boot.js` | formvis 1.53.9, by way of the family design pack | Apache-2.0 (parts MIT, from the NodeMode base) |
+| `web/src/ui/kit/tokens.css`, `scrollbars.css`, `dom.ts` | formvis 1.53.9, by way of the family design pack | Apache-2.0 (parts MIT, from the NodeMode base) |
 | `web/src/ui/kit/commands.ts` | FormDeck `frontend/src/ui/commands.ts` | Apache-2.0 |
 | `web/src/dock/` (16 files, module 2.3.0, hashes in its `MANIFEST.json`) | Form.md `web/src/dock/` (itself an unchanged copy of the FormVis dock) | Apache-2.0 |
+| `src-tauri/src/desktop_entry.rs`, `src-tauri/src/ui_scale.rs`, `web/src/ui/kit/ui-scale.ts` | the Form family modules (FormAI suite, 0.7.0 here) | Apache-2.0 |
 | `web/src/fonts/inter-*.woff2` with `Inter-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
 | `web/src/fonts/jetbrains-mono-*.woff2` with `JetBrainsMono-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
 
@@ -68,7 +69,10 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 
 | File here | Source | What changed |
 | --- | --- | --- |
-| `web/src/ui/kit/themes.ts` | formvis `themes.ts` | two guards for stricter TypeScript settings (lines 84 and 87) |
+| `web/src/ui/kit/themes.ts` | formvis `themes.ts`, with the theme table and `accentInk` of the family set | two guards for stricter TypeScript settings; FormSocial's defaults; the ink goes to `--text-on-accent` |
+| `web/src/ui/kit/theme-boot.js` | formvis 1.53.9, by way of the family design pack | the 26 family profiles, FormSocial's defaults, the ink on the accent and the true black mark |
+| `src-tauri/src/system_wayland.rs` | FormVis 2.10.1 `src-tauri/src/system_wayland.rs` | the opt-out is `FORMSOCIAL_BUNDLED_WAYLAND` and the message names formsocial |
+| `src-tauri/windows/hooks.nsh` | formpdf `src-tauri/windows/hooks.nsh` | the engine's name, `formsocial-server.exe` |
 | `web/src/ui/kit/dropdown.ts` | FormDeck `frontend/src/ui/dropdown.ts` | class prefix `fs-`, `aria-expanded`, Tab closes the pop, one guard |
 | `web/src/ui/kit/toast.ts` | FormDeck `frontend/src/ui/toast.ts` | class prefix `fs-`, an exported kind type, error toasts use the alert role |
 | `internal/mcp/server.go`, `tools.go`, `bridge.go` | Form.md `internal/mcp/server.go`, `tools.go`, `cmd/form-md/bridge.go` | renamed for FormSocial, FormSocial's auth and outside-agent rule, its own tools |
