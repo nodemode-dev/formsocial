@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/agentlookup"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
@@ -51,8 +52,7 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 	if resume != "" {
 		extra = append(extra, "--resume", resume)
 		title = "Claude Code (from Chat)"
-	} else if prompt != "" {
-		extra = append(extra, prompt)
+		prompt = ""
 	}
 	found := s.findProgram("claude")
 	if found.State != "runs" {
@@ -71,11 +71,12 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 		revoke()
 		return nil, err
 	}
+	argv, later, files, err := s.startClaude(cwd, claudeWords{path: found.Path, cfg: cfg, note: Note, tail: extra, prompt: prompt})
 	end := func() {
 		revoke()
 		_ = os.Remove(cfg)
+		forgetFiles(files)
 	}
-	argv, err := launch(append([]string{found.Path, "--mcp-config", cfg, "--allowedTools", ToolPrefix, "--append-system-prompt", Note}, extra...))
 	if err != nil {
 		end()
 		return nil, failed(err)
@@ -86,6 +87,9 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 		return nil, failed(err)
 	}
 	sess.OnClose(end)
+	if later != "" {
+		sess.typeWhenReady(later, 45*time.Second)
+	}
 	return sess, nil
 }
 
@@ -130,6 +134,9 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 		}
 	}
 	started, err := launch(argv)
+	if kind == "codex" && agentlookup.Refused(err) {
+		started, err = launch(append([]string{found.Path}, codexBareArgs(s.EngineURL())...))
+	}
 	if err != nil {
 		end()
 		return nil, failed(err)

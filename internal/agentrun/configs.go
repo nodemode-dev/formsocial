@@ -70,6 +70,13 @@ func codexArgs(engineURL string) []string {
 	}
 }
 
+func codexBareArgs(engineURL string) []string {
+	return []string{
+		"-c", "mcp_servers." + TabServer + ".url=" + engineURL + "/mcp",
+		"-c", "mcp_servers." + TabServer + ".bearer_token_env_var=" + TokenVar,
+	}
+}
+
 func cursorEntry() map[string]any {
 	return map[string]any{"url": "${env:" + MCPURLVar + "}", "headers": map[string]any{"Authorization": "Bearer ${env:" + TokenVar + "}"}}
 }

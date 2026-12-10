@@ -31,13 +31,12 @@ func usageOf(u map[string]any) (int, int) {
 	return num(u["input_tokens"]) + num(u["cache_creation_input_tokens"]) + num(u["cache_read_input_tokens"]), num(u["output_tokens"])
 }
 
-func chatArgv(path, session, mcp string) ([]string, error) {
-	argv := []string{path, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-		"--mcp-config", mcp, "--allowedTools", ToolPrefix, "--append-system-prompt", chatNote}
+func chatWords(path, session, mcp string) claudeWords {
+	w := claudeWords{path: path, cfg: mcp, note: chatNote, head: []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"}}
 	if session != "" {
-		argv = append(argv, "--resume", session)
+		w.tail = []string{"--resume", session}
 	}
-	return launch(argv)
+	return w
 }
 
 func (s *Service) StartClaude(ctx context.Context, userID, shown, prompt, note string) (func(Emit), error) {
@@ -73,7 +72,8 @@ func (s *Service) StartClaude(ctx context.Context, userID, shown, prompt, note s
 		defer revoke()
 		defer os.Remove(cfg)
 		send("start", map[string]any{"text": shown, "note": note})
-		argv, err := chatArgv(found.Path, session, cfg)
+		argv, _, files, err := s.startClaude(cwd, chatWords(found.Path, session, cfg))
+		defer forgetFiles(files)
 		if err != nil {
 			ch.finish(Message{Role: "assistant", Parts: []Part{}, Error: "Claude Code could not run: " + err.Error()}, time.Now(), &Meta{}, send)
 			return
