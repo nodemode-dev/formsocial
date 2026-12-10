@@ -9,7 +9,7 @@ import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale
 import type { PrefsSection } from './api';
 import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-entry';
 
-const ACCENTS = ['#f97316', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
+const ACCENTS = ['#4aa3ff', '#f97316','#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const RAIL_KEY = 'formsocial.prefs.rail';
 export const OPEN_KEY = 'formsocial.open';
 
