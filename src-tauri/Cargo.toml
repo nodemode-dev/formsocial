@@ -1,6 +1,6 @@
 [package]
 name = "formsocial-desktop"
-version = "0.5.0"
+version = "0.5.1"
 description = "FormSocial desktop app"
 authors = ["NodeAgentc, Inc."]
 license = "GPL-3.0-only"

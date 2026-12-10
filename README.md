@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-eef0f4?style=flat-square">
+  <img alt="version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-eef0f4?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
