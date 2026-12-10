@@ -75,7 +75,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   </header>
   <div class="fs-tabs"></div>
   <div class="fs-main">
-    <nav class="fs-nav" aria-label="Sections"><div class="fs-nav-scroll"></div><div class="fs-nav-foot"></div></nav>
+    <nav class="fs-nav" aria-label="Sections"><div class="fs-nav-brand">${brandMark(26)}<span class="fs-nav-brand-name">FormSocial</span><span class="fs-nav-brand-by" translate="no">by nodemode.ai</span></div><div class="fs-nav-scroll"></div><div class="fs-nav-foot"></div></nav>
     <div class="fs-resizer" data-edge="nav" role="separator" aria-orientation="vertical" aria-label="Resize the navigation" tabindex="0"></div>
     <main class="fs-stage"></main>
     <div class="fs-resizer" data-edge="inspector" role="separator" aria-orientation="vertical" aria-label="Resize the inspector" tabindex="0"></div>
