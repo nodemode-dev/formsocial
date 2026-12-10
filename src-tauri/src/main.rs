@@ -340,6 +340,7 @@ fn stop_server<R: Runtime>(handle: &AppHandle<R>) {
     let server = handle.state::<Server>();
     server.quitting.store(true, Ordering::SeqCst);
     let Some(child) = server.child.lock().unwrap().take() else { return };
+    #[cfg(unix)]
     let pid = child.pid();
     #[cfg(unix)]
     let _ = std::process::Command::new("kill").args(["-TERM", &pid.to_string()]).status();
