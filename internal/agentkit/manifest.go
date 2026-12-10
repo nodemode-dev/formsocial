@@ -20,7 +20,7 @@ const (
 
 var SubSkills = []string{
 	"connect-server",
-	"import-formai",
+	"import-posts",
 	"mix-and-render",
 	"posts-and-variants",
 	"publishing",

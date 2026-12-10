@@ -122,7 +122,7 @@
       "name": "formsocial-harness",
       "sub_skills": [
         "connect-server",
-        "import-formai",
+        "import-posts",
         "mix-and-render",
         "posts-and-variants",
         "publishing",
