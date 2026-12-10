@@ -1,6 +1,7 @@
 import type { Command, Commands } from '../kit/commands';
 import type { MenuDef, MenuItem } from '../kit/menu';
 import { THEMES, readChoice, setTheme } from '../kit/themes';
+import { zoomIn, zoomOut, zoomReset } from '../kit/ui-scale';
 import type { View } from './api';
 
 export const LABELS: Record<string, string> = {
@@ -10,6 +11,7 @@ export const LABELS: Record<string, string> = {
   'preferences': 'Settings...', 'sign-out': 'Sign Out',
   'undo': 'Undo', 'redo': 'Redo', 'cut': 'Cut', 'copy': 'Copy', 'paste': 'Paste', 'select-all': 'Select All',
   'find-in-post': 'Find in Post', 'find-posts': 'Find Posts', 'post-archive': 'Archive Post', 'post-delete': 'Delete Post...',
+  'zoom-in': 'Zoom In', 'zoom-out': 'Zoom Out', 'zoom-reset': 'Actual Size',
   'toggle-nav': 'Show Navigation', 'toggle-inspector': 'Show Inspector', 'nav-mini': 'Compact Navigation', 'tab-next': 'Next Tab', 'tab-prev': 'Previous Tab',
   'command-palette': 'Find a Command...', 'accent-pick': 'Accent and Theme...',
   'variant-new': 'New Variant', 'variant-duplicate': 'Duplicate Variant', 'variant-delete': 'Delete Variant', 'post-platforms': 'Platforms...', 'post-check-lengths': 'Check Lengths',
@@ -87,6 +89,9 @@ export function frameCommands(f: FrameActions): Command[] {
     { id: 'toggle-inspector', label: 'Show Inspector', icon: 'inspector', keys: ['Alt+Mod+I'], run: () => f.toggleInspector(), checked: () => f.inspectorShown(), enabled: () => f.inspectorAvailable() },
     { id: 'toggle-dock', label: 'Terminal and Agents', icon: 'terminal', keys: ['Mod+J'], run: () => f.toggleDock(), checked: () => f.dockOpen() },
     { id: 'agent-chat', label: 'Chat with an Agent', icon: 'chat', keys: ['Alt+Mod+J'], run: () => { if (!f.dockOpen()) f.toggleDock(); } },
+    { id: 'zoom-in', label: 'Zoom In', group: 'View', keys: ['Mod+='], run: () => { void zoomIn(); } },
+    { id: 'zoom-out', label: 'Zoom Out', group: 'View', keys: ['Mod+-'], run: () => { void zoomOut(); } },
+    { id: 'zoom-reset', label: 'Actual Size', group: 'View', keys: ['Mod+0'], run: () => { void zoomReset(); } },
     { id: 'preferences', label: 'Settings...', icon: 'settings', keys: ['Mod+,'], run: () => f.prefs() },
     { id: 'accent-pick', label: 'Accent and Theme...', icon: 'palette', run: () => f.prefs('appearance') },
     { id: 'elevenlabs-credits', label: 'ElevenLabs Credits', icon: 'waveform', run: () => f.prefs('elevenlabs') },
@@ -124,7 +129,7 @@ export function menuDefs(f: FrameActions): MenuDef[] {
     { label: 'File', items: ['home', 'post-new', 'post-from-script', 'post-open', 'folders-connect', 'import', '-', 'tab-close', 'tab-close-others', '-', 'post-duplicate', 'post-version',
       { label: 'Export', items: ['export-post-json', 'export-captions', 'export-audio-wav', 'export-audio-mp3', 'export-video-mp4'] }, '-', 'preferences', '-', 'sign-out'] },
     { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', 'select-all', '-', 'find-in-post', 'find-posts', '-', 'post-archive', 'post-delete'] },
-    { label: 'View', items: () => [...viewItems(), '-', 'toggle-nav', 'toggle-inspector', 'nav-mini', '-', 'tab-next', 'tab-prev', '-', 'command-palette', 'reload-data', '-',
+    { label: 'View', items: () => [...viewItems(), '-', 'toggle-nav', 'toggle-inspector', 'nav-mini', '-', 'tab-next', 'tab-prev', '-', 'zoom-in', 'zoom-out', 'zoom-reset', '-', 'command-palette', 'reload-data', '-',
       { label: 'Appearance', items: [...Object.keys(THEMES).map((id) => `theme-${id}`), '-', 'accent-pick'] }] },
     { label: 'Post', items: ['variant-new', 'variant-duplicate', 'variant-delete', '-', 'post-platforms', 'post-check-lengths', '-', 'post-request-review', 'review-approve', 'review-request-changes', 'review-withdraw', '-',
       'comment-add', 'comment-next', 'comment-resolve', '-', 'post-schedule', 'post-unschedule', '-', 'post-archive', 'post-restore'] },

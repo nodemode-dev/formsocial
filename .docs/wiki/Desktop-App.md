@@ -79,3 +79,7 @@ Clips and pictures are copied into `~/FormSocial/media` when imported, so a post
 ## Menus
 
 The menu bar at the top of the screen carries FormSocial, File, Edit, View, Window and Help. The items run the same commands as the menus inside the window. Help, Show the Data Folder opens `~/FormSocial` in Finder.
+
+## Interface size
+
+Settings, Appearance, Interface size makes everything in the window larger or smaller: 75, 90, 100, 110, 125 or 150%, or any value from 50 to 200%. View, Zoom In, Zoom Out and Actual Size do the same, with Ctrl or Cmd and plus, minus or 0. The desktop app uses the window's own page zoom, so text stays sharp and each monitor's own scaling still applies, and it keeps the size between starts and applies it before the window is drawn. In a browser the size is kept in that browser.

@@ -9,6 +9,7 @@ import { MenuBar, PopupMenu } from '../kit/menu';
 import { TabStrip } from '../kit/tabs';
 import { applyTheme } from '../kit/themes';
 import { toast } from '../kit/toast';
+import { scaleChord } from '../kit/ui-scale';
 import { syncUiSettings } from '../kit/ui-settings';
 import type { OpenTab, StartOptions, View, ViewContext } from './api';
 import { noticeEntry } from './desktop-entry';
@@ -379,6 +380,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
     if (e.defaultPrevented || anyDialogOpen() || palette.isOpen || menuBar.isOpen) return;
     const combo = comboOf(e);
     if (NATIVE_COMBOS.has(combo)) return;
+    if (scaleChord(e)) { e.preventDefault(); return; }
     const cmd = commands.forCombo(combo);
     if (!cmd) return;
     const t = e.target as HTMLElement | null;
