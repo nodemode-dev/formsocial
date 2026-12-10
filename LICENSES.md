@@ -72,7 +72,7 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | `web/src/ui/kit/dropdown.ts` | FormDeck `frontend/src/ui/dropdown.ts` | class prefix `fs-`, `aria-expanded`, Tab closes the pop, one guard |
 | `web/src/ui/kit/toast.ts` | FormDeck `frontend/src/ui/toast.ts` | class prefix `fs-`, an exported kind type, error toasts use the alert role |
 | `internal/mcp/server.go`, `tools.go`, `bridge.go` | Form.md `internal/mcp/server.go`, `tools.go`, `cmd/form-md/bridge.go` | renamed for FormSocial, FormSocial's auth and outside-agent rule, its own tools |
-| `internal/agentlookup/` | Form.md `internal/agentlookup/` | Ollama added as a fifth kind, desktop-only parts left out |
+| `internal/agentlookup/` | Form.md `internal/agentlookup/` | brought to the family finder 1.2.0 (Grok, the install argv, the cmd.exe check and short names), Ollama added as a further kind, desktop-only parts left out |
 | `internal/agentrun/`, `internal/dockapi/` | Form.md `internal/claudecode/` | renamed, the Ollama tool loop and the loopback guard added |
 | `web/src/dock-adapter.ts`, `web/src/styles/dock-tokens.css` | Form.md's files of the same names | FormSocial's kinds and token names |
 | `.mcp.json`, `.cursor/mcp.json`, `.claude/settings.json`, `examples/agents/` | Form.md's files of the same names | server name, variables and port |
