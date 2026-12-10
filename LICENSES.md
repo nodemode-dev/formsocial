@@ -81,7 +81,11 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 
 ### Written here from family recipes
 
-`web/src/ui/kit/` (menu, dialogs, tabs, icons, brand mark, the control, overlay, panel and light sheets) and `web/src/ui/frame/` are new code that follows the measured recipes of FormDeck and formvis (Apache-2.0) and FormPortal (GPL-3.0-only): same values and structure, `fs-` class prefix.
+`web/src/ui/kit/` (menu, dialogs, tabs, icons, the control, overlay, panel and light sheets) and `web/src/ui/frame/` are new code that follows the measured recipes of FormDeck and formvis (Apache-2.0) and FormPortal (GPL-3.0-only): same values and structure, `fs-` class prefix.
+
+### The icon
+
+The FormSocial icon is the owners' own art, from 0.4.1: the six 1024 px originals in `assets/app-icon/source/`, and every size made from `formsocial_icon_dark.png` with Pillow (Lanczos) in `src-tauri/icons/`, `src-tauri/splash/icon.png`, `web/public/favicon.png`, `web/public/brand/formsocial-icon.png` (the window's mark, which `web/src/ui/kit/brand.ts` names) and `assets/app-icon/formsocial-256.png`. It replaces the hand-drawn SVG mark of 0.4.0.
 
 ## Patterns followed, with no file copied
 
