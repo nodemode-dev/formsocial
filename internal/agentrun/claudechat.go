@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"time"
 
@@ -30,8 +31,8 @@ func usageOf(u map[string]any) (int, int) {
 	return num(u["input_tokens"]) + num(u["cache_creation_input_tokens"]) + num(u["cache_read_input_tokens"]), num(u["output_tokens"])
 }
 
-func chatArgv(path, text, session, mcp string) ([]string, error) {
-	argv := []string{path, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+func chatArgv(path, session, mcp string) ([]string, error) {
+	argv := []string{path, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
 		"--mcp-config", mcp, "--allowedTools", ToolPrefix, "--append-system-prompt", chatNote}
 	if session != "" {
 		argv = append(argv, "--resume", session)
@@ -72,16 +73,16 @@ func (s *Service) StartClaude(ctx context.Context, userID, shown, prompt, note s
 		defer revoke()
 		defer os.Remove(cfg)
 		send("start", map[string]any{"text": shown, "note": note})
-		argv, err := chatArgv(found.Path, prompt, session, cfg)
+		argv, err := chatArgv(found.Path, session, cfg)
 		if err != nil {
 			ch.finish(Message{Role: "assistant", Parts: []Part{}, Error: "Claude Code could not run: " + err.Error()}, time.Now(), &Meta{}, send)
 			return
 		}
-		ch.runClaude(argv, cwd, env, send)
+		ch.runClaude(argv, prompt, cwd, env, send)
 	}, nil
 }
 
-func (c *Chat) runClaude(argv []string, dir string, env []string, send Emit) {
+func (c *Chat) runClaude(argv []string, text, dir string, env []string, send Emit) {
 	reply := Message{Role: "assistant", Parts: []Part{}}
 	started := time.Now()
 	var tail []string
@@ -90,6 +91,7 @@ func (c *Chat) runClaude(argv []string, dir string, env []string, send Emit) {
 	doneOut, callOut := 0, 0
 	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Dir, cmd.Env = dir, env
+	cmd.Stdin = strings.NewReader(text)
 	stdout, err := cmd.StdoutPipe()
 	var stderr *bufio.Scanner
 	if err == nil {
