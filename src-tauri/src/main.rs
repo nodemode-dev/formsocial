@@ -85,6 +85,9 @@ fn login_path() -> Option<String> {
 }
 
 fn program_path<R: Runtime>(handle: &AppHandle<R>) -> String {
+    if cfg!(windows) {
+        return std::env::var("PATH").unwrap_or_default();
+    }
     let mut parts: Vec<String> = Vec::new();
     let mut add = |p: String| {
         if !p.is_empty() && !parts.contains(&p) {
