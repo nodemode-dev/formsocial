@@ -28,6 +28,14 @@ Open it with `open src-tauri/target/release/bundle/macos/FormSocial.app`, or cop
 
 The app is not signed with an Apple Developer certificate. The first time, macOS may say it cannot check the app: open it with a right-click, Open, or allow it in System Settings, Privacy and Security.
 
+### On Linux and Windows
+
+On Linux the same `./build_app` makes a `.deb` and an `.AppImage`; it needs WebKitGTK 4.1 and offers to install the build packages with apt-get.
+
+On Windows (from 0.6.0) run `./build_app` in Git Bash. It needs Go, Node, Rust through rustup with the MSVC toolchain (`rustup default stable-msvc`) and the Visual Studio C++ build tools. It compiles `bin/formsocial.exe`, puts it inside the app as `formsocial-server-x86_64-pc-windows-msvc.exe` and bundles an NSIS installer in `src-tauri/target/release/bundle/nsis`. Releases from formcompiler also carry a portable zip that runs without installing. The window uses WebView2, which Windows 10 and 11 carry.
+
+What differs on Windows: the agent dock's terminals and agent programs need macOS or Linux and are off, with a sentence saying so; the dock's Ollama chat works. The server is given the computer's PATH as it is, so `ffmpeg` and `ffprobe` must be on it. The data folder is `FormSocial` in your user folder.
+
 ## What the app does when it starts
 
 1. Shows the splash.

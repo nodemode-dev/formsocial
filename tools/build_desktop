@@ -52,15 +52,24 @@ START=$(date +%s)
 case "$(uname -s)" in
   Darwin) OS=macos ;;
   Linux) OS=linux ;;
-  *) die "the desktop app builds on macOS and Linux" ;;
+  MINGW*|MSYS*|CYGWIN*) OS=windows ;;
+  *) die "the desktop app builds on macOS, Linux and Windows (in Git Bash)" ;;
 esac
 ARCH="$(uname -m)"
-[ -n "$BUNDLES" ] || { [ "$OS" = macos ] && BUNDLES="app,dmg" || BUNDLES="deb,appimage"; }
+if [ -z "$BUNDLES" ]; then
+  case "$OS" in
+    macos) BUNDLES="app,dmg" ;;
+    linux) BUNDLES="deb,appimage" ;;
+    windows) BUNDLES="nsis" ;;
+  esac
+fi
 [ -f "$SERVER" ] || die "the server binary $SERVER is missing; run ./build_app"
 
 say "checking the desktop toolchain"
 if [ "$OS" = macos ]; then
   xcode-select -p >/dev/null 2>&1 || die "the Xcode Command Line Tools are needed. Run: xcode-select --install"
+elif [ "$OS" = windows ]; then
+  command -v link.exe >/dev/null 2>&1 || say "link.exe is not on PATH; Rust finds the Visual Studio C++ build tools on its own when they are installed"
 else
   if ! pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
     pkgs="libwebkit2gtk-4.1-dev build-essential curl wget file pkg-config libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf"
@@ -102,6 +111,8 @@ CARGO_V="$(cargo -V | awk '{print $2}')"
 TRIPLE="$(rustc -vV | awk '/^host:/ {print $2}')"
 case "$OS:$ARCH:$TRIPLE" in
   macos:arm64:aarch64-apple-darwin|macos:x86_64:x86_64-apple-darwin|linux:*) ;;
+  windows:*:*-pc-windows-msvc) ;;
+  windows:*) die "Rust builds for $TRIPLE; the desktop app needs the MSVC toolchain. Run: rustup default stable-msvc" ;;
   *) die "this is a $ARCH Mac but Rust builds for $TRIPLE. Run: rustup default stable-$ARCH-apple-darwin" ;;
 esac
 [ "$OS" = macos ] && export PATH="$(dirname "$(command -v rustc)"):/usr/bin:$PATH"
@@ -126,6 +137,7 @@ fi
 rm -f src-tauri/binaries/formsocial-server-*
 mkdir -p src-tauri/binaries
 SIDECAR="src-tauri/binaries/formsocial-server-$TRIPLE"
+[ "$OS" = windows ] && SIDECAR="$SIDECAR.exe"
 cp "$SERVER" "$SIDECAR"
 chmod +x "$SIDECAR"
 "$SIDECAR" version >/dev/null || die "the server copy at $SIDECAR does not run on this computer"
@@ -165,7 +177,7 @@ fi
 
 ELAPSED=$(( $(date +%s) - START ))
 say "done in $((ELAPSED / 60)) min $((ELAPSED % 60)) s"
-find "$OUT" -maxdepth 2 \( -name '*.dmg' -o -name '*.app' -o -name '*.deb' -o -name '*.AppImage' \) -print 2>/dev/null | while read -r f; do
+find "$OUT" -maxdepth 2 \( -name '*.dmg' -o -name '*.app' -o -name '*.deb' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.msi' \) -print 2>/dev/null | while read -r f; do
   say "  $ROOT/$f"
 done
 if [ "$OS" = macos ] && [ -d "$OUT/macos/FormSocial.app" ]; then
@@ -174,5 +186,8 @@ if [ "$OS" = macos ] && [ -d "$OUT/macos/FormSocial.app" ]; then
 elif [ "$OS" = linux ]; then
   deb="$(ls -t "$OUT"/deb/*.deb 2>/dev/null | head -1 || true)"
   [ -n "$deb" ] && say "install it: sudo apt install ./$deb" || say "run the .AppImage"
+elif [ "$OS" = windows ]; then
+  say "install it: run the setup .exe in $OUT/nsis"
+  say "terminals and agent programs in the agent dock need macOS or Linux; the Ollama chat works on Windows"
 fi
 say "your data lives in ~/FormSocial (set FORMSOCIAL_DATA before starting the app to use another folder)"

@@ -85,6 +85,9 @@ fn login_path() -> Option<String> {
 }
 
 fn program_path<R: Runtime>(handle: &AppHandle<R>) -> String {
+    if cfg!(windows) {
+        return std::env::var("PATH").unwrap_or_default();
+    }
     let mut parts: Vec<String> = Vec::new();
     let mut add = |p: String| {
         if !p.is_empty() && !parts.contains(&p) {
@@ -340,6 +343,7 @@ fn stop_server<R: Runtime>(handle: &AppHandle<R>) {
     let server = handle.state::<Server>();
     server.quitting.store(true, Ordering::SeqCst);
     let Some(child) = server.child.lock().unwrap().take() else { return };
+    #[cfg(unix)]
     let pid = child.pid();
     #[cfg(unix)]
     let _ = std::process::Command::new("kill").args(["-TERM", &pid.to_string()]).status();

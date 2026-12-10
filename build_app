@@ -10,10 +10,10 @@ Builds FormSocial start to finish: the desktop app for this computer, with the s
   1. checks Go 1.26+ and Node 22+
   2. installs the web client's packages when they are missing
   3. builds the web client into web/dist (embedded into the server)
-  4. compiles bin/formsocial for this computer
+  4. compiles bin/formsocial for this computer (bin/formsocial.exe on Windows)
   5. checks the desktop toolchain (Rust through rustup, the Xcode tools on a Mac, WebKitGTK on Linux)
-  6. bundles the desktop app: FormSocial.app and a .dmg on macOS; .deb and .AppImage on Linux,
-     in src-tauri/target/release/bundle
+  6. bundles the desktop app: FormSocial.app and a .dmg on macOS; .deb and .AppImage on Linux;
+     an NSIS installer on Windows (run this script in Git Bash there), in src-tauri/target/release/bundle
 
 Options:
   --server-only    stop after step 4 (the server binary alone, run with ./bin/formsocial)
@@ -75,13 +75,14 @@ fi
 [ -f web/dist/index.html ] || die "web/dist/index.html is missing: run without --skip-web"
 
 mkdir -p bin
-say "compiling bin/formsocial for $(go env GOOS)/$(go env GOARCH)"
-CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/formsocial ./cmd/formsocial
-built="$(./bin/formsocial version)"
+server="bin/formsocial$(go env GOEXE)"
+say "compiling $server for $(go env GOOS)/$(go env GOARCH)"
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$server" ./cmd/formsocial
+built="$("./$server" version)"
 case "$built" in
   *"${version#v}"*) ;;
-  *) die "bin/formsocial says '$built' but web/package.json says $version; bump them together" ;;
+  *) die "$server says '$built' but web/package.json says $version; bump them together" ;;
 esac
-say "done: bin/formsocial ($(du -h bin/formsocial | cut -f1))"
-[ "$server_only" -eq 1 ] && { say "run it with ./bin/formsocial"; exit 0; }
-exec tools/build_desktop "$version" bin/formsocial ${desktop_args[@]+"${desktop_args[@]}"}
+say "done: $server ($(du -h "$server" | cut -f1))"
+[ "$server_only" -eq 1 ] && { say "run it with ./$server"; exit 0; }
+exec tools/build_desktop "$version" "$server" ${desktop_args[@]+"${desktop_args[@]}"}
