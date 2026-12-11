@@ -5,7 +5,7 @@ import { Commands, comboOf } from '../kit/commands';
 import { anyDialogOpen, confirmAction, promptText } from '../kit/dialogs';
 import { delayedIndicator, desktopShell, el, mountOnce, q, revealApp, setClass, setDisabled, setHidden, setStyleVar, setText, setTitle, type Disposer } from '../kit/dom';
 import { icon } from '../kit/icons';
-import { MenuBar, PopupMenu } from '../kit/menu';
+import { MenuBar, PopupMenu, type MenuItem } from '../kit/menu';
 import { TabStrip } from '../kit/tabs';
 import { applyTheme } from '../kit/themes';
 import { toast } from '../kit/toast';
@@ -67,6 +67,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
       ${tool('command-palette', 'commandPalette', 'Find a command')}${tool('agent-chat', 'chat', 'Chat with an agent')}${tool('toggle-dock', 'terminal', 'Terminal and agents')}
       <button class="fs-tt-btn" type="button" data-act="bell" aria-label="Reviews waiting" title="Reviews waiting">${icon('bell', 16)}<span class="fs-tt-dot"></span></button>
       ${tool('preferences', 'settings', 'Settings')}
+      <button class="fs-tt-btn fs-tt-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More tools" title="More tools">${icon('more', 16)}</button>
       <span class="fs-sep"></span>
       <button class="fs-share-btn" type="button" data-cmd="post-request-review">${icon('review', 14)}<span>Request review</span></button>
       <div class="fs-cta"><button class="fs-cta-main" type="button" data-cmd="publish-now">${icon('publish', 14)}<span>Publish</span></button><button class="fs-cta-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More ways to publish" title="More ways to publish">${icon('chevronDown', 12)}</button></div>
@@ -300,6 +301,9 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   publishMenu.onClose = () => ctaMore.setAttribute('aria-expanded', 'false');
   const accountMenu = new PopupMenu(commands, null, true, { fallback: fallbackLabel });
   accountMenu.setItems(ACCOUNT_MENU);
+  const toolsMore = q<HTMLButtonElement>(app, '.fs-tt-more');
+  const moreMenu = new PopupMenu(commands, null, true, { fallback: fallbackLabel });
+  moreMenu.onClose = () => toolsMore.setAttribute('aria-expanded', 'false');
 
   function refreshChrome(): void {
     for (const b of Array.from(app.querySelectorAll<HTMLElement>('[data-cmd]'))) {
@@ -374,6 +378,19 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
     if (publishMenu.isOpen) { publishMenu.close(); return; }
     ctaMore.setAttribute('aria-expanded', 'true');
     publishMenu.openUnder(q(app, '.fs-cta'), true, e.detail === 0);
+  });
+  toolsMore.addEventListener('click', (e) => {
+    if (moreMenu.isOpen) { moreMenu.close(); return; }
+    const folded = (node: Element): boolean => getComputedStyle(node).display === 'none';
+    const cmds = (ids: string[]): MenuItem[] => ids.filter((id) => folded(q(app, `.fs-title-tools > [data-cmd="${id}"]`)));
+    const groups: MenuItem[][] = [
+      cmds(['undo', 'redo']),
+      cmds(['command-palette', 'agent-chat', 'toggle-dock', 'preferences']),
+      [...cmds(['post-request-review']), ...(folded(ctaMore) ? [{ label: 'More Ways to Publish', items: PUBLISH_MORE }] : [])],
+    ];
+    moreMenu.setItems(groups.filter((g) => g.length).flatMap((g, i) => (i ? ['-', ...g] : g)));
+    toolsMore.setAttribute('aria-expanded', 'true');
+    moreMenu.openUnder(toolsMore, true, e.detail === 0);
   });
 
   document.addEventListener('keydown', (e) => {
