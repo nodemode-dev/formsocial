@@ -60,7 +60,7 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | --- | --- | --- |
 | `web/src/ui/kit/tokens.css`, `scrollbars.css`, `dom.ts` | formvis 1.53.9, by way of the family design pack | Apache-2.0 (parts MIT, from the NodeMode base) |
 | `web/src/ui/kit/commands.ts` | FormDeck `frontend/src/ui/commands.ts` | Apache-2.0 |
-| `web/src/dock/` (16 files, module 2.3.0, hashes in its `MANIFEST.json`) | Form.md `web/src/dock/` (itself an unchanged copy of the FormVis dock) | Apache-2.0 |
+| `web/src/dock/` (16 files, module 2.3.1, hashes in its `MANIFEST.json`) | Form.md `web/src/dock/` (itself an unchanged copy of the FormVis dock) | Apache-2.0 |
 | `src-tauri/src/desktop_entry.rs`, `src-tauri/src/ui_scale.rs`, `web/src/ui/kit/ui-scale.ts` | the Form family modules (FormAI suite, 0.7.0 here) | Apache-2.0 |
 | `web/src/fonts/inter-*.woff2` with `Inter-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
 | `web/src/fonts/jetbrains-mono-*.woff2` with `JetBrainsMono-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
