@@ -32,6 +32,7 @@ type Session struct {
 	f       *os.File
 	cmd     *exec.Cmd
 	buf     []byte
+	got     int64
 	subs    map[chan []byte]struct{}
 	gen     int
 	cols    uint16
@@ -153,6 +154,7 @@ func (s *Session) emit(data []byte, gen int) bool {
 		return false
 	}
 	s.buf = append(s.buf, data...)
+	s.got += int64(len(data))
 	if over := len(s.buf) - scrollback; over > 0 {
 		s.buf = append([]byte(nil), s.buf[over:]...)
 	}

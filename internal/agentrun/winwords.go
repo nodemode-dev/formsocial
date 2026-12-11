@@ -97,11 +97,11 @@ func (s *Service) startClaude(cwd string, w claudeWords) ([]string, string, []st
 
 func (s *Session) typeWhenReady(text string, limit time.Duration) {
 	go func() {
-		started, seen, still := time.Now(), -1, time.Duration(0)
+		started, seen, still := time.Now(), int64(-1), time.Duration(0)
 		for time.Since(started) < limit {
 			time.Sleep(300 * time.Millisecond)
 			s.mu.Lock()
-			alive, now := s.Alive, len(s.buf)
+			alive, now := s.Alive, s.got
 			s.mu.Unlock()
 			if !alive {
 				return
