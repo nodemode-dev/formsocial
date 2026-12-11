@@ -70,6 +70,13 @@ func codexArgs(engineURL string) []string {
 	}
 }
 
+func codexBareArgs(engineURL string) []string {
+	return []string{
+		"-c", "mcp_servers." + TabServer + ".url=" + engineURL + "/mcp",
+		"-c", "mcp_servers." + TabServer + ".bearer_token_env_var=" + TokenVar,
+	}
+}
+
 func cursorEntry() map[string]any {
 	return map[string]any{"url": "${env:" + MCPURLVar + "}", "headers": map[string]any{"Authorization": "Bearer ${env:" + TokenVar + "}"}}
 }
@@ -113,7 +120,27 @@ func antigravityEntry(engineURL, token string) map[string]any {
 	return map[string]any{"serverUrl": engineURL + "/mcp", "headers": map[string]any{"Authorization": "Bearer " + token}}
 }
 
-func antigravityServers(path string) (map[string]any, map[string]any, error) {
+func grokFile(folder string) string {
+	return filepath.Join(folder, ".mcp.json")
+}
+
+func grokEntry(engineURL, token string) map[string]any {
+	return map[string]any{"type": "http", "url": engineURL + "/mcp", "headers": map[string]any{"Authorization": "Bearer " + token}}
+}
+
+type tabKind struct {
+	name  string
+	title string
+	file  func(folder string) string
+	entry func(engineURL, token string) map[string]any
+}
+
+var fileKinds = map[string]tabKind{
+	"antigravity": {name: "antigravity", title: "Antigravity", file: antigravityFile, entry: antigravityEntry},
+	"grok":        {name: "grok", title: "Grok", file: grokFile, entry: grokEntry},
+}
+
+func tabServers(k tabKind, path string) (map[string]any, map[string]any, error) {
 	current := map[string]any{}
 	raw, err := os.ReadFile(path)
 	if err != nil && !os.IsNotExist(err) {
@@ -121,12 +148,12 @@ func antigravityServers(path string) (map[string]any, map[string]any, error) {
 	}
 	if err == nil {
 		if err := json.Unmarshal(raw, &current); err != nil {
-			return nil, nil, unreadable(path)
+			return nil, nil, unreadable(k, path)
 		}
 	}
 	servers, isMap := current["mcpServers"].(map[string]any)
 	if _, held := current["mcpServers"]; held && !isMap {
-		return nil, nil, unreadable(path)
+		return nil, nil, unreadable(k, path)
 	}
 	if servers == nil {
 		servers = map[string]any{}
@@ -134,22 +161,22 @@ func antigravityServers(path string) (map[string]any, map[string]any, error) {
 	return current, servers, nil
 }
 
-func unreadable(path string) error {
-	return fmt.Errorf("%s is not an MCP servers file FormSocial can read, so it was left alone and the Antigravity tab was not opened", path)
+func unreadable(k tabKind, path string) error {
+	return fmt.Errorf("%s is not an MCP servers file FormSocial can read, so it was left alone and the %s tab was not opened", path, k.title)
 }
 
-func antigravityFolder(dataDir, key string) (string, error) {
-	folder := filepath.Join(dataDir, tabsDir, "antigravity", key)
+func tabFolder(dataDir string, k tabKind, key string) (string, error) {
+	folder := filepath.Join(dataDir, tabsDir, k.name, key)
 	return folder, os.MkdirAll(folder, 0o700)
 }
 
-func antigravityConfig(folder, engineURL, token string) (string, error) {
-	path := antigravityFile(folder)
-	current, servers, err := antigravityServers(path)
+func tabConfig(k tabKind, folder, engineURL, token string) (string, error) {
+	path := k.file(folder)
+	current, servers, err := tabServers(k, path)
 	if err != nil {
 		return "", err
 	}
-	servers[TabServer] = antigravityEntry(engineURL, token)
+	servers[TabServer] = k.entry(engineURL, token)
 	current["mcpServers"] = servers
 	raw, err := json.MarshalIndent(current, "", "  ")
 	if err != nil {
@@ -162,9 +189,9 @@ func antigravityConfig(folder, engineURL, token string) (string, error) {
 	return path, writePrivate(dir, path, raw)
 }
 
-func antigravityForget(folder, token string) {
-	path := antigravityFile(folder)
-	current, servers, err := antigravityServers(path)
+func tabForget(k tabKind, folder, token string) {
+	path := k.file(folder)
+	current, servers, err := tabServers(k, path)
 	if err != nil {
 		return
 	}
@@ -188,17 +215,19 @@ func antigravityForget(folder, token string) {
 	_ = writePrivate(filepath.Dir(path), path, raw)
 }
 
-func sweepAntigravity(dataDir string) {
-	folders, _ := filepath.Glob(filepath.Join(dataDir, tabsDir, "antigravity", "*"))
-	for _, f := range folders {
-		_, servers, err := antigravityServers(antigravityFile(f))
-		if err != nil {
-			continue
-		}
-		entry, _ := servers[TabServer].(map[string]any)
-		headers, _ := entry["headers"].(map[string]any)
-		if bearer, _ := headers["Authorization"].(string); strings.HasPrefix(bearer, "Bearer ") {
-			antigravityForget(f, strings.TrimPrefix(bearer, "Bearer "))
+func sweepTabFolders(dataDir string) {
+	for _, k := range fileKinds {
+		folders, _ := filepath.Glob(filepath.Join(dataDir, tabsDir, k.name, "*"))
+		for _, f := range folders {
+			_, servers, err := tabServers(k, k.file(f))
+			if err != nil {
+				continue
+			}
+			entry, _ := servers[TabServer].(map[string]any)
+			headers, _ := entry["headers"].(map[string]any)
+			if bearer, _ := headers["Authorization"].(string); strings.HasPrefix(bearer, "Bearer ") {
+				tabForget(k, f, strings.TrimPrefix(bearer, "Bearer "))
+			}
 		}
 	}
 }

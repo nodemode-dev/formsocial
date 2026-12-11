@@ -4,7 +4,7 @@
       "command": "formsocial",
       "args": ["mcp"],
       "env": {
-        "FORMSOCIAL_MCP_URL": "http://127.0.0.1:8760",
+        "FORMSOCIAL_MCP_URL": "http://127.0.0.1:8790",
         "FORMSOCIAL_MCP_TOKEN": "${env:FORMSOCIAL_MCP_TOKEN}"
       }
     }

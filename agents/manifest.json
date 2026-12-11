@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.6.0",
+  "app_version": "0.7.0",
   "mcp": {
     "tools": [
       "account_check",
@@ -146,6 +146,7 @@
       "codex",
       "cursor",
       "antigravity",
+      "grok",
       "ollama"
     ]
   },

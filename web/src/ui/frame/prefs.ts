@@ -2,12 +2,14 @@ import { api } from '../../api/client';
 import { ROUTES } from '../../api/types';
 import { brandMark } from '../kit/brand';
 import { Dialog } from '../kit/dialogs';
-import { el, q, setClass, setHidden, setText } from '../kit/dom';
+import { el, q, setChecked, setClass, setHidden, setText } from '../kit/dom';
 import { icon } from '../kit/icons';
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from '../kit/themes';
+import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from '../kit/ui-scale';
 import type { PrefsSection } from './api';
+import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-entry';
 
-const ACCENTS = ['#f97316', '#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
+const ACCENTS = ['#4aa3ff', '#f97316','#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const RAIL_KEY = 'formsocial.prefs.rail';
 export const OPEN_KEY = 'formsocial.open';
 
@@ -267,6 +269,17 @@ export class Prefs extends Dialog {
     }).catch(() => setText(data, 'Not known: the server did not answer.'));
     void about().then((a) => setText(ver, a.version ?? 'Not known'));
 
+    const menu = grp('Applications menu');
+    const entry = el<HTMLInputElement>('<input class="fs-switch" type="checkbox" aria-label="Add to the applications menu (AppImage)">');
+    menu.append(row('Add to the applications menu (AppImage)', entry), note('FormSocial adds itself, with its icon, to your desktop\'s applications menu when it runs as an AppImage. Turn this off to remove it.'));
+    const showEntry = (s: EntryStatus | null | undefined): void => { setHidden(menu, !s?.appimage); setChecked(entry, !!s?.enabled); };
+    showEntry(entryKnown());
+    if (entryKnown() === undefined) void entryStatus().then(showEntry);
+    entry.addEventListener('change', () => {
+      const on = entry.checked;
+      void setEntry(on).then((ok) => { if (!ok) { setChecked(entry, !on); this.hooks.toast('FormSocial could not change its applications menu entry. Try again.', 'error'); } });
+    });
+
     const reset = grp('Reset');
     const btn = el<HTMLButtonElement>('<button class="fs-btn fs-btn-danger" type="button">Reset Settings on This Computer...</button>');
     btn.addEventListener('click', () => {
@@ -284,7 +297,7 @@ export class Prefs extends Dialog {
       });
     });
     reset.append(row('Everything kept in this browser for FormSocial', btn, 'fs-prefs-run'));
-    root.append(opens, server, reset);
+    root.append(opens, server, menu, reset);
   }
 
   private appearance(root: HTMLElement): void {
@@ -305,6 +318,24 @@ export class Prefs extends Dialog {
     const strength = el('<div class="fs-prefs-slide"></div>');
     strength.append(slider, readout);
     accents.append(row('Accent', sw), row('Strength', strength));
+
+    const size = grp('Interface size');
+    const presets = el(`<div class="fs-seg is-quiet" role="group" aria-label="Interface size">${UI_SCALE_PRESETS.map((p) => `<button type="button" data-scale="${p}">${Math.round(p * 100)}%</button>`).join('')}</div>`);
+    const custom = el<HTMLInputElement>(`<input class="fs-input fs-prefs-scale fs-mono" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" aria-label="Interface size in percent">`);
+    const customBox = el('<div class="fs-prefs-slide"><span class="fs-prefs-readout">%</span></div>');
+    customBox.prepend(custom);
+    size.append(row('Size', presets), row('Custom', customBox), note('Makes everything in the window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.'));
+    const markScale = (): void => {
+      const now = readScale();
+      for (const b of Array.from(presets.children) as HTMLElement[]) { const on = Number(b.dataset.scale) === now; setClass(b, 'is-on', on); b.setAttribute('aria-pressed', String(on)); }
+      const pct = String(Math.round(now * 100));
+      if (document.activeElement !== custom && custom.value !== pct) custom.value = pct;
+    };
+    presets.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-scale]'); if (b?.dataset.scale) void setScale(Number(b.dataset.scale)); });
+    custom.addEventListener('change', () => { const v = Number(custom.value); if (Number.isFinite(v) && custom.value !== '') void setScale(v / 100); else markScale(); });
+    custom.addEventListener('blur', markScale);
+    document.addEventListener(UI_SCALE_EVENT, markScale);
+    markScale();
 
     const preview = grp('Preview');
     preview.append(el(`<div class="fs-prefs-preview" aria-hidden="true"><div class="fs-prefs-pv-bar"><span class="fs-panel-title">Posts</span><span class="fs-badge is-count">12</span></div><div class="fs-prefs-pv-body"><div class="fs-row"><span class="fs-row-avatar">A</span><span class="fs-row-main"><span class="fs-row-title">Launch teaser</span><span class="fs-row-sub">Requested by Ana</span></span><span class="fs-badge" data-st="in_review">In review</span></div><div class="fs-prefs-pv-actions"><span class="fs-btn fs-btn-sm">Request review</span><span class="fs-btn fs-btn-sm fs-btn-primary">Publish</span><span class="fs-seg"><button type="button" tabindex="-1" class="is-on">Draft</button><button type="button" tabindex="-1">Final</button></span></div></div></div>`),
@@ -340,7 +371,7 @@ export class Prefs extends Dialog {
     slider.addEventListener('input', () => { setIntensity(Number(slider.value)); setText(readout, Number(slider.value).toFixed(2)); });
     document.addEventListener('nm:ui-settings-changed', sync);
     sync();
-    root.append(themes, accents, preview);
+    root.append(themes, accents, size, preview);
   }
 
   private aboutSection(root: HTMLElement): void {

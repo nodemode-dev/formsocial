@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	DockContract          = "2.2.1"
+	DockContract          = "2.3.0"
 	SettingRemoteTerminal = "agents.remote_terminals"
 	SettingOllamaModel    = "ollama.model"
 )
@@ -32,7 +32,7 @@ type Service struct {
 
 func New(d *app.Deps) (*Service, error) {
 	sweepTabConfigs(d.Config.DataDir)
-	sweepAntigravity(d.Config.DataDir)
+	sweepTabFolders(d.Config.DataDir)
 	return &Service{d: d, Terms: newTerminals(), Claude: newChats(), Ollama: newChats(), client: &http.Client{}}, nil
 }
 
@@ -45,7 +45,7 @@ func (s *Service) Stop() {
 func (s *Service) EngineURL() string {
 	host, port, err := net.SplitHostPort(s.d.Config.Addr)
 	if err != nil {
-		return "http://127.0.0.1:8760"
+		return "http://127.0.0.1:8790"
 	}
 	if host == "" || host == "0.0.0.0" || host == "::" {
 		host = "127.0.0.1"

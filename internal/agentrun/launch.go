@@ -5,15 +5,16 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/agentlookup"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
-var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "ollama"}
+var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "grok", "ollama"}
 
-func launch(argv []string) []string { return agentlookup.StartArgv(argv, nil, "") }
+func launch(argv []string) ([]string, error) { return agentlookup.StartArgv(argv, nil, "") }
 
 func failed(err error) error {
 	return httpx.Fail(http.StatusBadRequest, "terminal_failed", "The terminal did not start: "+err.Error()+".")
@@ -25,12 +26,12 @@ func (s *Service) Open(ctx context.Context, userID, kind, prompt, resume string,
 		return s.openShell(userID, cols, rows)
 	case "claude":
 		return s.openClaude(ctx, userID, prompt, resume, cols, rows)
-	case "codex", "cursor", "antigravity":
+	case "codex", "cursor", "antigravity", "grok":
 		return s.openAgent(ctx, userID, kind, cols, rows)
 	case "ollama":
 		return s.openOllama(ctx, userID, cols, rows)
 	}
-	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity or ollama.")
+	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity, grok or ollama.")
 }
 
 func (s *Service) openShell(userID string, cols, rows int) (*Session, error) {
@@ -51,8 +52,7 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 	if resume != "" {
 		extra = append(extra, "--resume", resume)
 		title = "Claude Code (from Chat)"
-	} else if prompt != "" {
-		extra = append(extra, prompt)
+		prompt = ""
 	}
 	found := s.findProgram("claude")
 	if found.State != "runs" {
@@ -71,17 +71,25 @@ func (s *Service) openClaude(ctx context.Context, userID, prompt, resume string,
 		revoke()
 		return nil, err
 	}
+	argv, later, files, err := s.startClaude(cwd, claudeWords{path: found.Path, cfg: cfg, note: Note, tail: extra, prompt: prompt})
 	end := func() {
 		revoke()
 		_ = os.Remove(cfg)
+		forgetFiles(files)
 	}
-	argv := launch(append([]string{found.Path, "--mcp-config", cfg, "--allowedTools", ToolPrefix, "--append-system-prompt", Note}, extra...))
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
 	sess, err := s.Terms.Open(userID, title, "claude", cwd, argv, s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
 	if err != nil {
 		end()
 		return nil, failed(err)
 	}
 	sess.OnClose(end)
+	if later != "" {
+		sess.typeWhenReady(later, 45*time.Second)
+	}
 	return sess, nil
 }
 
@@ -109,10 +117,10 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 		return nil, err
 	}
 	end := revoke
-	if kind == "antigravity" {
-		own, err := antigravityFolder(s.d.Config.DataDir, store.NewID())
+	if k, ok := fileKinds[kind]; ok {
+		own, err := tabFolder(s.d.Config.DataDir, k, store.NewID())
 		if err == nil {
-			_, err = antigravityConfig(own, s.EngineURL(), token)
+			_, err = tabConfig(k, own, s.EngineURL(), token)
 		}
 		if err != nil {
 			revoke()
@@ -122,10 +130,18 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 		cwd = own
 		end = func() {
 			revoke()
-			antigravityForget(own, token)
+			tabForget(k, own, token)
 		}
 	}
-	sess, err := s.Terms.Open(userID, title, kind, cwd, launch(argv), s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
+	started, err := launch(argv)
+	if kind == "codex" && agentlookup.Refused(err) {
+		started, err = launch(append([]string{found.Path}, codexBareArgs(s.EngineURL())...))
+	}
+	if err != nil {
+		end()
+		return nil, failed(err)
+	}
+	sess, err := s.Terms.Open(userID, title, kind, cwd, started, s.childEnv(found.Path, TokenVar+"="+token), cols, rows)
 	if err != nil {
 		end()
 		return nil, failed(err)
@@ -142,7 +158,7 @@ func (s *Service) ClaudeOpen(ctx context.Context, userID, prompt, tab string, fr
 	}
 	if running != nil && !fresh && resume == "" {
 		if prompt != "" {
-			running.Write([]byte(prompt + "\r"))
+			running.Write([]byte(pasteOn + prompt + pasteOff + "\r"))
 		}
 		return running, false, nil
 	}

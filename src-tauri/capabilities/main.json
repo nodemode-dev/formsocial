@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "The main window shows the page the bundled FormSocial server serves on 127.0.0.1, a remote origin to Tauri. It may call three commands: app_ready when it has drawn, and choose_folder and choose_file, which open the Mac's own picker and return the path the person chose.",
+  "description": "The main window shows the page the bundled FormSocial server serves on 127.0.0.1, a remote origin to Tauri. It may call seven commands: app_ready when it has drawn, choose_folder and choose_file, which open the Mac's own picker and return the path the person chose, desktop_entry_status and desktop_entry_set, which report and change the Linux AppImage's applications menu entry, and ui_scale_get and ui_scale_set, which read and change the interface size (the window's page zoom).",
   "windows": ["main"],
   "remote": { "urls": ["http://127.0.0.1:*"] },
-  "permissions": ["allow-app-ready", "allow-choose-folder", "allow-choose-file"]
+  "permissions": ["allow-app-ready", "allow-choose-folder", "allow-choose-file", "allow-desktop-entry-status", "allow-desktop-entry-set", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom"]
 }

@@ -44,7 +44,7 @@ When `main` has moved on, merge `main` into your branch and settle conflicts on 
 
 Versions are semver: a patch for fixes, a minor for new features, a major for breaking changes. A tag reads `v` then three numbers separated by dots, always dots: `v0.3.0`.
 
-1. On the branch, a last commit bumps the version and refreshes generated files (`formsocial agents manifest` rewrites `agents/manifest.json`).
+1. On the branch, a last commit bumps the version and refreshes generated files (`formsocial agents manifest` rewrites `agents/manifest.json`). The version sites: `internal/app/version.go`, `web/package.json` and both version fields of `web/package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and its entry in `src-tauri/Cargo.lock`, `agents/manifest.json`, and the README's status badge (`Live - vX.Y.Z`).
 2. Open and merge the pull request into `main` with a merge commit.
 3. Tag the merge commit on `main` with `vX.Y.Z` and publish the release. Tags live on `main` only.
 

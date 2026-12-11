@@ -20,6 +20,13 @@
   --fs-st-archived: var(--text-muted);
 }
 
+:root[data-oled] {
+  --surface-0: #000000;
+  --surface-1: #000000;
+  --surface-2: #000000;
+  --group-head: #000000;
+}
+
 :root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) { --ft-dock-h: min(var(--ft-dock-size, 280px), 70vh); }
 :root[data-ft-dock="open"][data-ft-dock-side="right"] { --ft-dock-w: min(var(--ft-dock-wsize, 420px), 60vw); }
 

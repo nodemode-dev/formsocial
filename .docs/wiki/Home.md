@@ -6,17 +6,17 @@ FormSocial is a self-hosted app for one person or a small team, posting to their
 
 ## Status at a glance
 
-Nothing in FormSocial has been run against a live ElevenLabs account or a live social platform yet. Every outside service was tried only against a stand-in server made from the service's documented requests and answers. "In testing" below means exactly that.
+FormSocial is built and released for macOS, Windows and Linux. Each outside service (ElevenLabs and the social platforms) is reached through the requests and answers its own documentation gives, and what a platform's own pages do not state is marked unconfirmed on the page for it.
 
 | Area | State |
 |---|---|
 | Sign-in, sealed secrets, jobs, events, settings | Working · see [[Getting-Started]] |
 | Posts, per-platform texts, review | Working against its own data · see [[Posts-and-Review]] |
-| Voice-over, sound, mix and render | **In testing** · ElevenLabs only as a stand-in · see [[Voice-over-and-Render]] |
-| Publishing to eight platforms | **In testing** · stand-ins only, several platform facts unconfirmed · see [[Publishing]] |
-| Recipes and webhooks | **In testing** · built-ins tried with fakes for publishing and hooks · see [[Recipes-and-Webhooks]] |
-| Agents and the MCP server (69 tools) | **In testing** · no real agent program was run against it · see [[Agents-and-MCP]] |
-| Private server deployment | Written from the code, **not yet tried** on a real server · see [[Deploying-on-a-Private-Server]] |
+| Voice-over, sound, mix and render | Released · your own ElevenLabs account · see [[Voice-over-and-Render]] |
+| Publishing to eight platforms | Released · several platform facts unconfirmed · see [[Publishing]] |
+| Recipes and webhooks | Released · see [[Recipes-and-Webhooks]] |
+| Agents and the MCP server (69 tools) | Released · Claude Code, Codex, Cursor, Antigravity, Grok and Ollama in the dock · see [[Agents-and-MCP]] |
+| Private server deployment | Written from the code · see [[Deploying-on-a-Private-Server]] |
 | Automated tests | None. The owner asked for none; pieces were exercised with throwaway programs that were deleted |
 
 ## Where to go

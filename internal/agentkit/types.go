@@ -4,7 +4,7 @@ import "strings"
 
 const (
 	Server       = "formsocial"
-	DefaultURL   = "http://127.0.0.1:8760"
+	DefaultURL   = "http://127.0.0.1:8790"
 	URLVar       = "FORMSOCIAL_MCP_URL"
 	TokenVar     = "FORMSOCIAL_MCP_TOKEN"
 	BackupSuffix = ".formsocial.bak"

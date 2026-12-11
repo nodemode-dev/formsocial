@@ -18,7 +18,7 @@ import (
 const (
 	mcpURLVar     = "FORMSOCIAL_MCP_URL"
 	mcpTokenVar   = "FORMSOCIAL_MCP_TOKEN"
-	mcpDefaultURL = "http://127.0.0.1:8760"
+	mcpDefaultURL = "http://127.0.0.1:8790"
 	manifestPath  = "agents/manifest.json"
 )
 

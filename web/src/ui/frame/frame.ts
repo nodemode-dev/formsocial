@@ -9,8 +9,10 @@ import { MenuBar, PopupMenu } from '../kit/menu';
 import { TabStrip } from '../kit/tabs';
 import { applyTheme } from '../kit/themes';
 import { toast } from '../kit/toast';
+import { scaleChord } from '../kit/ui-scale';
 import { syncUiSettings } from '../kit/ui-settings';
 import type { OpenTab, StartOptions, View, ViewContext } from './api';
+import { noticeEntry } from './desktop-entry';
 import { homeView } from './home';
 import { ACCOUNT_MENU, NATIVE_COMBOS, PUBLISH_MORE, fallbackLabel, frameCommands, menuDefs, registerMissing, type FrameActions } from './menus';
 import { AboutDialog, Palette, ShortcutsDialog } from './palette';
@@ -45,6 +47,7 @@ export async function startApp(root: HTMLElement, views: View[], opts: StartOpti
   mountShell(root, [homeView(), ...views.filter((v) => v.id !== 'home')], user, opts);
   revealApp();
   void syncUiSettings();
+  noticeEntry();
 }
 
 function mountShell(root: HTMLElement, views: View[], user: Principal, opts: StartOptions): void {
@@ -72,7 +75,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   </header>
   <div class="fs-tabs"></div>
   <div class="fs-main">
-    <nav class="fs-nav" aria-label="Sections"><div class="fs-nav-scroll"></div><div class="fs-nav-foot"></div></nav>
+    <nav class="fs-nav" aria-label="Sections"><div class="fs-nav-brand">${brandMark(26)}<span class="fs-nav-brand-name">FormSocial</span><span class="fs-nav-brand-by" translate="no">by nodemode.ai</span></div><div class="fs-nav-scroll"></div><div class="fs-nav-foot"></div></nav>
     <div class="fs-resizer" data-edge="nav" role="separator" aria-orientation="vertical" aria-label="Resize the navigation" tabindex="0"></div>
     <main class="fs-stage"></main>
     <div class="fs-resizer" data-edge="inspector" role="separator" aria-orientation="vertical" aria-label="Resize the inspector" tabindex="0"></div>
@@ -377,6 +380,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
     if (e.defaultPrevented || anyDialogOpen() || palette.isOpen || menuBar.isOpen) return;
     const combo = comboOf(e);
     if (NATIVE_COMBOS.has(combo)) return;
+    if (scaleChord(e)) { e.preventDefault(); return; }
     const cmd = commands.forCombo(combo);
     if (!cmd) return;
     const t = e.target as HTMLElement | null;

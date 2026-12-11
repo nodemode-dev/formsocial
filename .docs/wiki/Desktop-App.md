@@ -32,6 +32,8 @@ The app is not signed with an Apple Developer certificate. The first time, macOS
 
 On Linux the same `./build_app` makes a `.deb` and an `.AppImage`; it needs WebKitGTK 4.1 and offers to install the build packages with apt-get.
 
+The AppImage adds itself, with its icons, to your applications menu the first time it starts (`~/.local/share/applications/ai.nodemode.formsocial.desktop`), and keeps the entry pointing at the AppImage when you move the file. A notice says so once and offers Remove; Settings, General, "Add to the applications menu (AppImage)" turns it off or on at any time. The `.deb` installs its own entry, so this does nothing there.
+
 On Windows (from 0.6.0) run `./build_app` in Git Bash. It needs Go, Node, Rust through rustup with the MSVC toolchain (`rustup default stable-msvc`) and the Visual Studio C++ build tools. It compiles `bin/formsocial.exe`, puts it inside the app as `formsocial-server-x86_64-pc-windows-msvc.exe` and bundles an NSIS installer in `src-tauri/target/release/bundle/nsis`. Releases from formcompiler also carry a portable zip that runs without installing. The window uses WebView2, which Windows 10 and 11 carry.
 
 What differs on Windows: the agent dock's terminals and agent programs need macOS or Linux and are off, with a sentence saying so; the dock's Ollama chat works. The server is given the computer's PATH as it is, so `ffmpeg` and `ffprobe` must be on it. The data folder is `FormSocial` in your user folder.
@@ -39,7 +41,7 @@ What differs on Windows: the agent dock's terminals and agent programs need macO
 ## What the app does when it starts
 
 1. Shows the splash.
-2. Starts the server inside the app with `FORMSOCIAL_DESKTOP=1`, the data folder `~/FormSocial` and the address `127.0.0.1:8760`. If that port is busy, the server takes a free one and tells the app which.
+2. Starts the server inside the app with `FORMSOCIAL_DESKTOP=1`, the data folder `~/FormSocial` and the address `127.0.0.1:8790`. If that port is busy, the server takes a free one and tells the app which.
 3. Gives the server your login shell's PATH, so `ffmpeg`, `ffprobe`, `claude`, `codex` and the other agent programs installed with Homebrew or npm are found even though the app was opened from Finder.
 4. Opens the window with a one-time key, which signs it in as the owner. The first start makes the owner, named after your Mac user. There is no password to set.
 5. Keeps the splash up until the first screen is drawn, so the window never opens blank.
@@ -77,3 +79,7 @@ Clips and pictures are copied into `~/FormSocial/media` when imported, so a post
 ## Menus
 
 The menu bar at the top of the screen carries FormSocial, File, Edit, View, Window and Help. The items run the same commands as the menus inside the window. Help, Show the Data Folder opens `~/FormSocial` in Finder.
+
+## Interface size
+
+Settings, Appearance, Interface size makes everything in the window larger or smaller: 75, 90, 100, 110, 125 or 150%, or any value from 50 to 200%. View, Zoom In, Zoom Out and Actual Size do the same, with Ctrl or Cmd and plus, minus or 0. The desktop app uses the window's own page zoom, so text stays sharp and each monitor's own scaling still applies, and it keeps the size between starts and applies it before the window is drawn. In a browser the size is kept in that browser.

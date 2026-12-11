@@ -3,6 +3,6 @@
 [mcp_servers.formsocial]
 command = "formsocial"
 args = ["mcp"]
-env = { FORMSOCIAL_MCP_URL = "http://127.0.0.1:8760", FORMSOCIAL_MCP_TOKEN = "fsl_replace_with_your_token" }
+env = { FORMSOCIAL_MCP_URL = "http://127.0.0.1:8790", FORMSOCIAL_MCP_TOKEN = "fsl_replace_with_your_token" }
 startup_timeout_sec = 20
 tool_timeout_sec = 180

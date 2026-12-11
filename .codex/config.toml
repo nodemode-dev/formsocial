@@ -1,5 +1,5 @@
 [mcp_servers.formsocial]
-url = "http://127.0.0.1:8760/mcp"
+url = "http://127.0.0.1:8790/mcp"
 bearer_token_env_var = "FORMSOCIAL_MCP_TOKEN"
 startup_timeout_sec = 20
 tool_timeout_sec = 180

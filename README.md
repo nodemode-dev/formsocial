@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-eef0f4?style=flat-square">
+  <img alt="Status: Live - v0.7.0" src="https://img.shields.io/badge/status-Live%20--%20v0.7.0-2ea043?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -138,7 +138,7 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
 ```
 
-The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
+The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity, Grok and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
 
 ## Extensions
 
@@ -178,10 +178,10 @@ cd formsocial
 ./formsocial               # the server and the development client, at http://localhost:5760
 ```
 
-The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8760 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. On Windows run both in Git Bash: the server is `bin/formsocial.exe` and the desktop app an NSIS installer, built with Rust's MSVC toolchain. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
+The first person to sign in creates the owner account. The server listens on http://127.0.0.1:8790 (`FORMSOCIAL_ADDR` moves it; `/healthz` answers when it is up), and `./formsocial where` prints the address, the data folder and every setting it reads. `./build_app` builds the web client, the server at `bin/formsocial` and the desktop app with the server inside; `./build_app --server-only` builds the server alone. On Windows run both in Git Bash: the server is `bin/formsocial.exe` and the desktop app an NSIS installer, built with Rust's MSVC toolchain. For a server a team reaches over a network, see [`.docs/wiki/Deploying-on-a-Private-Server.md`](.docs/wiki/Deploying-on-a-Private-Server.md).
 
 > [!IMPORTANT]
-> **Status:** released. FormSocial is out for macOS and Linux from FormCompiler, with Windows from 0.6.0, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).
+> **Status:** built and released for macOS, Windows and Linux from FormCompiler, and runs from source anywhere Go runs. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. Read [`CLAUDE.md`](CLAUDE.md) first. See [`.docs/wiki/BRANCHING.md`](.docs/wiki/BRANCHING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md); report security issues as [`SECURITY.md`](SECURITY.md) says.
 

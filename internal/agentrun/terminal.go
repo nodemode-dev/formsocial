@@ -60,6 +60,15 @@ type Terminals struct {
 func newTerminals() *Terminals { return &Terminals{sessions: map[string]*Session{}} }
 
 func loginShell() []string {
+	if runtime.GOOS == "windows" {
+		if p, err := exec.LookPath("powershell.exe"); err == nil {
+			return []string{p, "-NoLogo"}
+		}
+		if c := os.Getenv("COMSPEC"); c != "" {
+			return []string{c}
+		}
+		return []string{"cmd.exe"}
+	}
 	sh := os.Getenv("SHELL")
 	if sh == "" {
 		if p, err := exec.LookPath("bash"); err == nil {

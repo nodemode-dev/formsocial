@@ -1,9 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod menu;
 mod pick;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
+mod ui_scale;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -19,13 +24,46 @@ use tauri_plugin_shell::ShellExt;
 
 const READY: &str = "formsocial desktop ready http://127.0.0.1:";
 const KEY_LINE: &str = "formsocial-window-key: ";
-const PREFERRED_ADDR: &str = "127.0.0.1:8760";
+const PREFERRED_ADDR: &str = "127.0.0.1:8790";
 const FALLBACK_LOGICAL: (f64, f64) = (1440.0, 900.0);
 const MIN_LOGICAL: (f64, f64) = (1040.0, 680.0);
 const SCREEN_FRACTION: f64 = 0.9;
 const STOP_WAIT: Duration = Duration::from_secs(8);
 const PATH_WAIT: Duration = Duration::from_secs(4);
 const PATH_MARK: &str = "__FORMSOCIAL_PATH__";
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formsocial",
+    name: "FormSocial",
+    comment: "Social posts for your own accounts, from the FormAI family of apps: one self-hosted app to write each post for eight platforms, voice its video, get it reviewed and publish it.",
+    categories: "Network;Office;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status<R: Runtime>(app: AppHandle<R>, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<desktop_entry::Outcome, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
 
 struct Server {
     child: Mutex<Option<CommandChild>>,
@@ -360,6 +398,8 @@ fn stop_server<R: Runtime>(handle: &AppHandle<R>) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| focus_main(app)))
@@ -371,10 +411,23 @@ fn main() {
             stopped: Arc::new(AtomicBool::new(false)),
             quitting: AtomicBool::new(false),
         })
-        .manage(menu::Zoom(Mutex::new(1.0)))
         .on_menu_event(menu::handle)
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, pick::choose_folder, pick::choose_file])
+        .on_page_load(|webview, _| ui_scale::apply(webview))
+        .invoke_handler(tauri::generate_handler![
+            reveal::app_ready,
+            pick::choose_folder,
+            pick::choose_file,
+            desktop_entry_status,
+            desktop_entry_set,
+            ui_scale::ui_scale_get,
+            ui_scale::ui_scale_set
+        ])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(app.handle(), &DESKTOP);
+            }
             reveal::round_splash(app.handle());
             if cfg!(target_os = "macos") {
                 let bar = menu::build(app.handle())?;
