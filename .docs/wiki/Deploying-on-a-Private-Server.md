@@ -56,7 +56,7 @@ Allow request bodies large enough for your video files if you upload through the
 
 ## Terminals stay off for remote users
 
-The dock's terminals and the Claude Code chat can run commands on the server, so they are gated. A terminal opens only for an owner in a browser session on a request that comes from the same computer, and never on Windows. Anyone reaching the server through the network gets no terminals, only the Ollama chat. The owner can allow remote terminals with the setting `agents.remote_terminals` in Settings, Agents. A request counts as local only when it arrives directly: no TLS, no forwarding header (`Forwarded`, `X-Forwarded-For` and similar), a loopback peer address and a localhost or loopback host name. A request through a proxy that sets those headers is therefore remote. Turn the setting on only if you accept that anyone signed in as an owner can then run commands on the server.
+The dock's terminals and the Claude Code chat can run commands on the server, so they are gated. A terminal opens only for an owner in a browser session on a request that comes from the same computer. Anyone reaching the server through the network gets no terminals, only the Ollama chat. The owner can allow remote terminals with the setting `agents.remote_terminals` in Settings, Agents. A request counts as local only when it arrives directly: no TLS, no forwarding header (`Forwarded`, `X-Forwarded-For` and similar), a loopback peer address and a localhost or loopback host name. A request through a proxy that sets those headers is therefore remote. Turn the setting on only if you accept that anyone signed in as an owner can then run commands on the server.
 
 ## Checks after deploying
 

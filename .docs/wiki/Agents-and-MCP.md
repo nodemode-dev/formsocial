@@ -17,7 +17,7 @@ FormSocial has two ways for an AI agent to work with it. The dock inside the app
 
 The dock opens with Ctrl+J (Cmd+J on a Mac) and holds terminals for a shell, Claude Code, Codex, Cursor, Antigravity, Grok and Ollama, plus a chat. An agent started in the dock gets its own tab token and may call every tool. Antigravity and Grok each open in a folder of their own under the data folder, where FormSocial writes the tab's MCP entry (`.agents/mcp_config.json` for Antigravity, `.mcp.json` for Grok, mode 0600, other entries kept) and takes it out when the tab closes.
 
-Terminals are the powerful part, so they are gated: a browser session, an owner, not Windows, and a request that comes from this same computer. A person reaching a deployed server over the network gets no terminals unless the owner turns on the setting `agents.remote_terminals`; the chat still works for them. See [[Deploying-on-a-Private-Server]].
+Terminals are the powerful part, so they are gated: a browser session, an owner, and a request that comes from this same computer. A person reaching a deployed server over the network gets no terminals unless the owner turns on the setting `agents.remote_terminals`; the chat still works for them. See [[Deploying-on-a-Private-Server]].
 
 ## Tokens and the outside-agent choice
 

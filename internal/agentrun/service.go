@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -116,9 +115,6 @@ func (s *Service) Gate(r *http.Request) error {
 	p := contract.PrincipalFrom(r.Context())
 	if err := sessionOnly(p); err != nil {
 		return err
-	}
-	if runtime.GOOS == "windows" {
-		return httpx.Fail(http.StatusForbidden, "terminal_off", "Terminals need macOS or Linux on the computer FormSocial runs on. The Ollama chat still works.")
 	}
 	if !(local(s.d.Config.Addr) && direct(r)) && !s.remoteAllowed(r.Context()) {
 		return httpx.Fail(http.StatusForbidden, "terminal_off", "Terminals and agent programs only open when you use FormSocial on the computer it runs on. An owner can allow them from other computers by setting agents.remote_terminals to on. The Ollama chat still works.")

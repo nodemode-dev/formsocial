@@ -188,6 +188,6 @@ elif [ "$OS" = linux ]; then
   [ -n "$deb" ] && say "install it: sudo apt install ./$deb" || say "run the .AppImage"
 elif [ "$OS" = windows ]; then
   say "install it: run the setup .exe in $OUT/nsis"
-  say "terminals and agent programs in the agent dock need macOS or Linux; the Ollama chat works on Windows"
+  say "terminals and agent programs in the agent dock use the Windows pseudo console (Windows 10 1809 or later)"
 fi
 say "your data lives in ~/FormSocial (set FORMSOCIAL_DATA before starting the app to use another folder)"

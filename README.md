@@ -161,7 +161,7 @@ FormSocial does not host Form extensions: it has no Extensions menu, and FormPor
 | Windows | [Download FormSocial for Windows](https://formai.tools/get/formsocial/windows) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 | Linux | [Download FormSocial for Linux](https://formai.tools/get/formsocial/linux) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 
-All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. Windows has an installer and a portable zip from 0.6.0; on Windows the agent dock's terminals and agent programs are off, and its Ollama chat works.
+All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. Windows has an installer and a portable zip from 0.6.0; from 0.8.0 the agent dock's terminals, agent programs, Install buttons and Claude Code chat work on Windows too, through the Windows pseudo console (ConPTY, Windows 10 1809 or later).
 
 The app opens signed in as the owner, with your data in `~/FormSocial`. Add your accounts in Publish, Accounts.
 

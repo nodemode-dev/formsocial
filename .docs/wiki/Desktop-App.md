@@ -36,7 +36,7 @@ The AppImage adds itself, with its icons, to your applications menu the first ti
 
 On Windows (from 0.6.0) run `./build_app` in Git Bash. It needs Go, Node, Rust through rustup with the MSVC toolchain (`rustup default stable-msvc`) and the Visual Studio C++ build tools. It compiles `bin/formsocial.exe`, puts it inside the app as `formsocial-server-x86_64-pc-windows-msvc.exe` and bundles an NSIS installer in `src-tauri/target/release/bundle/nsis`. Releases from formcompiler also carry a portable zip that runs without installing. The window uses WebView2, which Windows 10 and 11 carry.
 
-What differs on Windows: the agent dock's terminals and agent programs need macOS or Linux and are off, with a sentence saying so; the dock's Ollama chat works. The server is given the computer's PATH as it is, so `ffmpeg` and `ffprobe` must be on it. The data folder is `FormSocial` in your user folder.
+What differs on Windows: the agent dock's terminals and agent programs run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later; the shell tab is PowerShell, else COMSPEC. The server is given the computer's PATH as it is, so `ffmpeg` and `ffprobe` must be on it. The data folder is `FormSocial` in your user folder.
 
 ## What the app does when it starts
 
