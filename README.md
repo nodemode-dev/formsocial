@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.7.0" src="https://img.shields.io/badge/status-Live%20--%20v0.7.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.8.0" src="https://img.shields.io/badge/status-Live%20--%20v0.8.0-2ea043?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -161,7 +161,7 @@ FormSocial does not host Form extensions: it has no Extensions menu, and FormPor
 | Windows | [Download FormSocial for Windows](https://formai.tools/get/formsocial/windows) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 | Linux | [Download FormSocial for Linux](https://formai.tools/get/formsocial/linux) | [FormSocial releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true) |
 
-All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. Windows has an installer and a portable zip from 0.6.0; on Windows the agent dock's terminals and agent programs are off, and its Ollama chat works.
+All FormSocial builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler) from its `apps/formsocial.json`; this repo holds the source. Windows has an installer and a portable zip from 0.6.0; from 0.8.0 the agent dock's terminals, agent programs, Install buttons and Claude Code chat work on Windows too, through the Windows pseudo console (ConPTY, Windows 10 1809 or later).
 
 The app opens signed in as the owner, with your data in `~/FormSocial`. Add your accounts in Publish, Accounts.
 

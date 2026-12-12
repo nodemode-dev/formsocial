@@ -13,8 +13,8 @@ FormSocial is GPL-3.0-only (LICENSE, NOTICE). Everything it carries must be comp
 | github.com/mattn/go-isatty | 0.0.24 | MIT | brought by the driver |
 | github.com/ncruces/go-strftime | 1.0.0 | MIT | brought by the driver |
 | github.com/remyoudompheng/bigfft | as in go.sum | BSD-3-Clause | brought by the driver |
-| golang.org/x/sys | 0.48.0 | BSD-3-Clause | brought by the driver |
-| github.com/creack/pty | 1.1.24 | MIT | internal/agentrun, the dock's terminals |
+| golang.org/x/sys | 0.48.0 | BSD-3-Clause | brought by the driver; also internal/agentrun on Windows, the dock's terminals through ConPTY |
+| github.com/creack/pty | 1.1.24 | MIT | internal/agentrun on macOS and Linux, the dock's terminals |
 | github.com/coder/websocket | 1.8.15 | ISC | internal/agentrun, terminal and chat streams |
 
 ## Web client (build tools only, nothing shipped to the browser from them)

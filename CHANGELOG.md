@@ -2,6 +2,25 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.8.0
+
+Terminals and agent programs on Windows, and a title bar that fits a narrow window.
+
+For the person using it:
+
+- Windows: the agent dock's terminals work, with the shell tab, Claude Code, Codex, Cursor, Antigravity and Grok tabs, the Install buttons and the Claude Code chat. They run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later.
+- In a narrow window, or at a larger interface size, the title bar folds Undo, Redo, Find a Command, Chat, Terminal and Settings into a More tools button, and at the narrowest also Request review and the other ways to publish, so Publish and your account button always stay in the window.
+
+Fixed:
+
+- At about 960 px wide (1440 px at 150%) Request review, Publish and the account button ran past the window's edge and were cut off.
+- A first prompt waiting for a Claude Code tab on Windows could be typed while the program was still printing, once the tab's scrollback was full.
+
+For developers:
+
+- `internal/agentrun` starts a tab's program behind a small `console` interface: creack/pty on macOS and Linux as before, ConPTY through `golang.org/x/sys/windows` on Windows (`console_windows.go`). `Gate` no longer refuses Windows.
+- The title bar's steps are `@container fs-app` queries on `.fs-app`, so they follow the interface size in a browser too.
+
 ## 0.7.0
 
 The Form suite release: Grok in the dock, Install buttons, a safer Chat, an interface size and the family themes.

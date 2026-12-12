@@ -10,7 +10,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/creack/pty"
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
@@ -29,9 +28,9 @@ type Session struct {
 	env     []string
 	virtual *virtualTerm
 	mu      sync.Mutex
-	f       *os.File
-	cmd     *exec.Cmd
+	con     console
 	buf     []byte
+	got     int64
 	subs    map[chan []byte]struct{}
 	gen     int
 	cols    uint16
@@ -80,12 +79,7 @@ func loginShell() []string {
 	return []string{sh, "-l"}
 }
 
-var errNoPTY = errors.New("terminals need macOS or Linux on the computer FormSocial runs on")
-
 func (t *Terminals) open(s *Session, cols, rows int) (*Session, error) {
-	if runtime.GOOS == "windows" && s.virtual == nil {
-		return nil, errNoPTY
-	}
 	if st, err := os.Stat(s.Cwd); err != nil || !st.IsDir() {
 		return nil, fmt.Errorf("the working folder %s is missing", s.Cwd)
 	}
@@ -131,18 +125,15 @@ func (s *Session) spawn() error {
 		s.virtual.begin(s)
 		return nil
 	}
-	cmd := exec.Command(s.argv[0], s.argv[1:]...)
-	cmd.Dir = s.Cwd
-	cmd.Env = s.env
-	f, err := pty.StartWithSize(cmd, &pty.Winsize{Cols: s.cols, Rows: s.rows})
+	con, err := startConsole(s.argv, s.Cwd, s.env, s.cols, s.rows)
 	if err != nil {
 		return err
 	}
 	s.mu.Lock()
-	s.f, s.cmd, s.Alive = f, cmd, true
+	s.con, s.Alive = con, true
 	gen := s.gen
 	s.mu.Unlock()
-	go s.pump(f, cmd, gen)
+	go s.pump(con, gen)
 	return nil
 }
 
@@ -153,6 +144,7 @@ func (s *Session) emit(data []byte, gen int) bool {
 		return false
 	}
 	s.buf = append(s.buf, data...)
+	s.got += int64(len(data))
 	if over := len(s.buf) - scrollback; over > 0 {
 		s.buf = append([]byte(nil), s.buf[over:]...)
 	}
@@ -165,19 +157,19 @@ func (s *Session) emit(data []byte, gen int) bool {
 	return true
 }
 
-func (s *Session) pump(f *os.File, cmd *exec.Cmd, gen int) {
+func (s *Session) pump(con console, gen int) {
 	chunk := make([]byte, 32*1024)
 	for {
-		n, err := f.Read(chunk)
+		n, err := con.Read(chunk)
 		if n > 0 && !s.emit(append([]byte(nil), chunk[:n]...), gen) {
-			_ = cmd.Wait()
+			_ = con.Wait()
 			return
 		}
 		if err != nil {
 			break
 		}
 	}
-	_ = cmd.Wait()
+	_ = con.Wait()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.gen != gen {
@@ -214,7 +206,7 @@ func (s *Session) Detach(ch chan []byte) {
 
 func (s *Session) Write(p []byte) {
 	s.mu.Lock()
-	f, alive, v := s.f, s.Alive, s.virtual
+	con, alive, v := s.con, s.Alive, s.virtual
 	s.mu.Unlock()
 	if !alive {
 		return
@@ -223,8 +215,8 @@ func (s *Session) Write(p []byte) {
 		v.input(s, p)
 		return
 	}
-	if f != nil {
-		_, _ = f.Write(p)
+	if con != nil {
+		_, _ = con.Write(p)
 	}
 }
 
@@ -232,8 +224,8 @@ func (s *Session) Resize(cols, rows int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.cols, s.rows = clamp(cols, 10, 500, 100), clamp(rows, 4, 300, 30)
-	if s.Alive && s.f != nil {
-		_ = pty.Setsize(s.f, &pty.Winsize{Cols: s.cols, Rows: s.rows})
+	if s.Alive && s.con != nil {
+		_ = s.con.Resize(s.cols, s.rows)
 	}
 }
 
@@ -251,7 +243,7 @@ func (s *Session) stop() {
 func (s *Session) halt(dropSubs bool) {
 	s.mu.Lock()
 	s.gen++
-	f, cmd, v := s.f, s.cmd, s.virtual
+	con, v := s.con, s.virtual
 	if dropSubs {
 		for ch := range s.subs {
 			close(ch)
@@ -263,11 +255,9 @@ func (s *Session) halt(dropSubs bool) {
 	if v != nil {
 		v.end()
 	}
-	if cmd != nil && cmd.Process != nil {
-		_ = cmd.Process.Kill()
-	}
-	if f != nil {
-		_ = f.Close()
+	if con != nil {
+		_ = con.Kill()
+		_ = con.Close()
 	}
 }
 
