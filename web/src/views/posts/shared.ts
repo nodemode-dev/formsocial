@@ -1,4 +1,4 @@
-import { onAndroid, saveTextFile } from '../../android';
+import { onAndroid, saveTextFile, saveUrlFile } from '../../android';
 import { api, ApiError } from '../../api/client';
 import { ROUTES, type App, type Asset, type PlatformSpec, type Post, type PostStatus } from '../../api/types';
 import { icon, type IconName } from '../../ui/kit/icons';
@@ -135,7 +135,8 @@ export function forgetDetail(id: string): void { details.delete(id); }
 export const fileUrl = (assetId: string): string => `${ROUTES.media}/${encodeURIComponent(assetId)}/file`;
 export const posterUrl = (assetId: string): string => `${ROUTES.media}/${encodeURIComponent(assetId)}/poster`;
 
-export function download(url: string): void {
+export function download(url: string, name = ''): void {
+  if (onAndroid()) { void saveUrlFile(url, name); return; }
   const a = document.createElement('a');
   a.href = url;
   a.download = '';

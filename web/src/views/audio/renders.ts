@@ -1,3 +1,4 @@
+import { onAndroid, saveUrlFile } from '../../android';
 import type { Asset, Job } from '../../api/types';
 import { ROUTES } from '../../api/types';
 import { el, patchList, q, setClass, setDisabled, setHidden, setStyleVar, setText } from '../../ui/kit/dom';
@@ -32,6 +33,8 @@ export class Renders {
     this.all.addEventListener('click', () => void this.renderAll());
     this.list.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
+      const saveLink = onAndroid() ? t.closest<HTMLAnchorElement>('a[data-k]') : null;
+      if (saveLink) { e.preventDefault(); void saveUrlFile(saveLink.getAttribute('href') ?? '', saveLink.download); return; }
       const card = t.closest<HTMLElement>('.fs-audio-render');
       const clip = card?.dataset.key ?? '';
       const act = t.closest<HTMLElement>('[data-act]')?.dataset.act;

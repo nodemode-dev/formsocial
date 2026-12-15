@@ -7,3 +7,4 @@
 - `MainActivity.kt`: `openAuth` opens only https addresses in a Custom Tab (a browser if none), never the WebView, because Google refuses sign-in inside embedded web views.
 - `Files.kt`: a download from the window carries the WebView's own cookie for the server, since every media route needs the session.
 - `SecretKey.kt`, `Termux.kt`, `EngineProvider.kt`: the family's shared files, unchanged except the package line.
+- `MainActivity.kt`: the window asks for a file save with `saveUrl` (a path on the server, the file's name) instead of a link with `download`, because the WebView ignores that attribute and would open a rendered video in place; the save sheet comes up and `Files.download` copies the file into what the person picked. The DownloadListener stays for responses sent as attachments.

@@ -7,6 +7,7 @@ interface Bridge {
   termuxRun(token: string, program: string): void;
   openAuth(token: string, url: string): void;
   saveText(token: string, name: string, mime: string, text: string): void;
+  saveUrl(token: string, path: string, name: string, mime: string): void;
 }
 
 interface Incoming { batch: string; end?: boolean; id?: string; name?: string; mime?: string; size?: number }
@@ -85,6 +86,8 @@ export const termuxRun = (program: string): Promise<boolean> => call((b, token) 
 export const openAuth = (url: string): Promise<boolean> => call((b, token) => b.openAuth(token, url)).then((said) => said === 'ok');
 
 export const saveTextFile = (name: string, mime: string, text: string): Promise<boolean> => call((b, token) => b.saveText(token, name, mime, text)).then((said) => said === 'ok');
+
+export const saveUrlFile = (path: string, name: string, mime = ''): Promise<boolean> => call((b, token) => b.saveUrl(token, path, name, mime)).then((said) => said === 'ok');
 
 export function acceptIncoming(open: (files: File[]) => void, failed: (name: string) => void): void {
   const held = new Map<string, Array<Promise<File | null>>>();

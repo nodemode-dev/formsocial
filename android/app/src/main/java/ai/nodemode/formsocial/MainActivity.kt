@@ -35,6 +35,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URLConnection
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -48,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private var choosing: ValueCallback<Array<Uri>>? = null
     private var saving: String? = null
     private var savingText: Pair<String, String>? = null
+    private var savingToken: String? = null
     private var form = ""
     private var platform: ScriptHandler? = null
     private var asking: String? = null
@@ -82,11 +84,14 @@ class MainActivity : AppCompatActivity() {
     private val saver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val from = saving
         val text = savingText
+        val token = savingToken
         saving = null
         savingText = null
+        savingToken = null
         val uri = result.data?.data
         if (result.resultCode != RESULT_OK || uri == null) {
             text?.let { done(it.first, "") }
+            token?.let { done(it, "") }
             return@registerForActivityResult
         }
         io.execute {
@@ -97,6 +102,7 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 text?.let { done(it.first, if (ok) "ok" else "") }
+                token?.let { done(it, if (ok) "ok" else "") }
                 if (!ok) Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
             }
         }
@@ -266,8 +272,11 @@ class MainActivity : AppCompatActivity() {
         view.addJavascriptInterface(Bridge(), "FormsocialAndroid")
         view.setDownloadListener { url, _, disposition, mime, _ ->
             if (!ours(Uri.parse(url))) return@setDownloadListener
+            savingText?.let { done(it.first, "") }
+            savingToken?.let { done(it, "") }
             saving = url
             savingText = null
+            savingToken = null
             val ask = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(mime.ifBlank { "application/octet-stream" })
                 .putExtra(Intent.EXTRA_TITLE, URLUtil.guessFileName(url, disposition, mime))
@@ -407,7 +416,9 @@ class MainActivity : AppCompatActivity() {
                 return@onOurs
             }
             savingText?.let { done(it.first, "") }
+            savingToken?.let { done(it, "") }
             saving = null
+            savingToken = null
             savingText = token to text
             val ask = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(mime.ifBlank { "text/plain" })
@@ -416,6 +427,33 @@ class MainActivity : AppCompatActivity() {
                 saver.launch(ask)
             } catch (_: ActivityNotFoundException) {
                 savingText = null
+                done(token, "")
+            }
+        }
+
+        @JavascriptInterface
+        fun saveUrl(token: String, path: String, name: String, mime: String) = onOurs(token) {
+            val here = origin
+            val url = if (here != null && path.startsWith("/") && !path.startsWith("//")) here + path else ""
+            if (!ours(Uri.parse(url))) {
+                done(token, "")
+                return@onOurs
+            }
+            savingText?.let { done(it.first, "") }
+            savingToken?.let { done(it, "") }
+            savingText = null
+            saving = url
+            savingToken = token
+            val type = mime.ifBlank { URLConnection.guessContentTypeFromName(name) ?: "application/octet-stream" }
+            val title = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(120).ifBlank { URLUtil.guessFileName(url, null, type) }
+            val ask = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(type)
+                .putExtra(Intent.EXTRA_TITLE, title)
+            try {
+                saver.launch(ask)
+            } catch (_: ActivityNotFoundException) {
+                saving = null
+                savingToken = null
                 done(token, "")
             }
         }
