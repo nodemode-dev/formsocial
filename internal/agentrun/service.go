@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	DockContract          = "2.3.1"
+	DockContract          = "2.4.0"
 	SettingRemoteTerminal = "agents.remote_terminals"
 	SettingOllamaModel    = "ollama.model"
 )

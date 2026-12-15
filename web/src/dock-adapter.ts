@@ -2,18 +2,21 @@ import "./dock/dock.css";
 import "./styles/dock-tokens.css";
 import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEngine, DockChatEvent, DockChatStatus, DockChatHandlers, DockErrorKind, DockKind, DockProgramStatus, DockTerminal } from "./dock/adapter";
 import { Dock } from "./dock/dock";
+import { onAndroid } from "./android";
+import { ollamaTab, termuxTab } from "./dock-tabs";
 
-type Extra = "antigravity" | "grok" | "ollama";
+type Extra = "opencode" | "antigravity" | "grok" | "ollama";
 type Program = "claude" | "codex" | "cursor" | Extra;
-type Provider = "claude" | "ollama";
+type Provider = "claude" | "ollama" | "assistant";
 
 type DockUser = { user_id: string; name: string; role: string };
 
 const DOCK_KEY = "formsocial.dock";
-const KINDS: Array<DockKind | Extra> = ["shell", "claude", "codex", "cursor", "antigravity", "grok", "ollama", "chat"];
-const PROGRAMS: Program[] = ["claude", "codex", "cursor", "antigravity", "grok", "ollama"];
-const LABELS: Partial<Record<Program, string>> = { ollama: "Ollama" };
-const CHAT_BASE: Record<Provider, string> = { claude: "/api/claude/chat", ollama: "/api/agents/ollama/chat" };
+const KINDS: Array<DockKind | Extra> = ["shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama", "chat"];
+const PROGRAMS: Program[] = ["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"];
+const LABELS: Partial<Record<Program, string>> = { ollama: "Ollama", opencode: "OpenCode", grok: "Grok Build" };
+const CHAT_BASE: Record<Provider, string> = { claude: "/api/claude/chat", ollama: "/api/agents/ollama/chat", assistant: "/api/agents/assistant/chat" };
+const CHAT_NAME: Record<Provider, string> = { claude: "Claude Code", ollama: "Ollama", assistant: "the assistant" };
 const DOCK_EVENT = "formsocial:dock";
 const INSTALL_EVENT = "formsocial:dock-install";
 
@@ -80,7 +83,7 @@ function tokens(n: number): string {
 }
 
 function record(info: TermInfo): DockTerminal<Extra> {
-  const known = ["claude", "codex", "cursor", "antigravity", "grok", "ollama"] as const;
+  const known = ["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"] as const;
   const kind = (known as readonly string[]).includes(info.kind) ? (info.kind as (typeof known)[number]) : "shell";
   return { id: info.id, title: info.title, alive: info.alive, kind, ...(info.cwd ? { tip: info.cwd } : {}) };
 }
@@ -88,7 +91,7 @@ function record(info: TermInfo): DockTerminal<Extra> {
 function errorKind(err: unknown): DockErrorKind | null {
   if (!(err instanceof DockError)) return null;
   if (err.status === 0) return "unreachable";
-  if (err.code === "claude_missing" || err.code === "agent_missing" || err.code === "ollama_missing") return "notInstalled";
+  if (err.code === "claude_missing" || err.code === "agent_missing" || err.code === "ollama_missing" || err.code === "assistant_off") return "notInstalled";
   if (err.code === "busy") return "busy";
   if (err.status === 404 && err.code === "not_found" && err.message === "no such endpoint") return "oldEngine";
   if (err.code === "terminal_off" || err.code === "owner_only" || err.code === "session_only" || err.status === 401 || err.status === 403) return "refused";
@@ -158,7 +161,7 @@ function chatEngine(provider: Provider, programs: () => Promise<DockAgentStatus<
   const meter = (u: Partial<Usage>, reply = -1): void => {
     totals = { ...totals, ...u };
     const parts: string[] = [];
-    if (totals.model && provider === "ollama") parts.push(totals.model);
+    if (totals.model && provider !== "claude") parts.push(totals.model);
     if (totals.context) parts.push(`Memory ${tokens(totals.context)}${totals.window ? ` / ${tokens(totals.window)}` : ""}`);
     if (reply >= 0) parts.push(`Reply ${tokens(reply)} tokens`);
     if (totals.input || totals.output) parts.push(`Chat ${tokens(totals.input + totals.output)} tokens${totals.cost_usd ? ` · $${totals.cost_usd.toFixed(totals.cost_usd < 1 ? 3 : 2)}` : ""}`);
@@ -228,6 +231,21 @@ function chatEngine(provider: Provider, programs: () => Promise<DockAgentStatus<
   };
   const status = async (): Promise<DockChatStatus | null> => {
     try {
+      if (provider === "assistant") {
+        const [now, a] = await Promise.all([request<ChatState>("GET", base), request<{ ready: boolean; provider: string; model: string; said: string }>("GET", "/api/agents/assistant/status")]);
+        return {
+          installed: a.ready,
+          version: null,
+          signedIn: null,
+          install: "",
+          running: true,
+          state: now.busy ? "busy" : "idle",
+          session: null,
+          lead: a.ready
+            ? `Ask the assistant (${a.provider}, ${a.model}) about your posts. It works through FormSocial's tools, so every change shows here too.`
+            : a.said || "The assistant is off. Turn it on in Settings, Agents, Assistant.",
+        };
+      }
       if (provider === "ollama") {
         const [now, o] = await Promise.all([request<ChatState>("GET", base), request<ProgramInfo & { model?: string }>("GET", "/api/agents/ollama/status")]);
         return {
@@ -335,12 +353,12 @@ function syncHeight(): void {
   if (html.style.getPropertyValue("--dock-h") !== want) html.style.setProperty("--dock-h", want);
 }
 
-function relabel(root: HTMLElement): void {
+function relabel(root: HTMLElement, name: string): void {
   const fix = (): void => {
     for (const node of root.querySelectorAll<HTMLElement>(".ft-chat-status")) {
       const text = node.textContent ?? "";
       if (!text.startsWith("Claude Code")) continue;
-      const next = `Ollama${text.slice("Claude Code".length)}`;
+      const next = `${name.charAt(0).toUpperCase()}${name.slice(1)}${text.slice("Claude Code".length)}`;
       node.textContent = next;
       node.title = next;
     }
@@ -354,7 +372,10 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
   const kinds = KINDS.filter((k) => avail.kinds.includes(k));
   syncHeight();
   if (!kinds.length) return;
-  const provider: Provider = avail.chat === "claude" ? "claude" : "ollama";
+  const provider: Provider = avail.chat === "claude" ? "claude" : avail.chat === "assistant" ? "assistant" : "ollama";
+  const who = CHAT_NAME[provider];
+  const settingsRoute = (): void => { location.hash = "#/settings"; };
+  const own = onAndroid() ? [ollamaTab(settingsRoute), termuxTab()] : [];
   const programs = async (): Promise<DockAgentStatus<Extra> | null> => {
     if (!kinds.includes("shell")) return {};
     try {
@@ -374,24 +395,26 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
     }
   };
   const ollamaChat = provider === "ollama";
+  const notClaude = provider !== "claude";
   let dock: Dock<Extra> | null = null;
   const adapter: DockAdapter<Extra> = {
-    words: { app: "FormSocial", noun: "posts", lead: ollamaChat ? "Ask Ollama about your posts." : "Ask Claude Code about your posts.", example: "draft a LinkedIn caption for the newest post" },
+    words: { app: "FormSocial", noun: "posts", lead: `Ask ${who} about your posts.`, example: "draft a LinkedIn caption for the newest post" },
     strings: {
       terminal: "Agent panel",
       resize: "Resize the agent panel",
       hide: "Hide the agent panel",
       hideTitle: "Hide the agent panel ({chord}); programs keep running",
-      chatAbout: ollamaChat ? "Chat with Ollama about your posts" : "Chat with Claude Code about your posts",
-      chatWith: ollamaChat ? "Chat with Ollama" : "Chat with Claude Code",
-      chatPlaceholder: ollamaChat ? "Ask Ollama about your posts (Enter to send)" : "Ask Claude about your posts (Enter to send)",
-      askPlaceholder: ollamaChat ? "Ask Ollama about your posts" : "Ask Claude Code to work on your posts",
+      chatAbout: `Chat with ${who} about your posts`,
+      chatWith: `Chat with ${who}`,
+      chatPlaceholder: provider === "claude" ? "Ask Claude about your posts (Enter to send)" : `Ask ${who} about your posts (Enter to send)`,
+      askPlaceholder: provider === "claude" ? "Ask Claude Code to work on your posts" : `Ask ${who} about your posts`,
       outsideAgents: "Agent settings",
       offline: "FormSocial did not answer. Check that it is still running, then try again.",
       noAnswer: "This terminal did not connect. Close this tab and open it again.",
       oldEngine: "This FormSocial server cannot open agent tabs yet. Update it, then try again.",
       programMissing: "{program} is not on the computer FormSocial runs on yet. Install it there with one click, or run the command below; it asks you to sign in the first time.",
       ...(ollamaChat ? { notInstalled: "Ollama did not answer on the computer FormSocial runs on. Start it there with the command below, then try again." } : {}),
+      ...(provider === "assistant" ? { notInstalled: "The assistant is not ready. Turn it on and choose a provider and a model in Settings, Agents, Assistant." } : {}),
       tourPanelTitle: "This is the agent panel",
       tourPanelBody: "This panel holds terminals, Claude Code, other agent programs and a chat, all running on the computer FormSocial runs on. It stays out of the way until you open it.",
     },
@@ -401,14 +424,14 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
       sizes: { minHeight: 160, minWidth: 320, defaultHeight: 280, defaultWidth: 420, maxHeightShare: 0.85, maxWidthShare: 0.6 },
       canDockRight: () => false,
     },
-    tabs: () => ({ builtin: kinds }),
+    tabs: () => ({ builtin: kinds, own }),
     classes: { iconButton: "fs-dock-icon-btn", button: "fs-dock-btn", primaryButton: "is-primary", input: "fs-dock-input", select: "fs-dock-input", note: "fs-dock-note" },
     t: (_key, english) => english,
     onTheme: (handler) => {
       new MutationObserver(handler).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
     },
     errors: { message: (err) => (err instanceof Error ? err.message : null), kind: errorKind },
-    firstRun: () => user.role === "owner" && !ollamaChat,
+    firstRun: () => user.role === "owner" && !notClaude,
     terminal: {
       list: async () => {
         if (!kinds.includes("shell")) return [];
@@ -443,10 +466,9 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
   made.root.setAttribute("data-fs-chat", provider);
   made.onChange = syncHeight;
   made.onResize = syncHeight;
-  if (ollamaChat) relabel(made.root);
+  if (notClaude) relabel(made.root, who);
   made.mount(slot);
-  syncHeight();
-  document.addEventListener(DOCK_EVENT, () => made.toggle());
+  syncHeight();  document.addEventListener(DOCK_EVENT, () => made.toggle());
   document.addEventListener(INSTALL_EVENT, (e) => {
     const kind = (e as CustomEvent<string>).detail;
     if (typeof kind === "string" && kinds.includes(kind as Program)) void made.install(kind);

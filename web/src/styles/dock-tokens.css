@@ -145,3 +145,15 @@
   color: var(--text-muted);
   font-size: var(--dock-fs-sm);
 }
+
+.ft-dock .fs-own { display: grid; align-content: start; gap: var(--dock-space-3); height: 100%; box-sizing: border-box; padding: var(--dock-space-4); overflow: auto; }
+.ft-dock .fs-own p { margin: 0; }
+.ft-dock .fs-own-buttons { display: flex; flex-wrap: wrap; gap: var(--dock-space-2); }
+.ft-dock .fs-own-address { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--dock-space-2); align-items: center; }
+.ft-dock .fs-own-address label { grid-column: 1 / -1; font-size: var(--dock-fs-sm); color: var(--dock-text-dim); }
+.ft-dock .fs-own-list { display: grid; align-content: start; gap: var(--dock-space-2); }
+.ft-dock .fs-own-row { display: flex; align-items: center; justify-content: space-between; gap: var(--dock-space-3); }
+.ft-dock .fs-own-row[hidden], .ft-dock .fs-own-steps[hidden] { display: none; }
+.ft-dock .fs-own-name { color: var(--dock-text); font-size: var(--dock-fs-md); overflow-wrap: anywhere; }
+.ft-dock .fs-own-steps { display: grid; gap: var(--dock-space-2); margin: 0; padding-inline-start: var(--dock-space-4); color: var(--dock-text-dim); font-size: var(--dock-fs-sm); }
+.ft-dock .fs-own-steps code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--dock-fs-xs); }

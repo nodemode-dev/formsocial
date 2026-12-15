@@ -35,7 +35,7 @@ export const SUGGESTED_KEYS: Record<string, string[]> = {
 
 export const fallbackLabel = (id: string): string | undefined => LABELS[id];
 
-const INSTALLS: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity', grok: 'Grok' };
+const INSTALLS: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', grok: 'Grok Build', cursor: 'Cursor', antigravity: 'Antigravity' };
 
 export interface FrameActions {
   views(): View[];
