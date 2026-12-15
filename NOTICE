@@ -9,6 +9,7 @@ Third-party material:
 
 - modernc.org/sqlite and what it brings, BSD-3-Clause and MIT, linked into the server.
 - github.com/creack/pty (MIT) and github.com/coder/websocket (ISC), linked into the server.
+- github.com/zalando/go-keyring (MIT), github.com/godbus/dbus/v5 (BSD-2-Clause) and github.com/danieljoos/wincred (MIT), linked into the server for the system keychain.
 - The desktop app is built with Tauri 2 and its plugins (Apache-2.0 or MIT) and objc2 (MIT); the full list is in
   LICENSES.md and src-tauri/Cargo.lock.
 - @xterm/xterm and @xterm/addon-fit, MIT, in the web client.

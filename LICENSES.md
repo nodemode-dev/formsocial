@@ -16,6 +16,9 @@ FormSocial is GPL-3.0-only (LICENSE, NOTICE). Everything it carries must be comp
 | golang.org/x/sys | 0.48.0 | BSD-3-Clause | brought by the driver; also internal/agentrun on Windows, the dock's terminals through ConPTY |
 | github.com/creack/pty | 1.1.24 | MIT | internal/agentrun on macOS and Linux, the dock's terminals |
 | github.com/coder/websocket | 1.8.15 | ISC | internal/agentrun, terminal and chat streams |
+| github.com/zalando/go-keyring | 0.2.9 | MIT | internal/formsecrets, the system keychain |
+| github.com/godbus/dbus/v5 | 5.2.2 | BSD-2-Clause | brought by go-keyring, the Linux Secret Service |
+| github.com/danieljoos/wincred | 1.2.3 | MIT | brought by go-keyring, the Windows Credential Manager |
 
 ## Web client (build tools only, nothing shipped to the browser from them)
 
