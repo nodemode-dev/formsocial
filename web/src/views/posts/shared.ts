@@ -1,3 +1,4 @@
+import { onAndroid, saveTextFile } from '../../android';
 import { api, ApiError } from '../../api/client';
 import { ROUTES, type App, type Asset, type PlatformSpec, type Post, type PostStatus } from '../../api/types';
 import { icon, type IconName } from '../../ui/kit/icons';
@@ -145,6 +146,7 @@ export function download(url: string): void {
 }
 
 export function saveText(name: string, text: string, type = 'text/plain'): void {
+  if (onAndroid()) { void saveTextFile(name, type, text); return; }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
