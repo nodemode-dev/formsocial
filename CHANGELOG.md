@@ -2,6 +2,39 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.9.0
+
+FormSocial comes to Android, the dock's chat can answer through a provider you choose, and Windows and Linux get FormSocial's own titlebar.
+
+### New
+
+- Android: FormSocial for Android 14 or newer on arm64, the same server and window as the desktop app, with desktop, tablet and phone layouts. The server runs inside the app, on the device.
+- Android: share videos and pictures from another app into FormSocial to start a post. Exports, rendered videos, subtitles and review files are saved through Android's save sheet.
+- Android: Connect for X and YouTube signs in through a Custom Tab and finishes when you come back to FormSocial; every other platform takes pasted details.
+- Assistant: the dock's chat can answer through a language model provider you choose, working with FormSocial's own tools. It is off until you turn it on in Settings, Agents, Assistant and providers. The presets are OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, or add your own provider with its address, model and key.
+- Agents: OpenCode is in the dock and the Install menu, with FormSocial's tools. On Android the dock lists Ollama by its address and the agents Termux reports.
+- Windows and Linux: FormSocial draws its own titlebar with the menus, the title and the window buttons. On Linux, Settings, General, Titlebar, "Use the desktop's titlebar" lets the desktop draw it instead, with the menus in a row under it.
+
+### Improved
+
+- Keys: account tokens, sign-in secrets, webhook secrets and the ElevenLabs key are kept in the system keychain, or, when there is none, in an encrypted file whose key lives in your config folder, never beside it. On Android they are sealed with a key held by the Android Keystore. `formsocial where` says which.
+- Connect: a sign-in that comes back to a browser without your FormSocial session waits for you to return to the window, so X and YouTube also sign in from the desktop app's own browser.
+- macOS: every menu is in the Mac's menu bar, built from the same command list as the shortcuts and the command palette, and none is drawn in the window.
+
+### Changed
+
+- Agents: Grok is now named Grok Build, xAI's name for it. Cursor and Antigravity are found under either of their program names.
+- Keys: at the first start of 0.9.0 the keys kept in the database move into the key store, and the old `secret.key` in the data folder is removed once every key has moved.
+
+### Known issues
+
+- Android: mixing and rendering need FFmpeg from formai-binaries' Android release. A build made without it says plainly that mixing and rendering are not in it; writing, voice-over, review and publishing work.
+- Android: terminals do not run inside the app. Claude Code, Codex, OpenCode and Grok Build start in Termux once FormSocial may run commands there.
+
+### Under the hood
+
+- `internal/formsecrets` is the family's key store in Go and `internal/providers` the providers setting; the shared dock module is 2.4.0; `setup/build_android` builds the APK.
+
 ## 0.8.0
 
 Terminals and agent programs on Windows, and a title bar that fits a narrow window.
