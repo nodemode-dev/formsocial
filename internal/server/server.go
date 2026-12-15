@@ -22,6 +22,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/dockapi"
 	"github.com/nodemode-dev/formsocial/internal/elevenlabs"
 	"github.com/nodemode-dev/formsocial/internal/events"
+	"github.com/nodemode-dev/formsocial/internal/formsecrets"
 	"github.com/nodemode-dev/formsocial/internal/graph"
 	"github.com/nodemode-dev/formsocial/internal/hook"
 	"github.com/nodemode-dev/formsocial/internal/importer"
@@ -41,7 +42,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/voice"
 )
 
-func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, log *slog.Logger) (*app.Deps, []app.Module, error) {
+func Build(ctx context.Context, cfg config.Config, keys *formsecrets.Store, dist fs.FS, notice string, log *slog.Logger) (*app.Deps, []app.Module, error) {
 	for _, dir := range []string{cfg.DataDir, cfg.MediaDir(), cfg.RenderDir(), cfg.AudioDir()} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, nil, err
@@ -51,7 +52,7 @@ func Build(ctx context.Context, cfg config.Config, dist fs.FS, notice string, lo
 	if err != nil {
 		return nil, nil, err
 	}
-	box, err := secrets.Open(cfg.KeyFile, st)
+	box, err := secrets.Open(ctx, keys, st, cfg.KeyFile, log)
 	if err != nil {
 		st.Close()
 		return nil, nil, err

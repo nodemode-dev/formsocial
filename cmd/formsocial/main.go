@@ -29,9 +29,13 @@ func serve() error {
 		return err
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	keys, err := openKeys(cfg, os.Stdin)
+	if err != nil {
+		return fmt.Errorf("the key store could not be opened: %w", err)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	deps, modules, err := server.Build(ctx, cfg, formsocial.Dist(), formsocial.Notice(), log)
+	deps, modules, err := server.Build(ctx, cfg, keys, formsocial.Dist(), formsocial.Notice(), log)
 	if err != nil {
 		return err
 	}
@@ -44,7 +48,11 @@ func where() error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("address   http://%s\ndata      %s\ndatabase  %s\nkey file  %s\n\nsettings read from the environment:\n", cfg.Addr, cfg.DataDir, cfg.DBPath(), cfg.KeyFile)
+	where := "the key store could not be opened"
+	if keys, err := openKeys(cfg, os.Stdin); err == nil {
+		where = keys.Where()["backend"]
+	}
+	fmt.Printf("address   http://%s\ndata      %s\ndatabase  %s\nkeys      %s\n\nsettings read from the environment:\n", cfg.Addr, cfg.DataDir, cfg.DBPath(), where)
 	for _, v := range config.Vars {
 		state := "default"
 		if os.Getenv(v.Name) != "" {

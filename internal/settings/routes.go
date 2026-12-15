@@ -118,7 +118,11 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 			}
 			items = append(items, item)
 		}
-		httpx.JSON(w, http.StatusOK, map[string]any{"items": items})
+		keys := map[string]string{"store": "none", "backend": ""}
+		if kept, ok := d.Services.Secrets.(interface{ Where() map[string]string }); ok {
+			keys = kept.Where()
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"items": items, "keys": keys})
 		return nil
 	})))
 	return nil
