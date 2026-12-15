@@ -7,6 +7,7 @@ import { icon } from '../kit/icons';
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from '../kit/themes';
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from '../kit/ui-scale';
 import type { PrefsSection } from './api';
+import { offersDesktopTitlebar, setDesktopTitlebar, titlebarMode } from './caption';
 import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-entry';
 
 const ACCENTS = ['#4aa3ff', '#f97316','#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
@@ -280,6 +281,13 @@ export class Prefs extends Dialog {
       void setEntry(on).then((ok) => { if (!ok) { setChecked(entry, !on); this.hooks.toast('FormSocial could not change its applications menu entry. Try again.', 'error'); } });
     });
 
+    const bar = grp('Titlebar');
+    const useDesktop = el<HTMLInputElement>('<input class="fs-switch" type="checkbox" aria-label="Use the desktop\'s titlebar">');
+    bar.append(row("Use the desktop's titlebar", useDesktop), note('On, your desktop draws the window\'s titlebar and FormSocial\'s menus sit in their own row under it. Off, FormSocial draws one titlebar with the menus and the window buttons, the same on every Linux desktop.'));
+    setHidden(bar, !offersDesktopTitlebar());
+    setChecked(useDesktop, titlebarMode() === 'desktop');
+    useDesktop.addEventListener('change', () => { void setDesktopTitlebar(useDesktop.checked).then((now) => setChecked(useDesktop, now)); });
+
     const reset = grp('Reset');
     const btn = el<HTMLButtonElement>('<button class="fs-btn fs-btn-danger" type="button">Reset Settings on This Computer...</button>');
     btn.addEventListener('click', () => {
@@ -297,7 +305,7 @@ export class Prefs extends Dialog {
       });
     });
     reset.append(row('Everything kept in this browser for FormSocial', btn, 'fs-prefs-run'));
-    root.append(opens, server, menu, reset);
+    root.append(opens, server, menu, bar, reset);
   }
 
   private appearance(root: HTMLElement): void {
