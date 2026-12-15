@@ -128,16 +128,33 @@ func grokEntry(engineURL, token string) map[string]any {
 	return map[string]any{"type": "http", "url": engineURL + "/mcp", "headers": map[string]any{"Authorization": "Bearer " + token}}
 }
 
+func opencodeFile(folder string) string {
+	return filepath.Join(folder, "opencode.json")
+}
+
+func opencodeEntry(engineURL, token string) map[string]any {
+	return map[string]any{"type": "remote", "url": engineURL + "/mcp", "enabled": true, "headers": map[string]any{"Authorization": "Bearer " + token}}
+}
+
 type tabKind struct {
 	name  string
 	title string
+	key   string
 	file  func(folder string) string
 	entry func(engineURL, token string) map[string]any
 }
 
+func (k tabKind) servers() string {
+	if k.key != "" {
+		return k.key
+	}
+	return "mcpServers"
+}
+
 var fileKinds = map[string]tabKind{
 	"antigravity": {name: "antigravity", title: "Antigravity", file: antigravityFile, entry: antigravityEntry},
-	"grok":        {name: "grok", title: "Grok", file: grokFile, entry: grokEntry},
+	"grok":        {name: "grok", title: "Grok Build", file: grokFile, entry: grokEntry},
+	"opencode":    {name: "opencode", title: "OpenCode", key: "mcp", file: opencodeFile, entry: opencodeEntry},
 }
 
 func tabServers(k tabKind, path string) (map[string]any, map[string]any, error) {
@@ -151,8 +168,8 @@ func tabServers(k tabKind, path string) (map[string]any, map[string]any, error) 
 			return nil, nil, unreadable(k, path)
 		}
 	}
-	servers, isMap := current["mcpServers"].(map[string]any)
-	if _, held := current["mcpServers"]; held && !isMap {
+	servers, isMap := current[k.servers()].(map[string]any)
+	if _, held := current[k.servers()]; held && !isMap {
 		return nil, nil, unreadable(k, path)
 	}
 	if servers == nil {
@@ -177,7 +194,7 @@ func tabConfig(k tabKind, folder, engineURL, token string) (string, error) {
 		return "", err
 	}
 	servers[TabServer] = k.entry(engineURL, token)
-	current["mcpServers"] = servers
+	current[k.servers()] = servers
 	raw, err := json.MarshalIndent(current, "", "  ")
 	if err != nil {
 		return "", err
@@ -207,7 +224,7 @@ func tabForget(k tabKind, folder, token string) {
 		_ = os.Remove(folder)
 		return
 	}
-	current["mcpServers"] = servers
+	current[k.servers()] = servers
 	raw, err := json.MarshalIndent(current, "", "  ")
 	if err != nil {
 		return

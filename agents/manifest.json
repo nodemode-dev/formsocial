@@ -144,10 +144,12 @@
       "terminal",
       "claude",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok",
-      "ollama"
+      "ollama",
+      "termux"
     ]
   },
   "extensions": null
