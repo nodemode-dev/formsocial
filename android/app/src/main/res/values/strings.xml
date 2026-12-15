@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormSocial</string>
+    <string name="engine_failed">FormSocial could not start its server: %1$s</string>
+    <string name="engine_stopped">The FormSocial server stopped unexpectedly. Open FormSocial again to continue; your posts and audio are saved.</string>
+    <string name="webview_old">FormSocial needs a newer Android System WebView. Update it from the Play Store, then open FormSocial again.</string>
+    <string name="open_failed">FormSocial could not read that file.</string>
+    <string name="open_some">FormSocial opened %1$d of %2$d files. It takes up to 20 files and 1 GB at a time, 512 MB each.</string>
+    <string name="save_failed">FormSocial could not save that file.</string>
+</resources>

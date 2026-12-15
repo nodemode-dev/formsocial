@@ -1,0 +1,111 @@
+#!/bin/bash
+# Builds FormSocial for Android, from the repository root:
+#
+#   setup/build_android [VERSION]    ->  release-dist/formsocial-VERSION-android-arm64.apk
+#
+# The app is the same server and the same window as the desktop app: the Go server, cross-compiled for Android
+# (GOOS=android GOARCH=arm64, with cgo against the NDK so names resolve through Android's own resolver), ships inside
+# the APK as lib/arm64-v8a/libformsocial_server.so and runs as its own process on 127.0.0.1:8790, and an Android
+# WebView shows its window. VERSION defaults to the one in web/package.json.
+#
+# FFmpeg and ffprobe (mixing and rendering) come from formai-binaries' aarch64-linux-android release, pinned by
+# setup/ffmpeg-android.sha256 and checked before use, as libffmpeg.so, libffprobe.so and every shared library of the
+# build beside them. While no such release is recorded the build stops, unless FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1,
+# in which case it goes on and the app says that mixing and rendering are not in this build.
+#
+# The caller provides: Java 17, the Android SDK (ANDROID_SDK_ROOT or ANDROID_HOME), Go (go.mod's version), Node 22 with
+# npm, curl and sha256sum. The NDK is installed here unless NDK_HOME already names one. The APK is signed with the
+# family's release key when FORMAI_ANDROID_KEYSTORE, FORMAI_ANDROID_KEYSTORE_PASSWORD, FORMAI_ANDROID_KEY_ALIAS and
+# FORMAI_ANDROID_KEY_PASSWORD are set (FORMPDF_ANDROID_* still work), and with Android's debug key otherwise.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="${1:-$(sed -n 's/^  "version": "\(.*\)",$/\1/p' web/package.json | head -1)}"
+NDK_VERSION="28.2.13676358"
+API=34
+TRIPLE="aarch64-linux-android"
+FFMPEG_RELEASE="7.1.5-2"
+PINS="$ROOT/setup/ffmpeg-android.sha256"
+STAGE="$ROOT/android/staged"
+LIBS="$STAGE/jniLibs/arm64-v8a"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+
+say() { printf '== %s\n' "$*"; }
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+
+[ -n "$SDK" ] && [ -d "$SDK" ] || fail "set ANDROID_SDK_ROOT (or ANDROID_HOME) to the Android SDK"
+command -v go >/dev/null || fail "go is not on PATH"
+command -v npm >/dev/null || fail "npm is not on PATH"
+
+if [ -z "${NDK_HOME:-}" ]; then
+  manager="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+  [ -x "$manager" ] || fail "no sdkmanager to install the NDK with; set NDK_HOME to an NDK instead"
+  if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
+    (yes || true) | "$manager" --sdk_root="$SDK" --install "ndk;$NDK_VERSION" | grep -v '^\[' || true
+  fi
+  NDK_HOME="$SDK/ndk/$NDK_VERSION"
+fi
+[ -d "$NDK_HOME/toolchains/llvm/prebuilt" ] || fail "no NDK at $NDK_HOME"
+TOOLS="$(echo "$NDK_HOME"/toolchains/llvm/prebuilt/*/bin)"
+
+rm -rf "$STAGE/jniLibs" "$STAGE/assets"
+mkdir -p "$LIBS" "$STAGE/assets"
+
+say "1 of 5: the window (web)"
+( cd web && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build )
+
+say "2 of 5: the server, for android/arm64"
+GOOS=android GOARCH=arm64 CGO_ENABLED=1 CC="$TOOLS/aarch64-linux-android$API-clang" go build -trimpath \
+  -ldflags "-s -w" -o "$LIBS/libformsocial_server.so" ./cmd/formsocial
+
+say "3 of 5: FFmpeg from formai-binaries ($TRIPLE)"
+FFMPEG_NOTE="This build carries no FFmpeg: mixing audio and rendering video say so in the app."
+if ! grep -q '[0-9a-f]\{64\}' "$PINS" 2>/dev/null; then
+  if [ "${FORMAI_ANDROID_ALLOW_MISSING_BINARIES:-}" = "1" ]; then
+    say "formai-binaries has no $TRIPLE release of ffmpeg-$FFMPEG_RELEASE recorded yet; building without it (FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1)"
+  else
+    fail "formai-binaries has no $TRIPLE release of ffmpeg-$FFMPEG_RELEASE yet; publish it first, record it in setup/ffmpeg-android.sha256, or set FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1 to build without it"
+  fi
+else
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  url="https://github.com/nodemode-dev/formai-binaries/releases/download/ffmpeg-$FFMPEG_RELEASE/ffmpeg-lgpl-$FFMPEG_RELEASE-$TRIPLE.tar.gz"
+  curl -fsSL "$url" -o "$work/ffmpeg.tar.gz" || fail "$url could not be downloaded"
+  mkdir "$work/x"
+  tar -xzf "$work/ffmpeg.tar.gz" -C "$work/x"
+  top="$(dirname "$(find "$work/x" -name "ffmpeg-$TRIPLE" -type f | head -1)")"
+  [ -n "$top" ] && [ -d "$top" ] || fail "the archive has no ffmpeg-$TRIPLE"
+  ( cd "$top" && sha256sum -c --quiet "$PINS" ) || fail "the FFmpeg files do not match setup/ffmpeg-android.sha256; nothing was packed"
+  if [ -d "$top/lib-$TRIPLE" ]; then
+    for lib in "$top/lib-$TRIPLE"/*; do
+      grep -q "  lib-$TRIPLE/$(basename "$lib")\$" "$PINS" || fail "lib-$TRIPLE/$(basename "$lib") is not in setup/ffmpeg-android.sha256; nothing was packed"
+      install -m 0755 "$lib" "$LIBS/$(basename "$lib")"
+    done
+  fi
+  install -m 0755 "$top/ffmpeg-$TRIPLE" "$LIBS/libffmpeg.so"
+  install -m 0755 "$top/ffprobe-$TRIPLE" "$LIBS/libffprobe.so"
+  for doc in LGPL-2.1.txt THIRD-PARTY-NOTICES.txt; do
+    [ -f "$top/$doc" ] && cp "$top/$doc" "$STAGE/assets/FFMPEG-$doc"
+  done
+  FFMPEG_NOTE="FFmpeg $FFMPEG_RELEASE (LGPL-2.1-or-later) ships as lib/arm64-v8a/libffmpeg.so and libffprobe.so, separate programs the server starts, with their shared libraries; its licence and notices are in FFMPEG-LGPL-2.1.txt and FFMPEG-THIRD-PARTY-NOTICES.txt, and its source is offered at https://github.com/nodemode-dev/formai-binaries/releases/tag/ffmpeg-$FFMPEG_RELEASE."
+fi
+
+say "4 of 5: the notices for what the APK carries"
+{
+  printf 'FormSocial for Android %s\n\n' "$VERSION"
+  printf 'FormSocial is licensed under GPL-3.0-only (LICENSE). What the server and the window carry is listed in NOTICE and LICENSES.md.\n\n'
+  printf 'The server ships as lib/arm64-v8a/libformsocial_server.so, its own program that the app starts; it links the Android NDK C library (bionic, part of the platform).\n\n'
+  printf '%s\n\n' "$FFMPEG_NOTE"
+  printf 'The app shell uses AndroidX (appcompat, activity, webkit, browser) and the Kotlin standard library, Apache-2.0.\n'
+} > "$STAGE/assets/THIRD-PARTY-NOTICES-ANDROID.txt"
+cp LICENSE NOTICE LICENSES.md "$STAGE/assets/"
+
+say "5 of 5: the APK"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+( cd android && ./gradlew --no-daemon -q -PformsocialVersion="$VERSION" assembleRelease )
+apk="android/app/build/outputs/apk/release/app-release.apk"
+[ -f "$apk" ] || fail "no APK was built"
+mkdir -p release-dist
+cp "$apk" "release-dist/formsocial-$VERSION-android-arm64.apk"
+say "release-dist/formsocial-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"
