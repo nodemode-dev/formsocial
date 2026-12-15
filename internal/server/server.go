@@ -31,6 +31,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/mcp"
 	"github.com/nodemode-dev/formsocial/internal/media"
 	"github.com/nodemode-dev/formsocial/internal/post"
+	"github.com/nodemode-dev/formsocial/internal/providers"
 	"github.com/nodemode-dev/formsocial/internal/publish"
 	"github.com/nodemode-dev/formsocial/internal/render"
 	"github.com/nodemode-dev/formsocial/internal/review"
@@ -154,6 +155,9 @@ func Build(ctx context.Context, cfg config.Config, keys *formsecrets.Store, dist
 		return fail(err)
 	}
 	modules = append(modules, mcp.Module(mcpSvc), dockapi.Module(dockSvc))
+	if p := dockSvc.Engine().Providers; p != nil {
+		modules = append(modules, providers.Module(p))
+	}
 
 	hookSvc, err := hook.New(deps)
 	if err != nil {

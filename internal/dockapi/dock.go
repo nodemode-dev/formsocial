@@ -25,13 +25,21 @@ func (s *Service) kinds(r *http.Request) ([]string, string, string, string) {
 		code, reason := refusal(err)
 		return []string{}, "", code, reason
 	}
+	_, offErr := s.run.AssistantStatus(r.Context())
 	if err := s.run.Gate(r); err != nil {
 		code, reason := refusal(err)
-		return []string{"chat"}, "ollama", code, reason
+		chat := "ollama"
+		if offErr == nil || agentrun.Android() {
+			chat = "assistant"
+		}
+		return []string{"chat"}, chat, code, reason
 	}
 	status := s.run.AgentStatus(false)
 	chat := "claude"
-	if !status["claude"].Installed && status["ollama"].Installed {
+	switch {
+	case offErr == nil:
+		chat = "assistant"
+	case !status["claude"].Installed && status["ollama"].Installed:
 		chat = "ollama"
 	}
 	return append(append([]string{}, agentrun.Kinds...), "chat"), chat, "", ""
