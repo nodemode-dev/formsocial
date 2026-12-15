@@ -92,7 +92,7 @@ func (s *Service) oauthCallback(w http.ResponseWriter, r *http.Request) {
 	state := q.Get("state")
 	p := contract.PrincipalFrom(ctx)
 	if p == nil || p.Via != "session" {
-		page(w, http.StatusForbidden, false, "Open this page in the browser where you are signed in to FormSocial.")
+		s.handoff(w, r, state)
 		return
 	}
 	var row oauthRow

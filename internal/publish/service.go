@@ -27,6 +27,7 @@ type Service struct {
 	mu    sync.RWMutex
 	conns map[string]contract.Connector
 	order []string
+	signs signIns
 }
 
 var _ contract.Publishing = (*Service)(nil)

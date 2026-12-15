@@ -187,6 +187,15 @@ func (s *Service) Require(next http.Handler) http.Handler {
 	})
 }
 
+func (s *Service) Optional(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if p, err := s.fromRequest(r); err == nil && p != nil {
+			r = r.WithContext(contract.WithPrincipal(r.Context(), p))
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (s *Service) RequireOwner(next http.Handler) http.Handler {
 	return s.Require(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := contract.PrincipalFrom(r.Context()); p == nil || p.Role != "owner" {

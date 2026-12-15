@@ -404,6 +404,7 @@ type JobHandler func(ctx context.Context, job Job, report func(progress float64,
 type Auth interface {
 	Require(next http.Handler) http.Handler
 	RequireOwner(next http.Handler) http.Handler
+	Optional(next http.Handler) http.Handler
 	IssueTabToken(ctx context.Context, userID, label string) (token string, revoke func(), err error)
 	Resolve(ctx context.Context, bearer string) (*Principal, error)
 }
