@@ -1,6 +1,6 @@
 ---
 name: formsocial-harness
-description: "Operates FormSocial, the self-hosted social post studio, through its MCP server. Use whenever the user mentions FormSocial, a social post, a caption or variant for X, Instagram, Threads, Bluesky, TikTok, YouTube, Reddit or Discord, a voice-over script, beat or take, ducking or loudness, rendering 4x5, 9x16 or 16x9, review of a post, or tools such as post_get, voice_generate_script, render_post and review_export. It writes posts and per-platform texts within each platform's limit, makes voice-over, sound effects and music with the owner's ElevenLabs account, mixes audio into silent videos and renders every size, runs review, imports a posts folder, voice-over scripts and a post kit, publishes posts (dry run first) and runs recipes and webhooks (publish_plan, recipe_run). Also use when the formsocial server will not connect or a tool says outside agents may not make changes. Not for changing FormSocial's own source code (read AGENTS.md) and not for ElevenLabs work outside FormSocial."
+description: "Operates FormSocial, the self-hosted social post studio, through its MCP server. Use whenever the user mentions FormSocial, a social post, a caption or variant for X, Instagram, Threads, Bluesky, TikTok, YouTube, Reddit or Discord, a voice-over script, beat or take, ducking or loudness, rendering 4x5, 9x16 or 16x9, review of a post, or tools such as post_get. It writes posts and per-platform texts within each platform's limit, makes voice-over, sound effects and music with the owner's ElevenLabs account, mixes audio into silent videos and renders every size, runs review, imports a posts folder, voice-over scripts and a post kit, publishes posts (dry run first) and runs recipes and webhooks (publish_plan, recipe_run). Also use when the formsocial server will not connect or a tool says outside agents may not make changes, for the assistant, its providers, menus per platform, and FormSocial on Android. Not for changing FormSocial's own source code (read AGENTS.md) and not for ElevenLabs work outside FormSocial."
 license: GPL-3.0-only
 compatibility: "Needs a running FormSocial server and a token from Settings, Agents. Works with any agent that speaks MCP."
 ---
@@ -27,6 +27,9 @@ formsocial-harness/
     import-posts/                  the three owner-only imports: posts folder, scripts, post kit
     publishing/                    plan, dry run, real post, results for eight platforms
     recipes-and-hooks/             recipes, runs, webhooks, owner-only changes
+    providers-and-assistant/       the assistant in the chat, its providers, keys and models
+    menus-and-titlebar/            where the menus and window controls are on each platform
+    android/                       FormSocial on Android, Termux agents, sign-in and files there
 ```
 
 A path inside a `SUB-SKILL.md` is relative to that sub-skill's folder. `references/tools.md` resolves from this folder.
@@ -44,6 +47,9 @@ A path inside a `SUB-SKILL.md` is relative to that sub-skill's folder. `referenc
 | Loading existing posts, clips, voice-over scripts or a post kit from files | `sub-skills/import-posts/SUB-SKILL.md` |
 | Posting, trying a post without posting, a pending, hand-off or failed publication, a platform's limits and setup | `sub-skills/publishing/SUB-SKILL.md` |
 | A recipe, a run that failed, running or changing a recipe, a webhook | `sub-skills/recipes-and-hooks/SUB-SKILL.md` |
+| The assistant in the chat, a provider, a model or a key for it, OpenCode or an OpenAI-compatible provider | `sub-skills/providers-and-assistant/SUB-SKILL.md` |
+| A menu that cannot be found, the titlebar, window buttons, the Mac menu bar, the Linux titlebar setting | `sub-skills/menus-and-titlebar/SUB-SKILL.md` |
+| FormSocial on an Android device, Termux, the APK, signing in or sharing files there | `sub-skills/android/SUB-SKILL.md` |
 | The exact name or arguments of a tool | `references/tools.md` |
 
 For a whole post from idea to finished video, go in this order: posts-and-variants, voice-over, sound-effects-and-music, mix-and-render, review, publishing. Start every session with connect-server's two-call check.

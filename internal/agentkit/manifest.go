@@ -19,10 +19,13 @@ const (
 )
 
 var SubSkills = []string{
+	"android",
 	"connect-server",
 	"import-posts",
+	"menus-and-titlebar",
 	"mix-and-render",
 	"posts-and-variants",
+	"providers-and-assistant",
 	"publishing",
 	"recipes-and-hooks",
 	"review",
