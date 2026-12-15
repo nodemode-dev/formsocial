@@ -8,7 +8,7 @@ Terminals and agent programs on Windows, and a title bar that fits a narrow wind
 
 For the person using it:
 
-- Windows: the agent dock's terminals work, with the shell tab, Claude Code, Codex, Cursor, Antigravity and Grok tabs, the Install buttons and the Claude Code chat. They run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later.
+- Windows: the agent dock's terminals work, with the shell tab, Claude Code, Codex, Cursor, Antigravity and Grok Build tabs, the Install buttons and the Claude Code chat. They run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later.
 - In a narrow window, or at a larger interface size, the title bar folds Undo, Redo, Find a Command, Chat, Terminal and Settings into a More tools button, and at the narrowest also Request review and the other ways to publish, so Publish and your account button always stay in the window.
 
 Fixed:
@@ -23,12 +23,12 @@ For developers:
 
 ## 0.7.0
 
-The Form suite release: Grok in the dock, Install buttons, a safer Chat, an interface size and the family themes.
+The Form suite release: Grok Build in the dock, Install buttons, a safer Chat, an interface size and the family themes.
 
 For the person using it:
 
 - Security: Chat now sends your message to Claude Code on standard input instead of its command line, and any program started through a Windows .cmd or .bat is checked first, so text with & or other special characters can never start another program.
-- Grok (xAI's grok program, Grok Build) is the fifth agent program in the dock, with its own tab and FormSocial's tools.
+- Grok Build (xAI's grok program) is the fifth agent program in the dock, with its own tab and FormSocial's tools.
 - A missing agent program has an Install button in the dock and in the Agents menu: one click runs the maker's installer in a dock tab, and the program opens when it is done.
 - Settings, Appearance, Interface size: 75 to 150%, or any value from 50 to 200%, also from the View menu and with Ctrl or Cmd and plus, minus or 0. It is kept between starts.
 - 26 themes, six of them light, with FORM-DARK and AMOLED Black in true black. New users start on FORM-DARK with the FormSocial blue accent; your saved theme and accent stay as you chose them, and you can switch at any time. Text on the accent colour is black or white, whichever reads.
@@ -49,7 +49,7 @@ Fixed:
 
 For developers:
 
-- `internal/agentlookup` follows the family finder 1.2.0: Grok, Cursor's Windows installer, `InstallArgv`, the cmd.exe refusal check, npm shim resolution and the short-name retry; `StartArgv` and `Run` return an error.
+- `internal/agentlookup` follows the family finder 1.2.0: Grok Build, Cursor's Windows installer, `InstallArgv`, the cmd.exe refusal check, npm shim resolution and the short-name retry; `StartArgv` and `Run` return an error.
 - The shared dock is module 2.3.0; the engine reports contract 2.3.0 and `POST /api/agents/install`.
 - Windows routes for every program: the note in a file (`--append-system-prompt-file`), short names and copies beside the working folder, a refused first prompt typed when the tab is ready, Codex's `-c` values bare when quoting would be refused; the shell tab is PowerShell or COMSPEC there.
 - New desktop modules `system_wayland.rs`, `desktop_entry.rs`, `ui_scale.rs` and `src-tauri/windows/hooks.nsh`; `HASHOUT_LOG.md` records why.

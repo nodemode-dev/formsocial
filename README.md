@@ -138,7 +138,25 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
 ```
 
-The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, Cursor, Antigravity, Grok and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
+The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).
+
+### The assistant and your providers
+
+The dock's chat can also answer through a language model provider you choose, working through the same FormSocial tools. It is off until you turn it on in Settings, Agents, Assistant and providers. The presets are OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, and you can add any provider that speaks the OpenAI API with its address, model and key. Keys are kept in the system keychain, or in an encrypted file whose key lives in your config folder when there is no keychain, and are sent only to their own provider.
+
+### Menus and the titlebar
+
+One command list feeds the menus, the shortcuts, the command palette and the assistant. On macOS the menus are only in the Mac's menu bar. On Windows and Linux FormSocial draws its own titlebar with the menus, the title and the window buttons; on Linux, Settings, General, Titlebar lets the desktop draw the titlebar instead, with the menus in a row under it. On Android the full menu row is at the top of the window.
+
+## Android
+
+FormSocial for Android is the same server and window as the desktop app, for Android 14 or newer on arm64, with desktop, tablet and phone layouts. `setup/build_android` builds `release-dist/formsocial-<version>-android-arm64.apk`; the APKs are released from FormCompiler like the desktop builds.
+
+- The Go server runs inside the app on `127.0.0.1:8790`. Its keys are sealed with a data key held by the Android Keystore; if that key cannot be opened the app says why and does not start.
+- Share videos and pictures from another app into FormSocial to start a post. Exports go through Android's save sheet.
+- Connect for X and YouTube opens the sign-in in a Custom Tab and comes back to `http://127.0.0.1:8790/api/oauth/callback` on the device; FormSocial finishes the sign-in when you return. The platform must allow that address (for YouTube, a Desktop app OAuth client). Every other platform takes pasted details, so every platform can be signed in on Android.
+- The dock's chat answers through the provider you choose. Ollama is reached by its address. Claude Code, Codex, OpenCode and Grok Build start in Termux once FormSocial may run commands there and `allow-external-apps=true` is set; terminals do not run inside the app.
+- Mixing and rendering need FFmpeg from formai-binaries' Android release. A build made before that release exists says plainly that mixing and rendering are not in it; writing, voice-over, review and publishing work.
 
 ## Extensions
 
@@ -150,7 +168,7 @@ FormSocial does not host Form extensions: it has no Extensions menu, and FormPor
 - **Window:** vanilla TypeScript and Vite, no framework; colours, spacing and the one z-index scale from `web/src/ui/theme/`. Each section is a folder in `web/src/views/`, registered in `web/src/views/registry.ts`.
 - **Desktop:** a Tauri 2 shell that starts the server beside the window, built by `build_app` and `tools/build_desktop`.
 - **Audio and video:** FFmpeg and FFprobe, found on your computer and run as separate programs (never bundled).
-- **Data:** the database, media, audio, renders and `secret.key` in the data folder (`data/` from a checkout, `~/FormSocial` in the app), never committed. Every token it keeps is sealed with that key.
+- **Data:** the database, media, audio and renders in the data folder (`data/` from a checkout, `~/FormSocial` in the app), never committed. Every token and key it keeps is in the system keychain, or, without one, in `secrets.sealed` there, sealed with a key kept in your config folder, never beside it. `formsocial where` says which.
 - **Network:** only what you ask for: no telemetry, no update check, and the server listens on 127.0.0.1 unless you set `FORMSOCIAL_ADDR`. It talks to a platform when you connect an account or publish, to ElevenLabs with your own key, to GitHub when a recipe watches a release, and to the address of a webhook you add.
 
 ## Download

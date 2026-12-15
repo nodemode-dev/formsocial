@@ -17,6 +17,8 @@ FormSocial: a self-hosted app for one person or a small team to write and review
 - Migration `0002_publish.sql` adds the publishing, link, hook, recipe and run tables.
 - `web/src/views/[area]/` is one folder per section, registered in `web/src/views/registry.ts`. `web/src/dock/` is the Form family dock, copied whole and never edited here.
 - `web/src/ui/theme/` holds the tokens. `data/` is never committed.
+- `internal/formsecrets/` is the family key store; every secret goes through `d.Services.Secrets`, which is backed by it. `internal/providers/` is the providers setting and the assistant's model calls.
+- `android/` is the Android shell and `setup/build_android` builds the APK. `SecretKey.kt`, `Termux.kt` and `EngineProvider.kt` are shared family files: change only their package line.
 - `agents/manifest.json` is generated: `formsocial agents manifest` rewrites it and `--check` fails when it is out of date.
 
 ## Build and check

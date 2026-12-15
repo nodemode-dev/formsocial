@@ -12,7 +12,9 @@ A self-hosted app for one person or a small team, posting to their own accounts:
 - `internal/publish/` plans and runs publishing (the `publish.variant` job, publications, the OAuth sign-in). `internal/links/` makes short-lived public media links and serves `/public/media/`. `internal/hook/` is outgoing and incoming webhooks. `internal/graph/` is the recipe engine: step kinds, runs, the six built-in recipes.
 - Migration `0002_publish.sql` adds the publishing, link, hook, recipe and run tables.
 - `web/src/views/[area]/` is one folder per section, registered in `web/src/views/registry.ts`. `web/src/dock/` is the Form family dock, copied whole and never edited here.
-- `web/src/ui/theme/` holds the tokens. `data/` is the database, media, audio, renders and `secret.key`; it is never committed.
+- `web/src/ui/theme/` holds the tokens. `data/` is the database, media, audio and renders; it is never committed. Secrets go through `internal/formsecrets` (the family key store: keychain first, else `secrets.sealed` with its key in the config folder, on Android a Keystore-wrapped key given on stdin), reached only as `d.Services.Secrets`.
+- `internal/providers/` is the providers setting (C2) and the assistant's model calls; `internal/agentrun/assistant.go` runs the assistant chat through FormSocial's own MCP tools.
+- `android/` is the Android shell (Kotlin, WebView) and `setup/build_android` builds the APK; `SecretKey.kt`, `Termux.kt` and `EngineProvider.kt` are the family's shared files, changed only in their package line.
 - `agents/manifest.json` is generated: `formsocial agents manifest` rewrites it and `--check` fails when it is out of date. Do not edit it by hand.
 
 ## Commands
