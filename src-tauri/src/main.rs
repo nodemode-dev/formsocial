@@ -8,6 +8,7 @@ mod pick;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod titlebar;
 mod ui_scale;
 
 use std::path::PathBuf;
@@ -217,6 +218,8 @@ fn open_main<R: Runtime>(handle: &AppHandle<R>, port: u16, key: &str) -> tauri::
     let finished = handle.clone();
     let window = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormSocial")
+        .initialization_script(titlebar::script(handle))
+        .decorations(titlebar::decorated(handle))
         .inner_size(width, height)
         .min_inner_size(MIN_LOGICAL.0, MIN_LOGICAL.1)
         .center()
@@ -420,7 +423,10 @@ fn main() {
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,
-            ui_scale::ui_scale_set
+            ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set,
+            menu::native_menu_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]

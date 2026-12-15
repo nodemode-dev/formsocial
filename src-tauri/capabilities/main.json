@@ -1,8 +1,26 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "The main window shows the page the bundled FormSocial server serves on 127.0.0.1, a remote origin to Tauri. It may call seven commands: app_ready when it has drawn, choose_folder and choose_file, which open the Mac's own picker and return the path the person chose, desktop_entry_status and desktop_entry_set, which report and change the Linux AppImage's applications menu entry, and ui_scale_get and ui_scale_set, which read and change the interface size (the window's page zoom).",
+  "description": "The main window shows the page the bundled FormSocial server serves on 127.0.0.1, a remote origin to Tauri. It may call: app_ready when it has drawn, choose_folder and choose_file (the Mac's own picker), desktop_entry_status and desktop_entry_set (the Linux AppImage's applications menu entry), ui_scale_get and ui_scale_set (the interface size), titlebar_get and titlebar_set (Linux: the desktop's titlebar instead of FormSocial's own), native_menu_set (macOS: the global menu bar built from the window's command list), and the window calls its own titlebar needs on Linux and Windows: minimize, maximize or restore, close, drag and resize from the edges.",
   "windows": ["main"],
   "remote": { "urls": ["http://127.0.0.1:*"] },
-  "permissions": ["allow-app-ready", "allow-choose-folder", "allow-choose-file", "allow-desktop-entry-status", "allow-desktop-entry-set", "allow-ui-scale-get", "allow-ui-scale-set", "core:webview:allow-set-webview-zoom"]
+  "permissions": [
+    "allow-app-ready",
+    "allow-choose-folder",
+    "allow-choose-file",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set",
+    "allow-ui-scale-get",
+    "allow-ui-scale-set",
+    "allow-titlebar-get",
+    "allow-titlebar-set",
+    "allow-native-menu-set",
+    "core:webview:allow-set-webview-zoom",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging"
+  ]
 }

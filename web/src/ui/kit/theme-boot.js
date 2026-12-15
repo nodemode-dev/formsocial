@@ -75,3 +75,19 @@
     }
   }
 })();
+/* The titlebar by platform (contract C4), decided before the first paint from what the desktop app or the Android
+   shell put on the window at document start: own (Linux and Windows), desktop (Linux, the desktop's titlebar
+   chosen), mac (menus only in the global menu bar), menus (Android: the full menu row). */
+(function () {
+  var d = document.documentElement, w = window, p = w.__FORM_PLATFORM__, b = w.__FORMSOCIAL_TITLEBAR, mode = '';
+  if (p && p.os === 'android') {
+    mode = 'menus';
+    d.setAttribute('data-os', 'android');
+    d.setAttribute('data-form', p.form === 'desktop' || p.form === 'tablet' ? p.form : 'phone');
+  } else if ('__TAURI_INTERNALS__' in w && /Mac/.test(navigator.platform)) {
+    mode = 'mac';
+  } else if ('__TAURI_INTERNALS__' in w && (b === 'own' || b === 'desktop')) {
+    mode = b;
+  }
+  if (mode) d.setAttribute('data-titlebar', mode);
+})();
