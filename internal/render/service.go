@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os/exec"
+	"runtime"
 
 	"github.com/nodemode-dev/formsocial/internal/app"
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -27,6 +28,9 @@ func New(d *app.Deps) (*Service, error) {
 
 func (s *Service) Tooling(ctx context.Context) (string, string, error) {
 	ffmpeg, err := exec.LookPath(s.d.Config.FFmpeg)
+	if err != nil && runtime.GOOS == "android" {
+		return "", "", httpx.Fail(http.StatusServiceUnavailable, "ffmpeg_missing", "Mixing audio and rendering video need FFmpeg, which is not in this Android build. Writing, voice-over, review and publishing work here; mix and render on a computer, or install a FormSocial build that carries FFmpeg.")
+	}
 	if err != nil {
 		return "", "", httpx.Fail(http.StatusServiceUnavailable, "ffmpeg_missing", "ffmpeg is not installed on the server. Install it (for example: sudo apt install ffmpeg, or brew install ffmpeg) or set FORMSOCIAL_FFMPEG to its path, then try again.")
 	}

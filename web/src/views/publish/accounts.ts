@@ -1,5 +1,6 @@
+import { onAndroid, openAuth } from '../../android';
 import type { Account, PlatformSpec } from '../../api/types';
-import { el, patchList, q, setHidden, setText, setTitle } from '../../ui/kit/dom';
+import { desktopShell, el, patchList, q, setHidden, setText, setTitle } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
 import { PLATFORM_ICON, ago, sentence } from '../posts/shared';
 import { ACCOUNT_LABEL, BRAND, NAMES, ORDER, act, modeText, type Connector } from './data';
@@ -29,12 +30,25 @@ export class AccountsSection {
     this.root.addEventListener('click', (e) => this.fold(e));
     s.on('accounts', () => this.paint());
     this.paint();
-    window.addEventListener('focus', () => {
+    const back = (): void => {
       const id = this.waitingFocus;
-      if (!id) return;
+      if (!id || document.visibilityState === 'hidden') return;
       this.waitingFocus = '';
-      void this.check(id, 'Checking the sign-in you just made...');
-    });
+      void this.finish(id);
+    };
+    window.addEventListener('focus', back);
+    document.addEventListener('visibilitychange', back);
+  }
+
+  private async finish(id: string): Promise<void> {
+    try {
+      const out = await act.oauthFinish(id);
+      if (out.finished && !out.ok) { this.say(id, out.message || 'The sign-in did not finish. Press Connect again.', true); return; }
+    } catch (e) {
+      this.say(id, `The sign-in did not finish. ${sentence(e)}`, true);
+      return;
+    }
+    await this.check(id, 'Checking the sign-in you just made...');
   }
 
   setSpecs(list: PlatformSpec[]): void { this.specs = new Map(list.map((p) => [p.id, p])); this.paint(); }
@@ -252,6 +266,18 @@ export class AccountsSection {
 
   private async connect(a: Account): Promise<void> {
     const name = this.s.connectors.get(a.platform)?.name ?? a.platform;
+    if (onAndroid() || desktopShell()) {
+      try {
+        const out = await act.oauth(a.id);
+        const opened = onAndroid() ? await openAuth(out.url) : !!window.open(out.url, '_blank');
+        if (!opened && onAndroid()) { this.say(a.id, `FormSocial could not open the ${name} sign-in page. Install or update a web browser, then press Connect again.`, true); return; }
+        this.waitingFocus = a.id;
+        this.say(a.id, `Finish signing in to ${name} in the browser, then come back here. FormSocial completes the sign-in when you return. The platform must allow the address ${out.redirect_uri}.`);
+      } catch (e) {
+        this.say(a.id, `Connect did not start. ${sentence(e)}`, true);
+      }
+      return;
+    }
     const win = window.open('about:blank', '_blank');
     if (win) win.opener = null;
     try {

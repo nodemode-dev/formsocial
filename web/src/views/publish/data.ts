@@ -79,6 +79,7 @@ export const act = {
   posted: (id: string, url: string) => api.post<Publication>(`${PUB}/publications/${enc(id)}/posted`, { url }),
   checkAgain: (id: string) => api.post<Publication>(`${PUB}/publications/${enc(id)}/check`),
   oauth: (id: string) => api.post<{ url: string; redirect_uri: string }>(`${OAUTH}/${enc(id)}/start`),
+  oauthFinish: (id: string) => api.post<{ finished: boolean; ok?: boolean; message?: string }>(`${OAUTH}/${enc(id)}/finish`),
   addAccount: (body: { platform: string; handle: string; label: string; meta: Record<string, string> }) => api.post<{ account: Account }>(ROUTES.accounts, body),
   editAccount: (id: string, body: { handle: string; label: string; meta: Record<string, string> }) => api.patch<{ account: Account }>(`${ROUTES.accounts}/${enc(id)}`, body),
   credential: (id: string, body: Record<string, string>) => api.put<{ account: Account }>(`${ROUTES.accounts}/${enc(id)}/credential`, body),

@@ -20,7 +20,7 @@ type Var struct {
 var Vars = []Var{
 	{Name: "FORMSOCIAL_ADDR", Default: "127.0.0.1:8790", Help: "address the server listens on"},
 	{Name: "FORMSOCIAL_DATA", Default: "data", Help: "folder for the database, media and the key file"},
-	{Name: "FORMSOCIAL_KEY_FILE", Help: "file holding the 32 byte key that seals secrets; default is secret.key in the data folder"},
+	{Name: "FORMSOCIAL_KEY_FILE", Help: "an older FormSocial's key file (default secret.key in the data folder), read once to move its secrets into the key store, then removed"},
 	{Name: "FORMSOCIAL_PUBLIC_URL", Help: "public https address of this server, for platforms that fetch media by link"},
 	{Name: "FORMSOCIAL_FFMPEG", Default: "ffmpeg", Help: "ffmpeg program used to mix and mux"},
 	{Name: "FORMSOCIAL_FFPROBE", Default: "ffprobe", Help: "ffprobe program used to read media facts"},
@@ -28,6 +28,7 @@ var Vars = []Var{
 	{Name: "ELEVENLABS_API_KEY", Secret: true, Help: "ElevenLabs key; a key stored in settings wins over this"},
 	{Name: "ELEVENLABS_BASE", Default: "https://api.elevenlabs.io", Help: "ElevenLabs base address"},
 	{Name: "FORMSOCIAL_DESKTOP", Help: "set to 1 by the desktop app for the server it starts: the server makes a key that signs the app's window in once, and stays on this computer. Leave unset"},
+	{Name: "FORMSOCIAL_KEY_PIPE", Help: "set to 1 by the Android app only: the server reads the key store's data key from the first line of standard input. Leave unset"},
 }
 
 const WindowKeyLine = "formsocial-window-key: "
@@ -45,6 +46,7 @@ type Config struct {
 	ElevenLabsKey string
 	ElevenLabsURL string
 	DesktopKey    string
+	KeyPipe       bool
 }
 
 func (c Config) Desktop() bool { return c.DesktopKey != "" }
@@ -94,6 +96,12 @@ func Load() (Config, error) {
 			return c, errors.New("FORMSOCIAL_DESKTOP needs FORMSOCIAL_ADDR on this computer, such as 127.0.0.1:8790")
 		}
 		c.DesktopKey = windowKey()
+	}
+	if value("FORMSOCIAL_KEY_PIPE") == "1" {
+		if c.DesktopKey == "" {
+			return c, errors.New("FORMSOCIAL_KEY_PIPE is only for the app that starts formsocial, together with FORMSOCIAL_DESKTOP=1")
+		}
+		c.KeyPipe = true
 	}
 	return c, nil
 }

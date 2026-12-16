@@ -1,3 +1,4 @@
+import { acceptIncoming, markForm } from '../../android';
 import { api, on } from '../../api/client';
 import { ROUTES, type Principal } from '../../api/types';
 import { brandMark } from '../kit/brand';
@@ -15,6 +16,8 @@ import type { OpenTab, StartOptions, View, ViewContext } from './api';
 import { noticeEntry } from './desktop-entry';
 import { homeView } from './home';
 import { ACCOUNT_MENU, NATIVE_COMBOS, PUBLISH_MORE, fallbackLabel, frameCommands, menuDefs, registerMissing, type FrameActions } from './menus';
+import { mountCaption } from './caption';
+import { syncNativeMenus } from './native-menu';
 import { AboutDialog, Palette, ShortcutsDialog } from './palette';
 import { OPEN_KEY, Prefs, about } from './prefs';
 import { startScreen, type AuthState } from './start';
@@ -409,6 +412,11 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
     refreshChrome();
   });
   commands.onChange = () => refreshChrome();
+  syncNativeMenus(commands, () => menuDefs(actions), fallbackLabel);
+  mountCaption(q(app, '.fs-titlebar'), (t) => t instanceof HTMLElement && (t.classList.contains('fs-titlebar') || t.classList.contains('fs-menubar') || t.classList.contains('fs-doc-title')));
+  markForm();
+  acceptIncoming((files) => { if (!commands.run('import', { files })) toast('FormSocial could not open those files here. Open Posts and try again.', 'error'); },
+    (name) => toast(`FormSocial could not read ${name}.`, 'error'));
   document.addEventListener('nm:ui-settings-changed', () => refreshChrome());
   new MutationObserver(() => refreshChrome()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ft-dock'] });
 

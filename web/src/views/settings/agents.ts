@@ -3,12 +3,13 @@ import { ROUTES } from '../../api/types';
 import type { PrefsSection, ViewContext } from '../../ui/frame/api';
 import { el, patchList, q, setChecked, setClass, setDisabled, setHidden, setText, setTitle, setValue } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
+import { assistantGroup } from './assistant';
 import { errText, grp, note, ownerOnly, row, say, settingsApi } from './rows';
 
 interface Program { title: string; installed: boolean; version: string | null; finding: string; how?: string; install?: string; said?: string; signedIn?: boolean | null }
 interface Tool { name: string; title: string; description: string; read_only: boolean }
 
-const PROGRAMS = ['claude', 'codex', 'cursor', 'antigravity', 'grok', 'ollama'] as const;
+const PROGRAMS = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'] as const;
 const CHOICES: Array<{ v: string; label: string; text: string }> = [
   { v: 'ask', label: 'Ask', text: 'Outside agents can read. Before they can change anything, a person has to pick Allowed here. The agent tells you so when it tries.' },
   { v: 'allowed', label: 'Allowed', text: 'Outside agents with a token can read and change posts, scripts, audio and renders, as the person who made the token.' },
@@ -61,7 +62,7 @@ export function agentsSection(ctx: ViewContext): PrefsSection {
     const tcount = note('');
     const tlist = el('<div class="fs-list fs-set-tools"></div>');
     toolGrp.append(search, tcount, tlist);
-    root.append(progGrp, outGrp, termGrp, olGrp, tokGrp, toolGrp);
+    root.append(progGrp, outGrp, termGrp, olGrp, assistantGroup(ctx), tokGrp, toolGrp);
 
     if (!owner) { for (const b of Array.from(seg.children) as HTMLButtonElement[]) setDisabled(b, true); setDisabled(sw, true); setDisabled(ol, true); say(outMsg, ownerOnly); say(termMsg, ownerOnly); }
 

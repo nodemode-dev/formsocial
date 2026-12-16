@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="formsocial_background">#0A0A0A</color>
+
+    <style name="Theme.Formsocial" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/formsocial_background</item>
+        <item name="android:statusBarColor">@color/formsocial_background</item>
+        <item name="android:navigationBarColor">@color/formsocial_background</item>
+        <item name="colorPrimary">@color/formsocial_background</item>
+        <item name="colorAccent">#4AA3FF</item>
+    </style>
+</resources>

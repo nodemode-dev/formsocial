@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -12,7 +13,7 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
-var Kinds = []string{"shell", "claude", "codex", "cursor", "antigravity", "grok", "ollama"}
+var Kinds = []string{"shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"}
 
 func launch(argv []string) ([]string, error) { return agentlookup.StartArgv(argv, nil, "") }
 
@@ -26,12 +27,12 @@ func (s *Service) Open(ctx context.Context, userID, kind, prompt, resume string,
 		return s.openShell(userID, cols, rows)
 	case "claude":
 		return s.openClaude(ctx, userID, prompt, resume, cols, rows)
-	case "codex", "cursor", "antigravity", "grok":
+	case "codex", "opencode", "cursor", "antigravity", "grok":
 		return s.openAgent(ctx, userID, kind, cols, rows)
 	case "ollama":
 		return s.openOllama(ctx, userID, cols, rows)
 	}
-	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, cursor, antigravity, grok or ollama.")
+	return nil, httpx.Fail(http.StatusBadRequest, "bad_kind", "FormSocial does not know that kind of terminal. Pick shell, claude, codex, opencode, grok, cursor, antigravity or ollama.")
 }
 
 func (s *Service) openShell(userID string, cols, rows int) (*Session, error) {
@@ -106,6 +107,9 @@ func (s *Service) openAgent(ctx context.Context, userID, kind string, cols, rows
 	argv := []string{found.Path}
 	if kind == "codex" {
 		argv = append(argv, codexArgs(s.EngineURL())...)
+	}
+	if kind == "cursor" && strings.TrimSuffix(strings.ToLower(filepath.Base(found.Path)), ".cmd") == "cursor" {
+		argv = append(argv, "agent")
 	}
 	if kind == "cursor" {
 		if _, err := cursorConfig(cwd); err != nil {

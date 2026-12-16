@@ -15,7 +15,8 @@ FormSocial is built and released for macOS, Windows and Linux. Each outside serv
 | Voice-over, sound, mix and render | Released · your own ElevenLabs account · see [[Voice-over-and-Render]] |
 | Publishing to eight platforms | Released · several platform facts unconfirmed · see [[Publishing]] |
 | Recipes and webhooks | Released · see [[Recipes-and-Webhooks]] |
-| Agents and the MCP server (69 tools) | Released · Claude Code, Codex, Cursor, Antigravity, Grok and Ollama in the dock · see [[Agents-and-MCP]] |
+| Agents and the MCP server (69 tools) | Released · Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama in the dock, the assistant through your own provider · see [[Agents-and-MCP]] |
+| Android | Built by setup/build_android, not yet run on a device · see the README's Android section |
 | Private server deployment | Written from the code · see [[Deploying-on-a-Private-Server]] |
 | Automated tests | None. The owner asked for none; pieces were exercised with throwaway programs that were deleted |
 

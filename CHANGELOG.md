@@ -2,13 +2,46 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.9.0
+
+FormSocial comes to Android, the dock's chat can answer through a provider you choose, and Windows and Linux get FormSocial's own titlebar.
+
+### New
+
+- Android: FormSocial for Android 14 or newer on arm64, the same server and window as the desktop app, with desktop, tablet and phone layouts. The server runs inside the app, on the device.
+- Android: share videos and pictures from another app into FormSocial to start a post. Exports, rendered videos, subtitles and review files are saved through Android's save sheet.
+- Android: Connect for X and YouTube signs in through a Custom Tab and finishes when you come back to FormSocial; every other platform takes pasted details.
+- Assistant: the dock's chat can answer through a language model provider you choose, working with FormSocial's own tools. It is off until you turn it on in Settings, Agents, Assistant and providers. The presets are OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio, or add your own provider with its address, model and key.
+- Agents: OpenCode is in the dock and the Install menu, with FormSocial's tools. On Android the dock lists Ollama by its address and the agents Termux reports.
+- Windows and Linux: FormSocial draws its own titlebar with the menus, the title and the window buttons. On Linux, Settings, General, Titlebar, "Use the desktop's titlebar" lets the desktop draw it instead, with the menus in a row under it.
+
+### Improved
+
+- Keys: account tokens, sign-in secrets, webhook secrets and the ElevenLabs key are kept in the system keychain, or, when there is none, in an encrypted file whose key lives in your config folder, never beside it. On Android they are sealed with a key held by the Android Keystore. `formsocial where` says which.
+- Connect: a sign-in that comes back to a browser without your FormSocial session waits for you to return to the window, so X and YouTube also sign in from the desktop app's own browser.
+- macOS: every menu is in the Mac's menu bar, built from the same command list as the shortcuts and the command palette, and none is drawn in the window.
+
+### Changed
+
+- Agents: Grok is now named Grok Build, xAI's name for it. Cursor and Antigravity are found under either of their program names.
+- Keys: at the first start of 0.9.0 the keys kept in the database move into the key store, and the old `secret.key` in the data folder is removed once every key has moved.
+
+### Known issues
+
+- Android: mixing and rendering need FFmpeg from formai-binaries' Android release. A build made without it says plainly that mixing and rendering are not in it; writing, voice-over, review and publishing work.
+- Android: terminals do not run inside the app. Claude Code, Codex, OpenCode and Grok Build start in Termux once FormSocial may run commands there.
+
+### Under the hood
+
+- `internal/formsecrets` is the family's key store in Go and `internal/providers` the providers setting; the shared dock module is 2.4.0; `setup/build_android` builds the APK.
+
 ## 0.8.0
 
 Terminals and agent programs on Windows, and a title bar that fits a narrow window.
 
 For the person using it:
 
-- Windows: the agent dock's terminals work, with the shell tab, Claude Code, Codex, Cursor, Antigravity and Grok tabs, the Install buttons and the Claude Code chat. They run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later.
+- Windows: the agent dock's terminals work, with the shell tab, Claude Code, Codex, Cursor, Antigravity and Grok Build tabs, the Install buttons and the Claude Code chat. They run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later.
 - In a narrow window, or at a larger interface size, the title bar folds Undo, Redo, Find a Command, Chat, Terminal and Settings into a More tools button, and at the narrowest also Request review and the other ways to publish, so Publish and your account button always stay in the window.
 
 Fixed:
@@ -23,12 +56,12 @@ For developers:
 
 ## 0.7.0
 
-The Form suite release: Grok in the dock, Install buttons, a safer Chat, an interface size and the family themes.
+The Form suite release: Grok Build in the dock, Install buttons, a safer Chat, an interface size and the family themes.
 
 For the person using it:
 
 - Security: Chat now sends your message to Claude Code on standard input instead of its command line, and any program started through a Windows .cmd or .bat is checked first, so text with & or other special characters can never start another program.
-- Grok (xAI's grok program, Grok Build) is the fifth agent program in the dock, with its own tab and FormSocial's tools.
+- Grok Build (xAI's grok program) is the fifth agent program in the dock, with its own tab and FormSocial's tools.
 - A missing agent program has an Install button in the dock and in the Agents menu: one click runs the maker's installer in a dock tab, and the program opens when it is done.
 - Settings, Appearance, Interface size: 75 to 150%, or any value from 50 to 200%, also from the View menu and with Ctrl or Cmd and plus, minus or 0. It is kept between starts.
 - 26 themes, six of them light, with FORM-DARK and AMOLED Black in true black. New users start on FORM-DARK with the FormSocial blue accent; your saved theme and accent stay as you chose them, and you can switch at any time. Text on the accent colour is black or white, whichever reads.
@@ -49,7 +82,7 @@ Fixed:
 
 For developers:
 
-- `internal/agentlookup` follows the family finder 1.2.0: Grok, Cursor's Windows installer, `InstallArgv`, the cmd.exe refusal check, npm shim resolution and the short-name retry; `StartArgv` and `Run` return an error.
+- `internal/agentlookup` follows the family finder 1.2.0: Grok Build, Cursor's Windows installer, `InstallArgv`, the cmd.exe refusal check, npm shim resolution and the short-name retry; `StartArgv` and `Run` return an error.
 - The shared dock is module 2.3.0; the engine reports contract 2.3.0 and `POST /api/agents/install`.
 - Windows routes for every program: the note in a file (`--append-system-prompt-file`), short names and copies beside the working folder, a refused first prompt typed when the tab is ready, Codex's `-c` values bare when quoting would be refused; the shell tab is PowerShell or COMSPEC there.
 - New desktop modules `system_wayland.rs`, `desktop_entry.rs`, `ui_scale.rs` and `src-tauri/windows/hooks.nsh`; `HASHOUT_LOG.md` records why.

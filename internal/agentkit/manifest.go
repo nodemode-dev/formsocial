@@ -19,10 +19,13 @@ const (
 )
 
 var SubSkills = []string{
+	"android",
 	"connect-server",
 	"import-posts",
+	"menus-and-titlebar",
 	"mix-and-render",
 	"posts-and-variants",
+	"providers-and-assistant",
 	"publishing",
 	"recipes-and-hooks",
 	"review",
@@ -30,7 +33,7 @@ var SubSkills = []string{
 	"voice-over",
 }
 
-var DockTabs = []string{"chat", "terminal", "claude", "codex", "cursor", "antigravity", "grok", "ollama"}
+var DockTabs = []string{"chat", "terminal", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama", "termux"}
 
 type manifestMCP struct {
 	Tools         []string `json:"tools"`

@@ -5,6 +5,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/providers"
 )
 
 const maxMessages = 200
@@ -62,6 +64,7 @@ type Chat struct {
 	mu        sync.Mutex
 	state     ChatState
 	history   []ollamaMessage
+	turns     []providers.Message
 	stop      func()
 	cancelled bool
 	subs      map[chan Event]struct{}
@@ -182,6 +185,7 @@ func (c *Chat) Reset() {
 	c.mu.Lock()
 	c.state = ChatState{Messages: []Message{}, Turn: c.state.Turn + 1}
 	c.history = nil
+	c.turns = nil
 	c.mu.Unlock()
 	c.Fan("reset", map[string]any{})
 }

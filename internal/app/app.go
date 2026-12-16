@@ -97,6 +97,9 @@ func Run(ctx context.Context, d *Deps, modules []Module) error {
 	if err != nil {
 		return fmt.Errorf("cannot listen on %s: %w", d.Config.Addr, err)
 	}
+	if d.Config.Desktop() {
+		d.Config.Addr = ln.Addr().String()
+	}
 	d.Log.Info("formsocial is serving", "addr", "http://"+ln.Addr().String(), "version", Version, "modules", len(modules))
 	if d.Config.Desktop() {
 		fmt.Printf("%s%s\n", config.WindowKeyLine, d.Config.DesktopKey)

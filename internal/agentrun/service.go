@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -13,32 +14,40 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/app"
 	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
+	"github.com/nodemode-dev/formsocial/internal/providers"
 )
 
 const (
-	DockContract          = "2.3.1"
+	DockContract          = "2.4.0"
 	SettingRemoteTerminal = "agents.remote_terminals"
 	SettingOllamaModel    = "ollama.model"
 )
 
 type Service struct {
-	d      *app.Deps
-	Terms  *Terminals
-	Claude *Chats
-	Ollama *Chats
-	client *http.Client
+	d         *app.Deps
+	Terms     *Terminals
+	Claude    *Chats
+	Ollama    *Chats
+	Assistant *Chats
+	Providers *providers.Service
+	client    *http.Client
 }
 
 func New(d *app.Deps) (*Service, error) {
 	sweepTabConfigs(d.Config.DataDir)
 	sweepTabFolders(d.Config.DataDir)
-	return &Service{d: d, Terms: newTerminals(), Claude: newChats(), Ollama: newChats(), client: &http.Client{}}, nil
+	s := &Service{d: d, Terms: newTerminals(), Claude: newChats(), Ollama: newChats(), Assistant: newChats(), client: &http.Client{}}
+	if d.Services != nil && d.Services.Settings != nil && d.Services.Secrets != nil {
+		s.Providers = providers.New(d.Services.Settings, d.Services.Secrets, func() string { return strings.TrimRight(d.Config.Ollama, "/") })
+	}
+	return s, nil
 }
 
 func (s *Service) Stop() {
 	s.Terms.CloseAll()
 	s.Claude.cancelAll()
 	s.Ollama.cancelAll()
+	s.Assistant.cancelAll()
 }
 
 func (s *Service) EngineURL() string {
@@ -52,7 +61,18 @@ func (s *Service) EngineURL() string {
 	return "http://" + net.JoinHostPort(host, port)
 }
 
-func (s *Service) OllamaURL() string { return strings.TrimRight(s.d.Config.Ollama, "/") }
+func (s *Service) OllamaURL() string {
+	if s.Providers != nil {
+		if p, _, err := s.Providers.Current(context.Background()); err == nil {
+			for _, e := range p.List {
+				if e.ID == "ollama" && e.BaseURL != "" {
+					return strings.TrimSuffix(strings.TrimRight(e.BaseURL, "/"), "/v1")
+				}
+			}
+		}
+	}
+	return strings.TrimRight(s.d.Config.Ollama, "/")
+}
 
 func local(addr string) bool {
 	host, _, err := net.SplitHostPort(addr)
@@ -111,10 +131,15 @@ func sessionOnly(p *contract.Principal) error {
 	return nil
 }
 
+func Android() bool { return runtime.GOOS == "android" }
+
 func (s *Service) Gate(r *http.Request) error {
 	p := contract.PrincipalFrom(r.Context())
 	if err := sessionOnly(p); err != nil {
 		return err
+	}
+	if Android() {
+		return httpx.Fail(http.StatusForbidden, "terminal_off", "Terminals do not run inside FormSocial on Android. Claude Code, Codex, OpenCode and Grok Build start in Termux from the Termux agents tab, and the assistant answers through the provider you choose.")
 	}
 	if !(local(s.d.Config.Addr) && direct(r)) && !s.remoteAllowed(r.Context()) {
 		return httpx.Fail(http.StatusForbidden, "terminal_off", "Terminals and agent programs only open when you use FormSocial on the computer it runs on. An owner can allow them from other computers by setting agents.remote_terminals to on. The Ollama chat still works.")

@@ -1,4 +1,4 @@
-use tauri::menu::{Menu, MenuBuilder, MenuEvent, MenuItemBuilder, SubmenuBuilder};
+use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, MenuEvent, MenuItemBuilder, SubmenuBuilder};
 use tauri::{AppHandle, Manager, Runtime};
 
 fn item<R: Runtime>(app: &AppHandle<R>, id: &str, label: &str, keys: Option<&str>) -> tauri::Result<tauri::menu::MenuItem<R>> {
@@ -74,6 +74,89 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     MenuBuilder::new(app)
         .items(&[&app_menu, &file, &edit, &view, &window, &help])
         .build()
+}
+
+#[derive(serde::Deserialize)]
+pub struct Spec {
+    #[serde(default)]
+    id: Option<String>,
+    #[serde(default)]
+    label: Option<String>,
+    #[serde(default)]
+    accel: Option<String>,
+    #[serde(default)]
+    enabled: Option<bool>,
+    #[serde(default)]
+    checked: Option<bool>,
+    #[serde(default)]
+    sep: bool,
+    #[serde(default)]
+    items: Option<Vec<Spec>>,
+}
+
+fn fill<'a, R: Runtime>(app: &'a AppHandle<R>, mut sub: SubmenuBuilder<'a, R, AppHandle<R>>, items: &[Spec]) -> tauri::Result<SubmenuBuilder<'a, R, AppHandle<R>>> {
+    for it in items {
+        if it.sep {
+            sub = sub.separator();
+            continue;
+        }
+        let label = it.label.clone().unwrap_or_default();
+        if let Some(children) = &it.items {
+            let inner = fill(app, SubmenuBuilder::new(app, &label), children)?.build()?;
+            sub = sub.item(&inner);
+            continue;
+        }
+        let Some(id) = &it.id else { continue };
+        let cmd = format!("cmd:{id}");
+        let enabled = it.enabled.unwrap_or(true);
+        if let Some(on) = it.checked {
+            let mut b = CheckMenuItemBuilder::with_id(cmd, &label).checked(on).enabled(enabled);
+            if let Some(k) = it.accel.as_deref() {
+                b = b.accelerator(k);
+            }
+            sub = sub.item(&b.build(app)?);
+        } else {
+            let mut b = MenuItemBuilder::with_id(cmd, &label).enabled(enabled);
+            if let Some(k) = it.accel.as_deref() {
+                b = b.accelerator(k);
+            }
+            sub = sub.item(&b.build(app)?);
+        }
+    }
+    Ok(sub)
+}
+
+pub fn from_specs<R: Runtime>(app: &AppHandle<R>, menus: &[Spec]) -> tauri::Result<Menu<R>> {
+    let app_menu = SubmenuBuilder::new(app, "FormSocial")
+        .item(&item(app, "cmd:about", "About FormSocial", None)?)
+        .separator()
+        .item(&item(app, "cmd:preferences", "Settings...", Some("CmdOrCtrl+,"))?)
+        .separator()
+        .services()
+        .separator()
+        .hide()
+        .hide_others()
+        .show_all()
+        .separator()
+        .quit()
+        .build()?;
+    let mut bar = MenuBuilder::new(app).item(&app_menu);
+    for m in menus {
+        let label = m.label.clone().unwrap_or_default();
+        let sub = fill(app, SubmenuBuilder::new(app, &label), m.items.as_deref().unwrap_or(&[]))?.build()?;
+        bar = bar.item(&sub);
+    }
+    bar.build()
+}
+
+#[tauri::command]
+pub fn native_menu_set<R: Runtime>(app: AppHandle<R>, menus: Vec<Spec>) -> Result<(), String> {
+    if !cfg!(target_os = "macos") {
+        return Ok(());
+    }
+    let bar = from_specs(&app, &menus).map_err(|e| e.to_string())?;
+    app.set_menu(bar).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 pub fn handle<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {

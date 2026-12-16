@@ -1,4 +1,6 @@
 import type { Command, Commands } from '../kit/commands';
+import { desktopShell } from '../kit/dom';
+import { offersDesktopTitlebar, setDesktopTitlebar, titlebarMode } from './caption';
 import type { MenuDef, MenuItem } from '../kit/menu';
 import { THEMES, readChoice, setTheme } from '../kit/themes';
 import { zoomIn, zoomOut, zoomReset } from '../kit/ui-scale';
@@ -35,7 +37,7 @@ export const SUGGESTED_KEYS: Record<string, string[]> = {
 
 export const fallbackLabel = (id: string): string | undefined => LABELS[id];
 
-const INSTALLS: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity', grok: 'Grok' };
+const INSTALLS: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', grok: 'Grok Build', cursor: 'Cursor', antigravity: 'Antigravity' };
 
 export interface FrameActions {
   views(): View[];
@@ -116,6 +118,11 @@ export function frameCommands(f: FrameActions): Command[] {
       const url = `${location.origin}/mcp`;
       void navigator.clipboard?.writeText(url).then(() => f.toast(`Copied ${url}`)).catch(() => f.toast(`The MCP address is ${url}`));
     } },
+    { id: 'window-minimize', label: 'Minimize', group: 'Window', run: () => { void desktopShell()?.invoke('plugin:window|minimize', { label: 'main' }).catch(() => undefined); }, enabled: () => !!desktopShell() },
+    { id: 'window-maximize', label: 'Maximize or Restore', group: 'Window', run: () => { void desktopShell()?.invoke('plugin:window|toggle_maximize', { label: 'main' }).catch(() => undefined); }, enabled: () => !!desktopShell() },
+    { id: 'desktop-titlebar', label: "Use the Desktop's Titlebar", group: 'Window', description: "Linux: the desktop draws the window's titlebar and the menus sit in their own row under it.",
+      run: () => { void setDesktopTitlebar(titlebarMode() !== 'desktop'); }, checked: () => titlebarMode() === 'desktop', enabled: () => offersDesktopTitlebar() },
+    { id: 'assistant-settings', label: 'Assistant and Providers...', icon: 'settings', group: 'Agents', run: () => f.prefs('agents') },
     ...installs,
     ...themes,
   ];
@@ -135,7 +142,8 @@ export function menuDefs(f: FrameActions): MenuDef[] {
       'comment-add', 'comment-next', 'comment-resolve', '-', 'post-schedule', 'post-unschedule', '-', 'post-archive', 'post-restore'] },
     { label: 'Audio', items: ['script-draft', 'script-approve', '-', 'voice-beat', 'voice-all', 'voice-retry', 'take-choose', '-', 'sfx-add', 'music-add', '-', 'mix-open', 'render-video', '-', 'voices-open', 'dictionary-open', 'elevenlabs-credits'] },
     { label: 'Publish', items: ['publish-preview', 'publish-now', 'publish-variant', 'publish-schedule', '-', 'accounts-open', 'accounts-check', '-', 'publish-history'] },
-    { label: 'Agents', items: ['agent-chat', 'claude-code', 'toggle-dock', 'terminal-new', '-', 'agent-activity', '-', { label: 'Install', items: Object.keys(INSTALLS).map((kind) => `install-${kind}`) }, '-', { label: 'Outside Agents', items: ['agents-ask', 'agents-allowed', 'agents-blocked'] }, 'agent-connect', 'mcp-copy'] },
+    { label: 'Agents', items: ['agent-chat', 'claude-code', 'toggle-dock', 'terminal-new', '-', 'agent-activity', 'assistant-settings', '-', { label: 'Install', items: Object.keys(INSTALLS).map((kind) => `install-${kind}`) }, '-', { label: 'Outside Agents', items: ['agents-ask', 'agents-allowed', 'agents-blocked'] }, 'agent-connect', 'mcp-copy'] },
+    { label: 'Window', items: ['window-minimize', 'window-maximize', '-', 'toggle-nav', 'toggle-inspector', 'toggle-dock', '-', 'tab-next', 'tab-prev', '-', 'desktop-titlebar'] },
     { label: 'Help', items: ['help', 'shortcuts', 'changes', '-', 'report-problem', '-', 'about'] },
   ];
 }

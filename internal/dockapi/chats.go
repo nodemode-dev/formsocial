@@ -10,9 +10,11 @@ import (
 )
 
 const (
-	routeClaudeChat = "/api/claude/chat"
-	routeOllama     = contract.RouteAgents + "/ollama"
-	routeOllamaChat = routeOllama + "/chat"
+	routeClaudeChat    = "/api/claude/chat"
+	routeOllama        = contract.RouteAgents + "/ollama"
+	routeOllamaChat    = routeOllama + "/chat"
+	routeAssistant     = contract.RouteAgents + "/assistant"
+	routeAssistantChat = routeAssistant + "/chat"
 )
 
 type chatKind struct {
@@ -32,9 +34,25 @@ func (s *Service) mountChats(r *httpx.Router, need wrap) {
 		start: func(req *http.Request, in chatInput, shown, prompt string) (func(agentrun.Emit), error) {
 			return s.run.StartOllama(req.Context(), principal(req).UserID, shown, prompt, in.Model, strings.TrimSpace(in.Note))
 		}}
-	for _, k := range []chatKind{claude, ollama} {
+	assistant := chatKind{base: routeAssistantChat, gate: s.run.ChatGate, chats: s.run.Assistant,
+		start: func(req *http.Request, in chatInput, shown, prompt string) (func(agentrun.Emit), error) {
+			return s.run.StartAssistant(req.Context(), principal(req).UserID, shown, prompt, strings.TrimSpace(in.Note))
+		}}
+	for _, k := range []chatKind{claude, ollama, assistant} {
 		s.mountChat(r, need, k)
 	}
+	r.Handle("GET "+routeAssistant+"/status", need(func(w http.ResponseWriter, req *http.Request) error {
+		if err := s.run.ChatGate(req); err != nil {
+			return err
+		}
+		e, err := s.run.AssistantStatus(req.Context())
+		out := map[string]any{"ready": err == nil, "provider": e.Name, "model": e.Model, "said": ""}
+		if err != nil {
+			out["said"] = err.Error()
+		}
+		httpx.JSON(w, http.StatusOK, out)
+		return nil
+	}))
 	r.Handle("GET "+routeOllama+"/status", need(func(w http.ResponseWriter, req *http.Request) error {
 		if err := s.run.ChatGate(req); err != nil {
 			return err

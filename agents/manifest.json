@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.8.0",
+  "app_version": "0.9.0",
   "mcp": {
     "tools": [
       "account_check",
@@ -121,10 +121,13 @@
     {
       "name": "formsocial-harness",
       "sub_skills": [
+        "android",
         "connect-server",
         "import-posts",
+        "menus-and-titlebar",
         "mix-and-render",
         "posts-and-variants",
+        "providers-and-assistant",
         "publishing",
         "recipes-and-hooks",
         "review",
@@ -144,10 +147,12 @@
       "terminal",
       "claude",
       "codex",
+      "opencode",
+      "grok",
       "cursor",
       "antigravity",
-      "grok",
-      "ollama"
+      "ollama",
+      "termux"
     ]
   },
   "extensions": null

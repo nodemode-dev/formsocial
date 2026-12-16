@@ -100,6 +100,7 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		return nil
 	})))
 	r.Handle("POST "+contract.RouteOAuth+"/{accountId}/start", owner(wrap(s.oauthStart)))
-	r.Handle("GET "+contract.RouteOAuth+"/callback", need(http.HandlerFunc(s.oauthCallback)))
+	r.Handle("GET "+contract.RouteOAuth+"/callback", d.Services.Auth.Optional(http.HandlerFunc(s.oauthCallback)))
+	r.Handle("POST "+contract.RouteOAuth+"/{accountId}/finish", owner(wrap(s.oauthFinish)))
 	return nil
 }

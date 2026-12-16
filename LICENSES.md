@@ -16,6 +16,9 @@ FormSocial is GPL-3.0-only (LICENSE, NOTICE). Everything it carries must be comp
 | golang.org/x/sys | 0.48.0 | BSD-3-Clause | brought by the driver; also internal/agentrun on Windows, the dock's terminals through ConPTY |
 | github.com/creack/pty | 1.1.24 | MIT | internal/agentrun on macOS and Linux, the dock's terminals |
 | github.com/coder/websocket | 1.8.15 | ISC | internal/agentrun, terminal and chat streams |
+| github.com/zalando/go-keyring | 0.2.9 | MIT | internal/formsecrets, the system keychain |
+| github.com/godbus/dbus/v5 | 5.2.2 | BSD-2-Clause | brought by go-keyring, the Linux Secret Service |
+| github.com/danieljoos/wincred | 1.2.3 | MIT | brought by go-keyring, the Windows Credential Manager |
 
 ## Web client (build tools only, nothing shipped to the browser from them)
 
@@ -76,12 +79,18 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | `web/src/ui/kit/dropdown.ts` | FormDeck `frontend/src/ui/dropdown.ts` | class prefix `fs-`, `aria-expanded`, Tab closes the pop, one guard |
 | `web/src/ui/kit/toast.ts` | FormDeck `frontend/src/ui/toast.ts` | class prefix `fs-`, an exported kind type, error toasts use the alert role |
 | `internal/mcp/server.go`, `tools.go`, `bridge.go` | Form.md `internal/mcp/server.go`, `tools.go`, `cmd/form-md/bridge.go` | renamed for FormSocial, FormSocial's auth and outside-agent rule, its own tools |
-| `internal/agentlookup/` | Form.md `internal/agentlookup/` | brought to the family finder 1.2.0 (Grok, the install argv, the cmd.exe check and short names), Ollama added as a further kind, desktop-only parts left out |
+| `internal/agentlookup/` | Form.md `internal/agentlookup/` | brought to the family finder 1.2.0 (Grok Build, the install argv, the cmd.exe check and short names), Ollama added as a further kind, desktop-only parts left out |
 | `internal/agentrun/`, `internal/dockapi/` | Form.md `internal/claudecode/` | renamed, the Ollama tool loop and the loopback guard added |
 | `web/src/dock-adapter.ts`, `web/src/styles/dock-tokens.css` | Form.md's files of the same names | FormSocial's kinds and token names |
 | `.mcp.json`, `.cursor/mcp.json`, `.claude/settings.json`, `examples/agents/` | Form.md's files of the same names | server name, variables and port |
 | `src-tauri/src/main.rs`, `engine_start.rs`, `reveal.rs`, `menu.rs`, `src-tauri/splash/index.html`, `tools/build_desktop`, `build_app` | Form.md's files of the same names | FormSocial's names, data folder and port; the login PATH for the server; the folder and file pickers; FormSocial's menus; Windows job object and tests left out |
 | `internal/auth/desktop.go` | Form.md `internal/auth/desktop.go` | FormSocial's users table, the owner named after the Mac's user, the window lands on Home |
+| `internal/formsecrets/`, `internal/userfile/` | FormNET 0.13.0 `internal/formsecrets/`, `internal/userfile/` (Apache-2.0), the Go form of the family's `form_secrets.py` | module path, comments taken out, the Windows file check left out |
+| `internal/providers/` | FormNET 0.13.0 `internal/providers/` (Apache-2.0) | settings kept in FormSocial's settings table, keys through `contract.Secrets`, the instructions passed in, token counts read |
+| `src-tauri/src/titlebar.rs`, `web/src/ui/frame/caption.ts`, `web/src/dock-tabs.ts`, `web/src/android.ts` | FormNET 0.13.0's files of similar names (Apache-2.0) | FormSocial's names, classes and bridge |
+| `android/` | FormNET 0.13.0 `android/` (Apache-2.0), itself after FormPDF's shell | FormSocial's names, port, shared media files, Custom Tab sign-in and the save sheet; `SecretKey.kt`, `Termux.kt`, `EngineProvider.kt` are the family's shared files, only the package line changed |
+| `web/src/dock/` 2.4.0 | the family dock module, byte for byte as in FormNET and Form.md | nothing |
+| AndroidX browser 1.8.0 | Apache-2.0 | the Android shell, Custom Tabs for sign-in |
 
 ### Written here from family recipes
 

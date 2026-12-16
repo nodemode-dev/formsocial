@@ -19,6 +19,8 @@ const ICONS = {
   plus: L('<path d="M12 5.5v13M5.5 12h13"/>'),
   minus: L('<path d="M5.5 12h13"/>'),
   close: L('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  capMin: L('<path d="M6 12h12"/>'),
+  capMax: L('<rect x="6" y="6" width="12" height="12" rx="1"/>'),
   check: L('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   chevronDown: L('<path d="M7 10l5 5 5-5"/>'),
   chevronUp: L('<path d="M7 14l5-5 5 5"/>'),
