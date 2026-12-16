@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.9.0" src="https://img.shields.io/badge/status-Live%20--%20v0.9.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.9.1" src="https://img.shields.io/badge/status-Live%20--%20v0.9.1-2ea043?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
@@ -156,7 +156,7 @@ FormSocial for Android is the same server and window as the desktop app, for And
 - Share videos and pictures from another app into FormSocial to start a post. Exports go through Android's save sheet.
 - Connect for X and YouTube opens the sign-in in a Custom Tab and comes back to `http://127.0.0.1:8790/api/oauth/callback` on the device; FormSocial finishes the sign-in when you return. The platform must allow that address (for YouTube, a Desktop app OAuth client). Every other platform takes pasted details, so every platform can be signed in on Android.
 - The dock's chat answers through the provider you choose. Ollama is reached by its address. Claude Code, Codex, OpenCode and Grok Build start in Termux once FormSocial may run commands there and `allow-external-apps=true` is set; terminals do not run inside the app.
-- Mixing and rendering need FFmpeg from formai-binaries' Android release. A build made before that release exists says plainly that mixing and rendering are not in it; writing, voice-over, review and publishing work.
+- Mixing and rendering use FFmpeg from formai-binaries' Android release, which the APK carries. A build made without it says plainly that mixing and rendering are not in it; writing, voice-over, review and publishing work.
 
 ## Extensions
 

@@ -2,6 +2,14 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.9.1
+
+A small fix release.
+
+### Fixed
+
+- The Android app builds with FFmpeg inside it, so mixing audio and rendering video work on a phone or tablet. It uses FFmpeg release 7.1.5-3, which has an Android build, and every file is checked before it is packed.
+
 ## 0.9.0
 
 FormSocial comes to Android, the dock's chat can answer through a provider you choose, and Windows and Linux get FormSocial's own titlebar.

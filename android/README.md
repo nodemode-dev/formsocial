@@ -8,6 +8,6 @@ The Android app is the same server and the same window as the desktop app. `setu
 - Sign-in to X and YouTube opens a Custom Tab; the platform sends it back to `http://127.0.0.1:8790/api/oauth/callback` on the device, and FormSocial finishes the sign-in when you return to it. The other platforms take pasted details and need no sign-in page.
 - Agents: the chat answers through the provider chosen in Settings, Agents, Assistant; Ollama is reached by its address; Claude Code, Codex, OpenCode and Grok Build start in Termux (`Termux.kt`). Terminals do not run inside the app.
 - `EngineProvider.kt` answers other Form apps signed with the same key with the server's address and window key (contract C9).
-- FFmpeg comes from formai-binaries' `aarch64-linux-android` release when one is recorded in `setup/ffmpeg-android.sha256`; until then the build needs `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1` and mixing and rendering say they are not in this build.
+- FFmpeg comes from formai-binaries' `ffmpeg-7.1.5-3` release for `aarch64-linux-android`, every file checked against `setup/ffmpeg-android.sha256` before it is packed. With no pins recorded the build needs `FORMAI_ANDROID_ALLOW_MISSING_BINARIES=1` and mixing and rendering say they are not in this build.
 
 Android 14 (API 34) or newer, arm64.
