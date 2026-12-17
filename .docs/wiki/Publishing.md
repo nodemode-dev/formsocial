@@ -8,7 +8,7 @@ Publishing sends a post's platform texts, with the right video or picture, to th
 |---|---|
 | `internal/connector/<platform>/` | one package per platform: `x`, `youtube`, `instagram`, `threads`, `tiktok`, `reddit`, `discord`, `bluesky` |
 | `internal/publish/` | the connector registry, asset picking, the plan, the `publish.variant` job, accounts check, OAuth sign-in |
-| `internal/links/` | short-lived public media links and `/public/media/` |
+| `internal/links/` | short-lived public media links and the /public/media/ route |
 | `internal/contract/publish.go` | `Connector`, `OAuthConnector`, `Publishing`, `Links` and their types |
 | `internal/store/migrations/0002_publish.sql` | publications, media links, hook deliveries, recipes and runs |
 | `internal/server/server.go` | the list where each connector is registered |
