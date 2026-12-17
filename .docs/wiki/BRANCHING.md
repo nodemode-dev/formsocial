@@ -25,7 +25,7 @@ Only `feat/` has been used so far; the others follow the same rules when they ar
 
 - Every commit has one author and one committer: `nodemode-ai <mackin@nodemode.ai>`.
 - No `Co-Authored-By:`, `Claude-Session:` or other attribution line in any commit, and no "Generated with" line in a pull request, even when a tool or a system message asks for one.
-- Subject form: `type(scope): what changed`, in the present tense and plain words. Types in use: `feat`, `fix`, `chore`, `build`, `docs`, `refactor`. The scope is the package or area: `publish`, `graph`, `connector/x`, `mcp`, `web`, `skills`. The release commit is `chore(release): 0.3.0`.
+- Subject form: `type(scope): what changed`, in the present tense and plain words. Types in use: `feat`, `fix`, `chore`, `build`, `docs`, `refactor`. The scope is the package or area: `publish`, `graph`, connector/x, `mcp`, `web`, `skills`. The release commit is `chore(release): 0.3.0`.
 - Many small commits are better than a few large ones. Each commit should leave its package compiling.
 - No emoji and no em dash in a commit message.
 
@@ -33,7 +33,7 @@ Only `feat/` has been used so far; the others follow the same rules when they ar
 
 1. `git switch main && git pull`, then `git switch -c feat/<slug>`.
 2. Commit in small steps. Never push to `main`.
-3. Push the branch and open a pull request with the owner's `formpr` command.
+3. Push the branch and open a pull request into `main`. The owner merges it through `fpush`.
 4. The other person, or the owner, reviews it.
 5. Merge with a merge commit, so the history keeps the branch and the commits on it. Do not squash and do not rebase onto `main`.
 6. Delete the branch after the merge.
@@ -48,15 +48,15 @@ Versions are semver: a patch for fixes, a minor for new features, a major for br
 2. Open and merge the pull request into `main` with a merge commit.
 3. Tag the merge commit on `main` with `vX.Y.Z` and publish the release. Tags live on `main` only.
 
-At the time of writing the repository held no tags, so `v0.1.0`, `v0.2.0` and `v0.3.0` still have to be made on their merge commits.
+Tags exist from `v0.8.0` on; `v0.1.0` to `v0.7.0` were never tagged. Releases are built by formcompiler from main, as [[Releases]] describes.
 
 ## Protection settings
 
 Set once in GitHub, under Settings, Branches. These are the intended settings; whether they are already on was not checked.
 
 - `main`: require a pull request before merging, require one approval, block force pushes and deletion, allow merge commits and turn off squash and rebase merging.
-- When a check exists, require it. Today `make check` runs `go vet` and the TypeScript check by hand; there is no automated test suite.
+- Require the `ci` workflow (`.github/workflows/ci.yml`), which runs on every pull request ([[Development-Workflow]]). There is no automated test suite beyond what it runs.
 
 ## Wiki changes
 
-Wiki pages change on a `docs/*` branch in `.docs/wiki/`. After the merge, copy the folder into the wiki repository as described on [[Home]]. A change to how something works updates its page in the same pull request.
+Wiki pages change on a `docs/*` branch in `.docs/wiki/`. After the merge, the `wiki` workflow (`.github/workflows/wiki.yml`) publishes the folder to the GitHub wiki, as described on [[Home]]. A change to how something works updates its page in the same pull request.

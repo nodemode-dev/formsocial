@@ -4,7 +4,7 @@ FormSocial is built for one person or a small team and runs happily on one compu
 
 ## Build and run
 
-`./build_app` builds the web client and one binary at `bin/formsocial` with the client inside. Copy that binary, plus ffmpeg and ffprobe on the server's path, and run it. It listens on `FORMSOCIAL_ADDR`, default `127.0.0.1:8790`. Keep that default and put a reverse proxy in front of it. The `/healthz` route answers when the server is up.
+`./build_app --server-only` builds the web client and one binary, formsocial in the bin folder, with the client inside. Copy that binary, plus ffmpeg and ffprobe on the server's path, and run it. It listens on `FORMSOCIAL_ADDR`, default `127.0.0.1:8790`. Keep that default and put a reverse proxy in front of it. The /healthz route answers when the server is up.
 
 ## The settings it reads
 
@@ -14,7 +14,7 @@ FormSocial is built for one person or a small team and runs happily on one compu
 |---|---|---|
 | `FORMSOCIAL_ADDR` | `127.0.0.1:8790` | address the server listens on |
 | `FORMSOCIAL_DATA` | `data` | folder for the database, media, audio, renders and the key file |
-| `FORMSOCIAL_KEY_FILE` | `secret.key` in the data folder | the 32-byte key that seals stored secrets |
+| `FORMSOCIAL_KEY_FILE` | `secret.key` in the data folder | only an older FormSocial's key file: read once at start to move its secrets into the key store, then removed |
 | `FORMSOCIAL_PUBLIC_URL` | empty | public https address of this server, for platforms that fetch media by link and for incoming hook addresses |
 | `FORMSOCIAL_FFMPEG` | `ffmpeg` | program used to mix and mux |
 | `FORMSOCIAL_FFPROBE` | `ffprobe` | program used to read media facts |
@@ -24,7 +24,7 @@ FormSocial is built for one person or a small team and runs happily on one compu
 
 Agents add `FORMSOCIAL_MCP_URL` and `FORMSOCIAL_MCP_TOKEN` on their own side. Each platform connector also reads an optional `..._BASE` address (listed in `CLAUDE.md`); leave them unset on a real server, they exist so a stand-in can replace a platform.
 
-Back up the whole data folder together with `secret.key`. Put the key somewhere the data folder is not, if you can, so one stolen copy does not hold both.
+Since v0.9.0 stored secrets live in the family key store (`internal/formsecrets`): the system keychain when the server has one, otherwise `secrets.sealed` in the data folder with its key `secrets.key` in the server user's config folder (`$XDG_CONFIG_HOME/formsocial`, usually `~/.config/formsocial`), never beside it. A headless Linux server usually has no Secret Service, so expect the sealed file. Back up the data folder and the key folder separately, so one stolen copy does not hold both; without the key the secrets cannot be read again. `formsocial where` says which store is in use.
 
 ## A public address, and why Instagram and Threads need one
 

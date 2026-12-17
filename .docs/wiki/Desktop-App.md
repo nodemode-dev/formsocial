@@ -12,14 +12,14 @@ Needs Go 1.26 or newer, Node 22 or newer, the Xcode Command Line Tools (`xcode-s
 
 It builds the web client, compiles the server, puts it inside the app and bundles:
 
-- `src-tauri/target/release/bundle/macos/FormSocial.app`
-- `src-tauri/target/release/bundle/dmg/FormSocial_0.4.0_aarch64.dmg` (or `_x64` on an Intel Mac)
+- FormSocial.app under src-tauri/target/release/bundle/macos
+- a .dmg under src-tauri/target/release/bundle/dmg, named `FormSocial_[version]_aarch64.dmg` (or `_x64` on an Intel Mac)
 
 Open it with `open src-tauri/target/release/bundle/macos/FormSocial.app`, or copy it to Applications. The first build of the Rust part takes a few minutes; later builds are quicker.
 
 | Option | What it does |
 | --- | --- |
-| `--server-only` | stop after the server binary, `bin/formsocial`, as before 0.4.0 |
+| `--server-only` | stop after the server binary (formsocial in the bin folder), as before 0.4.0 |
 | `--bundles app` | the .app only, no .dmg |
 | `--debug` | a debug build, quicker to compile |
 | `--skip-web` | reuse the web client already in `web/dist` |
@@ -34,7 +34,7 @@ On Linux the same `./build_app` makes a `.deb` and an `.AppImage`; it needs WebK
 
 The AppImage adds itself, with its icons, to your applications menu the first time it starts (`~/.local/share/applications/ai.nodemode.formsocial.desktop`), and keeps the entry pointing at the AppImage when you move the file. A notice says so once and offers Remove; Settings, General, "Add to the applications menu (AppImage)" turns it off or on at any time. The `.deb` installs its own entry, so this does nothing there.
 
-On Windows (from 0.6.0) run `./build_app` in Git Bash. It needs Go, Node, Rust through rustup with the MSVC toolchain (`rustup default stable-msvc`) and the Visual Studio C++ build tools. It compiles `bin/formsocial.exe`, puts it inside the app as `formsocial-server-x86_64-pc-windows-msvc.exe` and bundles an NSIS installer in `src-tauri/target/release/bundle/nsis`. Releases from formcompiler also carry a portable zip that runs without installing. The window uses WebView2, which Windows 10 and 11 carry.
+On Windows (from 0.6.0) run `./build_app` in Git Bash. It needs Go, Node, Rust through rustup with the MSVC toolchain (`rustup default stable-msvc`) and the Visual Studio C++ build tools. It compiles formsocial.exe in the bin folder, puts it inside the app as `formsocial-server-x86_64-pc-windows-msvc.exe` and bundles an NSIS installer under src-tauri/target/release/bundle/nsis. Releases from formcompiler also carry a portable zip that runs without installing. The window uses WebView2, which Windows 10 and 11 carry.
 
 What differs on Windows: the agent dock's terminals and agent programs run in the Windows pseudo console (ConPTY), which needs Windows 10 version 1809 or later; the shell tab is PowerShell, else COMSPEC. The server is given the computer's PATH as it is, so `ffmpeg` and `ffprobe` must be on it. The data folder is `FormSocial` in your user folder.
 
@@ -56,9 +56,9 @@ File, Connect a Folder (or Import on Home, or Cmd+I) opens Import and connect. T
 
 | Kind | Choose | What becomes of it |
 | --- | --- | --- |
-| Social posts folder | the folder that holds one folder per post or series, each with clips and a `caption.txt` | a post per folder, its clips and pictures attached |
-| Voice-over scripts | the `VO_SCRIPTS.md` file | a timed script per post, matched to the posts by their clips |
-| X post kit | the post kit `.html` file | an X variant per post in the kit |
+| Social posts folder | the folder that holds one folder per post or series, each with clips and a caption.txt file | a post per folder, its clips and pictures attached |
+| Voice-over scripts | the voice-over scripts Markdown file (VO_SCRIPTS.md in the FormAI set) | a timed script per post, matched to the posts by their clips |
+| X post kit | the post kit HTML file | an X variant per post in the kit |
 
 Connect the social posts folder first: the scripts and the kit attach to the posts it makes.
 
@@ -78,7 +78,12 @@ Clips and pictures are copied into `~/FormSocial/media` when imported, so a post
 
 ## Menus
 
-The menu bar at the top of the screen carries FormSocial, File, Edit, View, Window and Help. The items run the same commands as the menus inside the window. Help, Show the Data Folder opens `~/FormSocial` in Finder.
+Since v0.9.0 the menus are built from the window's one command list (`web/src/ui/frame/menus.ts`): File, Edit, View, Post, Audio, Publish, Agents, Window and Help, the same labels and shortcuts as the command palette ([[User-Manual]] lists every item).
+
+- **macOS:** every menu is in the Mac's menu bar (`web/src/ui/frame/native-menu.ts`), after a FormSocial menu, and none is drawn in the window.
+- **Windows and Linux:** the window has no system frame; FormSocial draws its own titlebar with the menus, the title and the window buttons (`src-tauri/src/titlebar.rs`, `web/src/ui/frame/caption.ts`). On Linux, Settings, General, Titlebar, "Use the desktop's titlebar" (also Window > Use the Desktop's Titlebar) gives the desktop's titlebar back, with the menus in a row under it.
+
+Earlier versions had a Help, Show the Data Folder item; it is gone. `./formsocial where` (or Settings, General, Server) shows the data folder.
 
 ## Interface size
 
