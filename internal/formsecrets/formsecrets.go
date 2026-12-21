@@ -91,6 +91,7 @@ type Store struct {
 	mode    string
 	kr      keychain
 	android []byte
+	held    map[string]string
 }
 
 func New(appID, dataDir string, androidKey []byte, keyDir string) (*Store, error) {
@@ -363,7 +364,19 @@ func (s *Store) Get(name string) (string, bool, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.getLocked(name)
+	if v, ok := s.held[name]; ok {
+		return v, true, nil
+	}
+	v, ok, err := s.getLocked(name)
+	if err != nil {
+		return "", false, err
+	}
+	if ok {
+		s.noteLocked(name, v)
+	} else {
+		s.dropLocked(name)
+	}
+	return v, ok, nil
 }
 
 func (s *Store) getLocked(name string) (string, bool, error) {
@@ -433,7 +446,11 @@ func (s *Store) Set(name, value string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.setLocked(name, value)
+	if err := s.setLocked(name, value); err != nil {
+		return err
+	}
+	s.noteLocked(name, value)
+	return nil
 }
 
 func (s *Store) setLocked(name, value string) error {
@@ -455,6 +472,14 @@ func (s *Store) Delete(name string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := s.deleteLocked(name); err != nil {
+		return err
+	}
+	s.dropLocked(name)
+	return nil
+}
+
+func (s *Store) deleteLocked(name string) error {
 	if s.modeLocked() == "keychain" {
 		if err := s.kr.Delete(s.appID, name); err != nil && !errors.Is(err, keyring.ErrNotFound) {
 			return fail("the system keychain refused to delete %q (%s)", name, errName(err))
@@ -484,6 +509,10 @@ func (s *Store) Delete(name string) error {
 func (s *Store) Names() ([]string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.namesLocked()
+}
+
+func (s *Store) namesLocked() ([]string, error) {
 	if s.modeLocked() != "keychain" {
 		values, err := s.readMap()
 		if err != nil {
@@ -526,11 +555,13 @@ func (s *Store) MigratePlain(name, value string) (string, error) {
 		return "", err
 	}
 	if ok {
+		s.noteLocked(name, kept)
 		return kept, nil
 	}
 	if err := s.setLocked(name, value); err != nil {
 		return "", err
 	}
+	s.noteLocked(name, value)
 	back, ok, err := s.getLocked(name)
 	if err != nil {
 		return "", err

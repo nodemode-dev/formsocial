@@ -73,8 +73,9 @@ export function elevenLabsSection(ctx: ViewContext): PrefsSection {
 
     let envKey = false;
     let secretSet = false;
+    let secretEnd = '';
     const paintKey = (): void => {
-      setText(keyState, secretSet ? 'Set' : envKey ? 'Set by ELEVENLABS_API_KEY when the server started' : 'Not set');
+      setText(keyState, secretSet ? `Key kept${secretEnd ? `, ends ${secretEnd}` : ''}` : envKey ? 'Set by ELEVENLABS_API_KEY when the server started' : 'Not set');
       setDisabled(removeBtn, !owner || !secretSet);
     };
 
@@ -122,7 +123,7 @@ export function elevenLabsSection(ctx: ViewContext): PrefsSection {
     let values: Record<string, string> = {};
     const loadAll = async (): Promise<void> => {
       const [st, env, voices, models] = await Promise.allSettled([settingsApi.read(), settingsApi.env(), api.get<{ voices: Voice[] }>(`${ROUTES.speech}/voices`), api.get<{ models: Model[] }>(`${ROUTES.speech}/models`)]);
-      if (st.status === 'fulfilled') { values = st.value.values; secretSet = !!st.value.secrets[SECRET]; }
+      if (st.status === 'fulfilled') { values = st.value.values; secretSet = !!st.value.secrets[SECRET]; secretEnd = st.value.secrets_last4?.[SECRET] ?? ''; }
       if (env.status === 'fulfilled') envKey = !!env.value.find((i) => i.name === 'ELEVENLABS_API_KEY')?.set;
       paintKey();
       for (const m of MODEL_KEYS) setValue(modelInputs.get(m.key) as HTMLInputElement, values[m.key] ?? '');
@@ -148,6 +149,7 @@ export function elevenLabsSection(ctx: ViewContext): PrefsSection {
         await api.put(`${ROUTES.settings}/secrets/${SECRET}`, { value: v });
         input.value = '';
         secretSet = true;
+        secretEnd = v.length >= 8 ? v.slice(-4) : '';
         paintKey();
         say(keyMsg, 'Key saved. Checking it with ElevenLabs...');
         await loadStatus();

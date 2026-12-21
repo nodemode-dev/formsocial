@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/nodemode-dev/formsocial/internal/app"
+	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/formsecrets"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
 )
@@ -42,8 +43,11 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		if err != nil {
 			return err
 		}
-		has, err := s.HasKey(req.Context(), p)
-		out := map[string]any{"providers": p, "assistant": a, "presets": Presets, "has_key": has, "error": ""}
+		has, ends, err := s.HasKey(req.Context(), p)
+		if who := contract.PrincipalFrom(req.Context()); who == nil || who.Role != "owner" {
+			ends = nil
+		}
+		out := map[string]any{"providers": p, "assistant": a, "presets": Presets, "has_key": has, "key_last4": ends, "error": ""}
 		if err != nil {
 			out["error"] = err.Error()
 		}

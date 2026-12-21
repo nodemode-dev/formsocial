@@ -56,7 +56,8 @@ export function assistantGroup(ctx: ViewContext): HTMLElement {
     base.readOnly = !editable(e);
     setValue(model, e?.model ?? '');
     const has = !!e && s.has_key[e.id] === true;
-    setText(keyState, !e ? '' : has ? `A key for ${e.name} is saved. FormSocial never shows it and sends it only to ${e.base_url}.` : LOCAL.has(e.id) ? `${e.name} usually needs no key.` : `No key for ${e.name} yet.`);
+    const end = e ? s.key_last4?.[e.id] ?? '' : '';
+    setText(keyState, !e ? '' : has ? `A key for ${e.name} is saved${end ? `, ends ${end}` : ''}. FormSocial never shows it and sends it only to ${e.base_url}.` : LOCAL.has(e.id) ? `${e.name} usually needs no key.` : `No key for ${e.name} yet.`);
     setHidden(keyDrop, !has);
     setText(where, s.keys?.backend ? `Keys are kept in: ${s.keys.backend}.` : '');
     if (s.error) say(msg, s.error, true);

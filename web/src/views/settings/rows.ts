@@ -29,7 +29,7 @@ export function errText(e: unknown, fallback = 'That did not work. Try again.'):
   return /[.!?]$/.test(s) ? s : s + '.';
 }
 
-export interface SettingsOut { values: Record<string, string>; secrets: Record<string, boolean> }
+export interface SettingsOut { values: Record<string, string>; secrets: Record<string, boolean>; secrets_last4?: Record<string, string> }
 export interface EnvItem { name: string; help: string; set: boolean; secret: boolean; value?: string }
 
 export const settingsApi = {
