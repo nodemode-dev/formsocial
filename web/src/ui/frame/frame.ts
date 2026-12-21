@@ -25,6 +25,7 @@ import { startScreen, type AuthState } from './start';
 const LAST_KEY = 'formsocial.last';
 const TABS_KEY = 'formsocial.tabs';
 const LAYOUT_KEY = 'formsocial.layout';
+const NAV_MIN = 180, NAV_MAX = 420, NAV_DEFAULT = 232, NAV_COLLAPSE = 120;
 
 interface Slot { view: View; section: HTMLElement; insp: HTMLElement | null; item: HTMLElement | null; badge: HTMLElement | null; mounted: boolean; inspMounted: boolean }
 interface Layout { nav: number; insp: number; navHidden: boolean; mini: boolean; inspHidden: boolean }
@@ -69,7 +70,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
       <span class="fs-sep"></span>
       ${tool('command-palette', 'commandPalette', 'Find a command')}${tool('agent-chat', 'chat', 'Chat with an agent')}${tool('toggle-dock', 'terminal', 'Terminal and agents')}
       <button class="fs-tt-btn" type="button" data-act="bell" aria-label="Reviews waiting" title="Reviews waiting">${icon('bell', 16)}<span class="fs-tt-dot"></span></button>
-      ${tool('preferences', 'settings', 'Settings')}
+      <button class="fs-tt-btn" type="button" data-cmd="preferences" data-prefs-open aria-haspopup="dialog" aria-expanded="false" aria-label="Settings" title="Settings">${icon('settings', 16)}</button>
       <button class="fs-tt-btn fs-tt-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More tools" title="More tools">${icon('more', 16)}</button>
       <span class="fs-sep"></span>
       <button class="fs-share-btn" type="button" data-cmd="post-request-review">${icon('review', 14)}<span>Request review</span></button>
@@ -80,11 +81,11 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   <div class="fs-tabs"></div>
   <div class="fs-main">
     <nav class="fs-nav" aria-label="Sections"><div class="fs-nav-brand">${brandMark(26)}<span class="fs-nav-brand-name">FormSocial</span><span class="fs-nav-brand-by" translate="no">by nodemode.ai</span></div><div class="fs-nav-scroll"></div><div class="fs-nav-foot"></div></nav>
-    <div class="fs-resizer" data-edge="nav" role="separator" aria-orientation="vertical" aria-label="Resize the navigation" tabindex="0"></div>
+    <div class="fs-resizer" data-edge="nav" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${NAV_MAX}" aria-valuenow="${layout.nav}" title="Drag to resize, double-click to reset"></div>
     <main class="fs-stage"></main>
     <div class="fs-resizer" data-edge="inspector" role="separator" aria-orientation="vertical" aria-label="Resize the inspector" tabindex="0"></div>
     <aside class="fs-inspector" aria-label="Inspector"></aside>
-    <button class="fs-nav-fold" type="button" data-cmd="toggle-nav" aria-label="Hide or show the navigation">${icon('chevronLeft', 12)}</button>
+    <button class="fs-nav-fold" type="button" data-cmd="toggle-nav" aria-label="Hide the side panel" title="Hide the side panel">${icon('chevronLeft', 14)}</button>
   </div>
   <div id="dock-slot" class="fs-dock-slot"></div>
   <footer class="fs-status">
@@ -125,13 +126,18 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   let currentRest = '';
   let tabs: OpenTab[] = store.get<OpenTab[]>(TABS_KEY, []).filter((t) => t && typeof t.id === 'string');
 
-  const applyLayout = (): void => {
+  const navSeam = q(app, '.fs-resizer[data-edge="nav"]');
+  const navFold = q(app, '.fs-nav-fold');
+  const applyLayout = (save = true): void => {
     setStyleVar(app, '--fs-nav-w', `${layout.nav}px`);
     setStyleVar(app, '--fs-inspector-w', `${layout.insp}px`);
     setClass(app, 'is-nav-hidden', layout.navHidden);
     setClass(app, 'is-nav-mini', layout.mini && !layout.navHidden);
     setClass(app, 'is-inspector-hidden', layout.inspHidden);
-    store.set(LAYOUT_KEY, layout);
+    navSeam.setAttribute('aria-valuenow', String(layout.nav));
+    setTitle(navFold, layout.navHidden ? 'Show the side panel' : 'Hide the side panel');
+    navFold.setAttribute('aria-label', navFold.title);
+    if (save) store.set(LAYOUT_KEY, layout);
   };
   applyLayout();
 
@@ -163,7 +169,7 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
   for (const v of sections.get('foot') ?? []) navFoot.append(navItem(v));
   navFoot.append(
     el(`<button class="fs-nav-item" type="button" data-cmd="toggle-dock">${icon('agent', 16)}<span class="fs-nav-label">Agents</span></button>`),
-    el(`<button class="fs-nav-item" type="button" data-cmd="preferences">${icon('settings', 16)}<span class="fs-nav-label">Settings</span></button>`),
+    el(`<button class="fs-nav-item" type="button" data-cmd="preferences" data-prefs-open aria-haspopup="dialog" aria-expanded="false" title="Settings">${icon('settings', 16)}<span class="fs-nav-label">Settings</span></button>`),
   );
   const userRow = el(`<button class="fs-nav-user" type="button" aria-haspopup="menu" data-act="account"><span class="fs-row-avatar"></span><span class="fs-nav-user-text"><span class="fs-nav-user-name"></span><span class="fs-nav-user-role"></span></span>${icon('more', 14)}</button>`);
   setText(q(userRow, '.fs-row-avatar'), initials(user.name));
@@ -193,9 +199,17 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
 
   let prefs: Prefs | null = null;
   const pendingSections: Parameters<ViewContext['registerPrefsSection']>[0][] = [];
+  const markGears = (open: boolean): void => {
+    for (const b of Array.from(app.querySelectorAll<HTMLElement>('[data-prefs-open]'))) b.setAttribute('aria-expanded', String(open));
+  };
   const openPrefs = (section?: string): void => {
-    if (!prefs) { prefs = new Prefs({ confirm: confirmAction, toast: (t, k) => toast(t, k) }); for (const s of pendingSections) prefs.add(s); }
+    if (!prefs) {
+      prefs = new Prefs({ confirm: confirmAction, toast: (t, k) => toast(t, k) });
+      prefs.onClose = () => markGears(false);
+      for (const s of pendingSections) prefs.add(s);
+    }
     prefs.show(section);
+    markGears(true);
   };
 
   const go = (id: string, rest = ''): void => {
@@ -422,25 +436,33 @@ function mountShell(root: HTMLElement, views: View[], user: Principal, opts: Sta
 
   const resizer = (edge: 'nav' | 'inspector'): void => {
     const node = q(app, `.fs-resizer[data-edge="${edge}"]`);
-    const limits = edge === 'nav' ? [180, 360] as const : [260, 520] as const;
-    const set = (w: number): void => { const v = Math.round(Math.max(limits[0], Math.min(limits[1], w))); if (edge === 'nav') layout.nav = v; else layout.insp = v; applyLayout(); };
+    const limits = edge === 'nav' ? [NAV_MIN, NAV_MAX, NAV_DEFAULT] as const : [260, 520, 308] as const;
+    const set = (w: number, save = true): void => { const v = Math.round(Math.max(limits[0], Math.min(limits[1], w))); if (edge === 'nav') layout.nav = v; else layout.insp = v; applyLayout(save); };
     node.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || (edge === 'nav' && layout.mini)) return;
       e.preventDefault();
       node.setPointerCapture(e.pointerId);
       setClass(node, 'is-dragging', true);
       const from = edge === 'nav' ? layout.nav : layout.insp, x0 = e.clientX;
-      const move = (ev: PointerEvent): void => set(from + (edge === 'nav' ? ev.clientX - x0 : x0 - ev.clientX));
-      const up = (): void => { setClass(node, 'is-dragging', false); node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up); };
+      const move = (ev: PointerEvent): void => {
+        const raw = from + (edge === 'nav' ? ev.clientX - x0 : x0 - ev.clientX);
+        if (edge === 'nav' && raw < NAV_COLLAPSE) { set(from, false); up(); actions.toggleNav(); return; }
+        set(raw, false);
+      };
+      const up = (): void => { applyLayout(); setClass(node, 'is-dragging', false); node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up); };
       node.addEventListener('pointermove', move);
       node.addEventListener('pointerup', up);
       node.addEventListener('pointercancel', up);
     });
+    node.addEventListener('dblclick', () => { if (edge !== 'nav' || !layout.mini) set(limits[2]); });
     node.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (edge === 'nav' && layout.mini) return;
+      const now = edge === 'nav' ? layout.nav : layout.insp;
+      const step = (e.shiftKey ? 32 : 8) * (edge === 'nav' ? 1 : -1);
+      const to = e.key === 'ArrowRight' ? now + step : e.key === 'ArrowLeft' ? now - step : e.key === 'Home' ? limits[0] : e.key === 'End' ? limits[1] : e.key === 'Enter' ? limits[2] : NaN;
+      if (Number.isNaN(to)) return;
       e.preventDefault();
-      const d = (e.key === 'ArrowRight' ? 16 : -16) * (edge === 'nav' ? 1 : -1);
-      set((edge === 'nav' ? layout.nav : layout.insp) + d);
+      set(to);
     });
   };
   resizer('nav');

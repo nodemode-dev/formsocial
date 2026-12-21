@@ -1,6 +1,7 @@
 import type { Take } from '../../api/types';
 import { focusables } from '../../ui/kit/dialogs';
 import { el, patchList, q, setClass, setDisabled, setText, setTitle } from '../../ui/kit/dom';
+import { placePop } from '../../ui/kit/menu-fit';
 import { ago, fileUrl, secs, spokenMs } from './data';
 import { onPlaying, playIcons, playing, setPlayIcon, toggle } from './player';
 import type { Hub } from './state';
@@ -122,11 +123,6 @@ export class TakesPop {
 
   private place(): void {
     if (this.pop.hidden || !this.anchor) return;
-    const r = this.anchor.getBoundingClientRect();
-    const w = this.pop.offsetWidth, h = this.pop.offsetHeight;
-    const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
-    const top = r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h);
-    this.pop.style.left = `${Math.round(left)}px`;
-    this.pop.style.top = `${Math.round(top)}px`;
+    placePop(this.pop, this.anchor.getBoundingClientRect());
   }
 }

@@ -55,8 +55,7 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 .fs-resizer:hover::after, .fs-resizer.is-dragging::after, .fs-resizer:focus-visible::after { background: var(--accent-color); transform: scaleX(2); }
 .fs-app.is-nav-mini .fs-resizer[data-edge="nav"] { cursor: default; }
 
-.fs-nav-fold { position: absolute; top: 50%; left: calc(var(--fs-nav-cur) + var(--fs-nav-gap)); z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; margin-top: -28px; padding: 0; border: 1px solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; opacity: 0; transition: opacity var(--transition-fast); }
-.fs-main:hover > .fs-nav-fold, .fs-nav-fold:focus-visible, .fs-app.is-nav-hidden .fs-nav-fold { opacity: 1; }
+.fs-nav-fold { position: absolute; top: 50%; left: calc(var(--fs-nav-cur) + var(--fs-nav-gap)); z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; margin-top: -28px; padding: 0; border: 1px solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; }
 .fs-nav-fold:hover { background: var(--surface-raised); color: var(--text-primary); }
 .fs-nav-fold:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .fs-app.is-nav-hidden .fs-nav-fold .icon { transform: rotate(180deg); }

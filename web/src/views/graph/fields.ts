@@ -1,6 +1,7 @@
 import { enhanceSelect } from '../../ui/kit/dropdown';
 import { el, escapeHtml, patchList, q, setDisabled, setHidden, setText } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
+import { MORE_HTML, placePop, showMore } from '../../ui/kit/menu-fit';
 import { OUTPUT_KEYS, POST_KEYS, TRIGGER_KEYS, type Field, type Graph } from './data';
 import { catalog } from './store';
 
@@ -46,13 +47,14 @@ export function placeholdersFor(graph: Graph, triggerKind: string, stepId: strin
 }
 
 export class PlaceholderPop {
-  private readonly pop = el('<div class="fs-pop fs-graph-ph" role="menu" hidden><div class="fs-pop-head">Insert a placeholder</div><div class="fs-graph-ph-list"></div></div>');
+  private readonly pop = el(`<div class="fs-pop fs-graph-ph" role="menu" hidden><div class="fs-pop-head">Insert a placeholder</div><div class="fs-menu-list fs-graph-ph-list"></div>${MORE_HTML}</div>`);
   private target: HTMLInputElement | HTMLTextAreaElement | null = null;
   private anchor: HTMLElement | null = null;
 
   constructor() {
     (document.getElementById('overlay-root') ?? document.body).append(this.pop);
     const list = q(this.pop, '.fs-graph-ph-list');
+    list.addEventListener('scroll', () => showMore(this.pop, list), { passive: true });
     list.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ph]');
       if (b?.dataset.ph) this.insert(b.dataset.ph);
@@ -76,10 +78,9 @@ export class PlaceholderPop {
       update: () => undefined,
     });
     setHidden(this.pop, false);
-    const r = anchor.getBoundingClientRect();
-    const h = this.pop.offsetHeight, w = this.pop.offsetWidth;
-    this.pop.style.left = `${Math.round(Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4)))}px`;
-    this.pop.style.top = `${Math.round(r.bottom + 4 + h <= window.innerHeight - 4 ? r.bottom + 4 : Math.max(4, r.top - 4 - h))}px`;
+    list.scrollTop = 0;
+    placePop(this.pop, anchor.getBoundingClientRect());
+    showMore(this.pop, list, true);
     list.querySelector<HTMLElement>('button')?.focus();
   }
 

@@ -1,5 +1,6 @@
 import { api } from '../../api/client';
 import { ROUTES } from '../../api/types';
+import { TOUR_AGAIN, setDockTourSeen } from '../../dock-tour';
 import type { PrefsSection, ViewContext } from '../../ui/frame/api';
 import { el, patchList, q, setChecked, setClass, setDisabled, setHidden, setText, setTitle, setValue } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
@@ -62,7 +63,18 @@ export function agentsSection(ctx: ViewContext): PrefsSection {
     const tcount = note('');
     const tlist = el('<div class="fs-list fs-set-tools"></div>');
     toolGrp.append(search, tcount, tlist);
-    root.append(progGrp, outGrp, termGrp, olGrp, assistantGroup(ctx), tokGrp, toolGrp);
+    const tourGrp = grp('Agent dock');
+    const tour = el<HTMLButtonElement>('<button class="fs-btn fs-btn-sm" type="button">Show agent dock tour again</button>');
+    const tourMsg = note('The short tour shows by itself only the first time the agent dock opens.');
+    tour.addEventListener('click', () => {
+      const open = document.documentElement.getAttribute('data-ft-dock') === 'open';
+      setDockTourSeen(open);
+      setText(tourMsg, open ? 'The tour starts now.' : 'The tour starts the next time you open the agent dock.');
+      if (open) document.dispatchEvent(new Event(TOUR_AGAIN));
+    });
+    tourGrp.append(row('Agent dock tour', tour, 'fs-prefs-run'), tourMsg);
+    setHidden(tourGrp, !owner);
+    root.append(progGrp, tourGrp, outGrp, termGrp, olGrp, assistantGroup(ctx), tokGrp, toolGrp);
 
     if (!owner) { for (const b of Array.from(seg.children) as HTMLButtonElement[]) setDisabled(b, true); setDisabled(sw, true); setDisabled(ol, true); say(outMsg, ownerOnly); say(termMsg, ownerOnly); }
 
