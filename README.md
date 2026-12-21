@@ -135,7 +135,8 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 ./formsocial agents install --dry-run    # what it would add to each agent program found here
 ./formsocial agents install              # add FormSocial's MCP server to them
 ./formsocial agents skills ~/my-project  # write the formsocial-harness skills pack into a project folder
-FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial mcp   # the MCP server over stdio, bridged to the running server
+FORMSOCIAL_MCP_TOKEN=fsl_... ./formsocial run mcp   # the MCP server over stdio, bridged to the running server
+./formsocial run mcp --check             # its name, version and tool count, as one JSON line
 ```
 
 The MCP server has 69 tools over HTTP and stdio. Make a token in Settings, Agents. An agent started from FormSocial's own dock (terminals, Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama) can use every tool; an agent that connects from outside can read, and can change things only after you choose Allowed in Settings, Agents. The `formsocial-harness` skills pack lives in [`.claude/skills`](.claude/skills), mirrored byte for byte in `.agents/skills`. See [`AGENTS.md`](AGENTS.md).

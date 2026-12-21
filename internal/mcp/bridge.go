@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -24,6 +25,8 @@ const (
 	bridgeAnswer  = 64 << 20
 	bridgeTimeout = waitMax + 30*time.Second
 	bridgeSlots   = 4
+	bridgeConnect = 5 * time.Second
+	tokenHelp     = "make one in Settings, Agents, and set FORMSOCIAL_MCP_TOKEN to it"
 )
 
 type bridgeOut struct {
@@ -72,10 +75,18 @@ func ServeStdio(ctx context.Context, in io.Reader, out io.Writer, baseURL, token
 	if err != nil {
 		return err
 	}
-	if token == "" {
-		fmt.Fprintln(os.Stderr, "formsocial mcp: no token; set FORMSOCIAL_MCP_TOKEN to a token from Settings, Agents, or every call will be refused")
+	own, err := Alone()
+	if err != nil {
+		return err
 	}
-	client := &http.Client{Timeout: bridgeTimeout}
+	if token == "" {
+		fmt.Fprintln(os.Stderr, "formsocial mcp: no token, so the tools can be listed but not called; "+tokenHelp)
+	}
+	client := &http.Client{Timeout: bridgeTimeout, Transport: &http.Transport{
+		Proxy:               http.ProxyFromEnvironment,
+		DialContext:         (&net.Dialer{Timeout: bridgeConnect}).DialContext,
+		TLSHandshakeTimeout: bridgeConnect,
+	}}
 	o := &bridgeOut{w: bufio.NewWriter(out)}
 	lines := make(chan []byte)
 	readErr := make(chan error, 1)
@@ -119,13 +130,13 @@ func ServeStdio(ctx context.Context, in io.Reader, out io.Writer, baseURL, token
 			wg.Add(1)
 			go func() {
 				defer func() { <-slots; wg.Done() }()
-				forward(ctx, client, target, token, msg, o)
+				forward(ctx, client, own, target, token, msg, o)
 			}()
 		}
 	}
 }
 
-func forward(ctx context.Context, client *http.Client, target, token string, msg []byte, o *bridgeOut) {
+func forward(ctx context.Context, client *http.Client, own *Service, target, token string, msg []byte, o *bridgeOut) {
 	var req struct {
 		ID     json.RawMessage `json:"id"`
 		Method string          `json:"method"`
@@ -140,6 +151,14 @@ func forward(ctx context.Context, client *http.Client, target, token string, msg
 		o.line(b)
 		return
 	}
+	if token == "" {
+		if b := own.aloneAnswer(ctx, msg); b != nil {
+			o.line(b)
+			return
+		}
+		o.fail(req.ID, codeInternal, "FormSocial needs a token for this; "+tokenHelp)
+		return
+	}
 	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(msg))
 	if err != nil {
 		o.fail(req.ID, codeInternal, err.Error())
@@ -148,9 +167,7 @@ func forward(ctx context.Context, client *http.Client, target, token string, msg
 	hr.Header.Set("Content-Type", "application/json")
 	hr.Header.Set("Accept", "application/json, text/event-stream")
 	hr.Header.Set("User-Agent", "formsocial-mcp-bridge")
-	if token != "" {
-		hr.Header.Set("Authorization", "Bearer "+token)
-	}
+	hr.Header.Set("Authorization", "Bearer "+token)
 	if raw, ok := req.Params.Meta[metaPrefix+"protocolVersion"]; ok {
 		var v string
 		_ = json.Unmarshal(raw, &v)
@@ -165,7 +182,11 @@ func forward(ctx context.Context, client *http.Client, target, token string, msg
 	}
 	resp, err := client.Do(hr)
 	if err != nil {
-		o.fail(req.ID, codeInternal, "FormSocial is not reachable at "+target+"; start it with formsocial serve, or set FORMSOCIAL_MCP_URL")
+		if b := own.aloneAnswer(ctx, msg); b != nil {
+			o.line(b)
+			return
+		}
+		o.fail(req.ID, codeInternal, "FormSocial is not reachable at "+target+"; open the FormSocial app or run formsocial serve, or set FORMSOCIAL_MCP_URL")
 		return
 	}
 	defer resp.Body.Close()

@@ -115,7 +115,14 @@
     "transports": [
       "http",
       "stdio"
-    ]
+    ],
+    "launch": {
+      "binary": "formsocial-server",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

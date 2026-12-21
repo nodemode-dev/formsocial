@@ -19,7 +19,9 @@ const usage = `formsocial %s
   formsocial              start the server (the same as: formsocial serve)
   formsocial version      print the version
   formsocial where        print the address, the data folder and the settings it reads
-  formsocial mcp          the MCP server over stdio, bridged to a running server (needs FORMSOCIAL_MCP_TOKEN)
+  formsocial run mcp      the MCP server over stdio (formsocial mcp and --mcp are the same); calling a tool needs a running server and FORMSOCIAL_MCP_TOKEN
+  formsocial run mcp --check
+                          print the server's name, version, tool count and transports as one JSON line
   formsocial agents ...   agent setup: install, manifest
 `
 
@@ -69,6 +71,10 @@ func main() {
 		verb = os.Args[1]
 	}
 	var err error
+	rest, asked := mcpWords(os.Args[1:])
+	if asked {
+		verb = "mcp"
+	}
 	switch verb {
 	case "serve":
 		err = serve()
@@ -77,7 +83,7 @@ func main() {
 	case "where":
 		err = where()
 	case "mcp":
-		err = serveMCP()
+		err = serveMCP(rest)
 	case "agents":
 		err = agents(os.Args[2:])
 	case "help", "--help", "-h":

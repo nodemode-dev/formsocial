@@ -50,4 +50,4 @@ If a tool fails, call it directly once with the smallest arguments (`apps_list` 
 
 ## Stdio form
 
-`formsocial mcp` bridges stdio to the HTTP endpoint using `FORMSOCIAL_MCP_URL` and `FORMSOCIAL_MCP_TOKEN`. Use it for programs that only start local commands.
+`formsocial run mcp` bridges stdio to the HTTP endpoint using `FORMSOCIAL_MCP_URL` and `FORMSOCIAL_MCP_TOKEN` (`formsocial mcp` and `--mcp` are the same). Use it for programs that only start local commands. It lists its tools with no server running; calling one needs the server and the token. `formsocial run mcp --check` prints its name, version and tool count as one JSON line.

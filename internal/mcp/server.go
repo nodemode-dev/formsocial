@@ -273,16 +273,21 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		rpcFail(w, status, req.ID, rerr.Code, rerr.Message, rerr.Data)
 		return
 	}
-	if c.modern {
-		result["resultType"] = "complete"
-		meta, _ := result["_meta"].(map[string]any)
-		if meta == nil {
-			meta = map[string]any{}
-		}
-		meta[metaPrefix+"serverInfo"] = s.serverInfo()
-		result["_meta"] = meta
-	}
+	s.finish(c, result)
 	writeRPC(w, http.StatusOK, rpcResponse{ID: req.ID, Result: result})
+}
+
+func (s *Service) finish(c *call, result map[string]any) {
+	if !c.modern {
+		return
+	}
+	result["resultType"] = "complete"
+	meta, _ := result["_meta"].(map[string]any)
+	if meta == nil {
+		meta = map[string]any{}
+	}
+	meta[metaPrefix+"serverInfo"] = s.serverInfo()
+	result["_meta"] = meta
 }
 
 func cached(c *call, out map[string]any, ttl int) map[string]any {
