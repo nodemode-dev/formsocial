@@ -182,6 +182,14 @@ func (b *Box) Get(_ context.Context, name string) (string, bool, error) {
 	return v, ok, nil
 }
 
+func (b *Box) Known(_ context.Context, name string) (bool, string, error) {
+	ok, end, err := b.keys.Known(name)
+	if err == nil && !ok {
+		err = b.stuckErr(name)
+	}
+	return ok, end, err
+}
+
 func (b *Box) Delete(ctx context.Context, name string) error {
 	if err := b.keys.Delete(name); err != nil {
 		return err

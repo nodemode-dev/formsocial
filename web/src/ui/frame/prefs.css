@@ -77,7 +77,14 @@
 .fs-keys-caps { color: var(--text-primary); font-family: var(--font-mono); font-size: var(--fs-12); white-space: pre; }
 
 @media (max-width: 959px) {
-  .fs-dialog.fs-prefs-dlg { width: min(760px, calc(100vw - 32px)); margin-left: 0; }
+  .fs-dialog.fs-prefs-dlg { width: calc(100vw - 140px); margin-left: 100px; }
+  .fs-prefs-rail { width: 76px; }
+  .fs-prefs-tablabel, .fs-prefs-fold { display: none; }
+  .fs-prefs-nav { align-items: center; }
+  .fs-prefs-railtab { justify-content: center; width: 44px; height: 44px; padding: 0; }
+}
+@media (max-width: 559px) {
+  .fs-dialog.fs-prefs-dlg { width: calc(100vw - 32px); margin-left: 0; }
   .fs-prefs-rail, .fs-prefs-wire, .fs-prefs-port { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

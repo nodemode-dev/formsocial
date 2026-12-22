@@ -1,6 +1,8 @@
 import { api } from '../../api/client';
 import { ROUTES } from '../../api/types';
+import { TOUR_AGAIN } from '../../dock-tour';
 import { brandMark } from '../kit/brand';
+import { comboOf } from '../kit/commands';
 import { Dialog } from '../kit/dialogs';
 import { el, q, setChecked, setClass, setHidden, setText } from '../kit/dom';
 import { icon } from '../kit/icons';
@@ -12,6 +14,7 @@ import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-e
 
 const ACCENTS = ['#4aa3ff', '#f97316','#ef4444', '#ec4899', '#a855f7', '#6366f1', '#3b82f6', '#14b8a6', '#22c55e', '#eab308'];
 const RAIL_KEY = 'formsocial.prefs.rail';
+const SPOT_KEY = 'formsocial.prefs.spot';
 export const OPEN_KEY = 'formsocial.open';
 
 interface Slot { def: PrefsSection; card: HTMLElement; body: HTMLElement; tab: HTMLButtonElement; mounted: boolean; placeholder: boolean }
@@ -60,6 +63,8 @@ export class Prefs extends Dialog {
   private spyMuted = 0;
   private wireD = '';
   private portY = -1;
+  private offset = { x: 0, y: 0 };
+  private kept = { x: 0, y: 0 };
 
   constructor(private readonly hooks: PrefsHooks) {
     super('Settings', 560);
@@ -95,13 +100,21 @@ export class Prefs extends Dialog {
     this.line = q<SVGPathElement>(wire, '.fs-prefs-wire-line');
     new ResizeObserver(() => this.queueWire()).observe(this.frame);
     this.pages.addEventListener('scroll', () => { this.queueSpy(); this.queueWire(); }, { passive: true });
+    window.addEventListener('resize', () => { this.moveFrame(this.offset.x, this.offset.y); this.queueWire(); });
     this.nav.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const tabs = Array.from(this.nav.children) as HTMLElement[];
       const at = tabs.indexOf(document.activeElement as HTMLElement);
-      tabs[(at + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length]?.focus();
+      const to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? -1 : NaN;
+      const next = tabs[(to + tabs.length) % tabs.length];
+      if (at < 0 || !next) return;
+      e.preventDefault();
+      this.showSection(next.dataset.section ?? '', 'smooth');
+      next.focus({ preventScroll: true });
     });
+    this.scrim.addEventListener('keydown', (e) => { if (comboOf(e) === 'Mod+,') { e.preventDefault(); this.close(); } });
+    document.addEventListener(TOUR_AGAIN, () => this.close());
+    this.bindMove(head);
 
     this.add({ id: 'general', title: 'General', icon: 'sliders', order: 10, mount: (r) => this.general(r) });
     this.add({ id: 'appearance', title: 'Appearance', icon: 'palette', order: 20, mount: (r) => this.appearance(r) });
@@ -147,10 +160,44 @@ export class Prefs extends Dialog {
     const first = this.nav.firstElementChild as HTMLElement | null;
     const want = section && this.slots.has(section) ? section : this.current || first?.dataset.section || 'general';
     this.open(this.slots.get(want)?.tab ?? null);
+    this.moveFrame(this.kept.x, this.kept.y);
     this.markSection(want);
     this.slots.get(want)?.def.show?.();
     if (section) this.scrollTo(want, 'auto');
     this.queueWire();
+  }
+
+  private bindMove(head: HTMLElement): void {
+    try {
+      const s = JSON.parse(localStorage.getItem(SPOT_KEY) ?? '{}') as { x?: unknown; y?: unknown };
+      if (typeof s.x === 'number' && typeof s.y === 'number') this.kept = { x: s.x, y: s.y };
+    } catch { this.kept = { x: 0, y: 0 }; }
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target instanceof Element && e.target.closest('button, input, label'))) return;
+      const at = { ...this.offset }, sx = e.clientX, sy = e.clientY;
+      head.setPointerCapture(e.pointerId);
+      const move = (ev: PointerEvent): void => this.moveFrame(at.x + ev.clientX - sx, at.y + ev.clientY - sy);
+      const up = (): void => {
+        head.removeEventListener('pointermove', move);
+        head.removeEventListener('pointerup', up);
+        head.removeEventListener('pointercancel', up);
+        this.kept = { ...this.offset };
+        try { localStorage.setItem(SPOT_KEY, JSON.stringify(this.kept)); } catch { return; }
+      };
+      head.addEventListener('pointermove', move);
+      head.addEventListener('pointerup', up);
+      head.addEventListener('pointercancel', up);
+    });
+  }
+
+  private moveFrame(x: number, y: number): void {
+    const was = this.offset, r = this.frame.getBoundingClientRect();
+    if (!r.width) return;
+    const left = r.left - was.x, top = r.top - was.y;
+    const nx = Math.min(Math.max(x, 48 - r.width - left), window.innerWidth - 48 - left);
+    const ny = Math.min(Math.max(y, -top), window.innerHeight - 44 - top);
+    this.offset = { x: nx, y: ny };
+    this.frame.style.translate = nx || ny ? `${nx}px ${ny}px` : '';
   }
 
   private mountSlot(s: Slot): void {

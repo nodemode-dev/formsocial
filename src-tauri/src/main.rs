@@ -10,6 +10,7 @@ mod reveal;
 mod system_wayland;
 mod titlebar;
 mod ui_scale;
+mod window_store;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -218,6 +219,7 @@ fn open_main<R: Runtime>(handle: &AppHandle<R>, port: u16, key: &str) -> tauri::
     let finished = handle.clone();
     let window = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormSocial")
+        .initialization_script(window_store::script(handle, &format!("http://127.0.0.1:{port}")))
         .initialization_script(titlebar::script(handle))
         .decorations(titlebar::decorated(handle))
         .inner_size(width, height)
@@ -426,7 +428,8 @@ fn main() {
             ui_scale::ui_scale_set,
             titlebar::titlebar_get,
             titlebar::titlebar_set,
-            menu::native_menu_set
+            menu::native_menu_set,
+            window_store::window_store_set
         ])
         .setup(|app| {
             #[cfg(target_os = "linux")]

@@ -48,7 +48,7 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		}
 		has := map[string]bool{}
 		for _, a := range list {
-			_, found, err := d.Services.Secrets.Get(req.Context(), secretName(a.ID))
+			found, _, err := d.Services.Secrets.Known(req.Context(), secretName(a.ID))
 			if err != nil {
 				return err
 			}

@@ -71,16 +71,16 @@ func (s *Service) all(ctx context.Context) (map[string]string, error) {
 	return out, rows.Err()
 }
 
-func (s *Service) secretsSet(ctx context.Context) (map[string]bool, error) {
-	out := map[string]bool{}
+func (s *Service) secretsSet(ctx context.Context) (map[string]bool, map[string]string, error) {
+	out, ends := map[string]bool{}, map[string]string{}
 	for _, name := range knownSecrets {
-		_, found, err := s.d.Services.Secrets.Get(ctx, name)
+		found, end, err := s.d.Services.Secrets.Known(ctx, name)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		out[name] = found
+		out[name], ends[name] = found, end
 	}
-	return out, nil
+	return out, ends, nil
 }
 
 func (s *Service) setMany(ctx context.Context, values map[string]string) error {

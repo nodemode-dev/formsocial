@@ -10,6 +10,7 @@ FormSocial works with AI agents in two ways. The **dock** inside the window runs
 - **Install:** a program that is missing has an Install button in the dock, also Agents > Install > Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity. It runs the maker's installer in a dock tab, and the program opens when it is done.
 - **Chat:** answers through Claude Code, through Ollama (Settings, Agents, Ollama picks the model), or through the Assistant.
 - On Windows the terminals run in the Windows pseudo console, which needs Windows 10 version 1809 or later.
+- **The short tour** shows by itself only the first time the dock opens; **Skip** ends it. Settings, Agents, **Show agent dock tour again** brings it back.
 - When FormSocial is reached from another computer, terminals are off unless the owner turns on Settings, Agents, Terminals, **Allow terminals when FormSocial is reached from another computer**. The chat still works.
 
 ## The Assistant

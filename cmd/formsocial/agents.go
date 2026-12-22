@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"os/signal"
@@ -10,8 +9,6 @@ import (
 
 	formsocial "github.com/nodemode-dev/formsocial"
 	"github.com/nodemode-dev/formsocial/internal/agentkit"
-	"github.com/nodemode-dev/formsocial/internal/app"
-	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/mcp"
 )
 
@@ -38,18 +35,31 @@ func mcpAddress() string {
 	return mcpDefaultURL
 }
 
-func serveMCP() error {
-	token := os.Getenv(mcpTokenVar)
-	if token == "" {
-		return errors.New("set " + mcpTokenVar + " to a FormSocial token first. Make one in Preferences, Agents, or with POST /api/auth/tokens while signed in")
+func mcpWords(args []string) ([]string, bool) {
+	switch {
+	case len(args) > 0 && (args[0] == "mcp" || args[0] == "--mcp"):
+		return args[1:], true
+	case len(args) > 1 && args[0] == "run" && args[1] == "mcp":
+		return args[2:], true
+	}
+	return nil, false
+}
+
+func serveMCP(rest []string) error {
+	if len(rest) > 0 && rest[0] == "--check" {
+		svc, err := mcp.Alone()
+		if err != nil {
+			return err
+		}
+		return svc.CheckLine(os.Stdout)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return mcp.ServeStdio(ctx, os.Stdin, os.Stdout, mcpAddress(), token)
+	return mcp.ServeStdio(ctx, os.Stdin, os.Stdout, mcpAddress(), os.Getenv(mcpTokenVar))
 }
 
 func toolList() ([]agentkit.ToolInfo, error) {
-	svc, err := mcp.New(&app.Deps{Services: &contract.Services{}})
+	svc, err := mcp.Alone()
 	if err != nil {
 		return nil, err
 	}

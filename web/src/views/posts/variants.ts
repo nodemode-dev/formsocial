@@ -3,6 +3,7 @@ import { ROUTES, type PlatformSpec, type Variant } from '../../api/types';
 import { trapTab } from '../../ui/kit/dialogs';
 import { el, patchList, q, setClass, setHidden, setText, setTitle } from '../../ui/kit/dom';
 import { icon } from '../../ui/kit/icons';
+import { placePop } from '../../ui/kit/menu-fit';
 import type { ViewContext } from '../../ui/frame/api';
 import { PLATFORM_ICON, copyText, debounce, emptyHtml, grow, growAll, platforms, sentence } from './shared';
 
@@ -271,10 +272,7 @@ export class Variants {
     if (!this.specs.length) { this.ctx.toast('The list of platforms did not load. Try again in a moment.', 'error'); void platforms().then((p) => { this.specs = p; }); return; }
     setHidden(this.pop, false);
     this.addBtn.setAttribute('aria-expanded', 'true');
-    const r = this.addBtn.getBoundingClientRect();
-    const h = this.pop.offsetHeight, w = this.pop.offsetWidth;
-    this.pop.style.left = `${Math.round(Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4)))}px`;
-    this.pop.style.top = `${Math.round(r.bottom + 4 + h <= window.innerHeight - 4 ? r.bottom + 4 : Math.max(4, r.top - 4 - h))}px`;
+    placePop(this.pop, this.addBtn.getBoundingClientRect());
     this.pop.querySelector<HTMLButtonElement>('button')?.focus();
   }
 

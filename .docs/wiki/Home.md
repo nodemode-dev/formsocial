@@ -2,7 +2,7 @@
 
 FormSocial is a self-hosted app for one person or a small team, posting to their own accounts. They write and review social posts, make voice-over, sound effects and music with their own ElevenLabs account, put that audio into every size of a post's silent video, and publish to eight platforms. It is one Go binary with a vanilla TypeScript web client inside it and one SQLite file.
 
-**Current version:** v0.9.1 (from `internal/app/version.go`) · **Stack:** Go 1.26, vanilla TypeScript and Vite, SQLite, Rust and Tauri 2 (desktop shell), Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux (desktop app, or the server in a browser), web (a private server), Android 14 or later on arm64 (in testing) · **Team:** one person or a small team, and their agents
+**Current version:** v0.10.0 (from `internal/app/version.go`) · **Stack:** Go 1.26, vanilla TypeScript and Vite, SQLite, Rust and Tauri 2 (desktop shell), Kotlin (Android shell) · **Platforms:** macOS, Windows, Linux (desktop app, or the server in a browser), web (a private server), Android 14 or later on arm64 (in testing) · **Team:** one person or a small team, and their agents
 
 ## Status at a glance
 

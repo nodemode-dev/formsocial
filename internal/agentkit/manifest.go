@@ -40,6 +40,13 @@ type manifestMCP struct {
 	ReadOnly      []string `json:"read_only"`
 	ApprovalGated []string `json:"approval_gated"`
 	Transports    []string `json:"transports"`
+
+	Launch manifestLaunch `json:"launch"`
+}
+
+type manifestLaunch struct {
+	Binary string   `json:"binary"`
+	Args   []string `json:"args"`
 }
 
 type manifestSkill struct {
@@ -64,7 +71,33 @@ type manifest struct {
 	Extensions map[string]any  `json:"extensions"`
 }
 
-func Manifest(tools []ToolInfo) ([]byte, error) {
+func bundledServer(path string) (string, error) {
+	conf := filepath.Join(filepath.Dir(filepath.Dir(path)), "src-tauri", "tauri.conf.json")
+	raw, err := os.ReadFile(conf)
+	if err != nil {
+		return "", err
+	}
+	var c struct {
+		Bundle struct {
+			ExternalBin []string `json:"externalBin"`
+		} `json:"bundle"`
+	}
+	if err := json.Unmarshal(raw, &c); err != nil {
+		return "", errors.New(conf + " is not valid JSON")
+	}
+	for _, b := range c.Bundle.ExternalBin {
+		if name := filepath.Base(b); strings.HasSuffix(name, "-server") {
+			return name, nil
+		}
+	}
+	return "", errors.New(conf + " names no bundled server")
+}
+
+func Manifest(path string, tools []ToolInfo) ([]byte, error) {
+	program, err := bundledServer(path)
+	if err != nil {
+		return nil, err
+	}
 	names := []string{}
 	ro := []string{}
 	seen := map[string]bool{}
@@ -88,7 +121,7 @@ func Manifest(tools []ToolInfo) ([]byte, error) {
 		Version:    ManifestVersion,
 		App:        "formsocial",
 		AppVersion: app.Version,
-		MCP:        manifestMCP{Tools: names, ReadOnly: ro, ApprovalGated: []string{}, Transports: []string{"http", "stdio"}},
+		MCP:        manifestMCP{Tools: names, ReadOnly: ro, ApprovalGated: []string{}, Transports: []string{"http", "stdio"}, Launch: manifestLaunch{Binary: program, Args: []string{"run", "mcp"}}},
 		Skills:     []manifestSkill{{Name: SkillName, SubSkills: append([]string{}, SubSkills...)}},
 		Dock:       manifestDock{Present: true, Positions: []string{"bottom", "right"}, Tabs: append([]string{}, DockTabs...)},
 	}
@@ -100,7 +133,7 @@ func Manifest(tools []ToolInfo) ([]byte, error) {
 }
 
 func Write(path string, tools []ToolInfo) error {
-	raw, err := Manifest(tools)
+	raw, err := Manifest(path, tools)
 	if err != nil {
 		return err
 	}
@@ -111,7 +144,7 @@ func Write(path string, tools []ToolInfo) error {
 }
 
 func Check(path string, tools []ToolInfo) error {
-	want, err := Manifest(tools)
+	want, err := Manifest(path, tools)
 	if err != nil {
 		return err
 	}

@@ -22,6 +22,7 @@ Every shortcut FormSocial has, from its command lists. **Mod** is Cmd on a Mac a
 | Close Tab | Alt+Mod+W |
 | Next Tab, Previous Tab | Alt+Mod+Right, Alt+Mod+Left |
 | Zoom In, Zoom Out, Actual Size | Mod+=, Mod+-, Mod+0 |
+| The menu bar (Windows and Linux) | Alt pressed alone puts focus on it, Alt with a menu's first letter or F10 opens one; then the arrows, Home, End, Enter, Escape, or the first letters of a row |
 | Cut, Copy, Paste, Select All | Mod+X, Mod+C, Mod+V, Mod+A |
 
 ## Posts and review

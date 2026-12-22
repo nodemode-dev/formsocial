@@ -35,11 +35,14 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		if err != nil {
 			return err
 		}
-		secrets, err := s.secretsSet(req.Context())
+		secrets, ends, err := s.secretsSet(req.Context())
 		if err != nil {
 			return err
 		}
-		httpx.JSON(w, http.StatusOK, map[string]any{"values": vals, "secrets": secrets})
+		if p := contract.PrincipalFrom(req.Context()); p == nil || p.Role != "owner" {
+			ends = nil
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"values": vals, "secrets": secrets, "secrets_last4": ends})
 		return nil
 	})))
 

@@ -4,6 +4,8 @@ import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEngine, DockCha
 import { Dock } from "./dock/dock";
 import { onAndroid } from "./android";
 import { ollamaTab, termuxTab } from "./dock-tabs";
+import { DOCK_KEY, TOUR_AGAIN, dockTourAsked, setDockTourSeen } from "./dock-tour";
+import { anyDialogOpen } from "./ui/kit/dialogs";
 
 type Extra = "opencode" | "antigravity" | "grok" | "ollama";
 type Program = "claude" | "codex" | "cursor" | Extra;
@@ -11,7 +13,6 @@ type Provider = "claude" | "ollama" | "assistant";
 
 type DockUser = { user_id: string; name: string; role: string };
 
-const DOCK_KEY = "formsocial.dock";
 const KINDS: Array<DockKind | Extra> = ["shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama", "chat"];
 const PROGRAMS: Program[] = ["claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"];
 const LABELS: Partial<Record<Program, string>> = { ollama: "Ollama", opencode: "OpenCode", grok: "Grok Build" };
@@ -415,6 +416,7 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
       programMissing: "{program} is not on the computer FormSocial runs on yet. Install it there with one click, or run the command below; it asks you to sign in the first time.",
       ...(ollamaChat ? { notInstalled: "Ollama did not answer on the computer FormSocial runs on. Start it there with the command below, then try again." } : {}),
       ...(provider === "assistant" ? { notInstalled: "The assistant is not ready. Turn it on and choose a provider and a model in Settings, Agents, Assistant." } : {}),
+      tourClose: "Skip",
       tourPanelTitle: "This is the agent panel",
       tourPanelBody: "This panel holds terminals, Claude Code, other agent programs and a chat, all running on the computer FormSocial runs on. It stays out of the way until you open it.",
     },
@@ -431,7 +433,11 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
       new MutationObserver(handler).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
     },
     errors: { message: (err) => (err instanceof Error ? err.message : null), kind: errorKind },
-    firstRun: () => user.role === "owner" && !notClaude,
+    firstRun: () => {
+      if (user.role !== "owner" || (notClaude && !dockTourAsked()) || anyDialogOpen()) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     terminal: {
       list: async () => {
         if (!kinds.includes("shell")) return [];
@@ -469,6 +475,7 @@ async function start(slot: HTMLElement, user: DockUser): Promise<void> {
   if (notClaude) relabel(made.root, who);
   made.mount(slot);
   syncHeight();  document.addEventListener(DOCK_EVENT, () => made.toggle());
+  document.addEventListener(TOUR_AGAIN, () => window.setTimeout(() => void made.guide(), 0));
   document.addEventListener(INSTALL_EVENT, (e) => {
     const kind = (e as CustomEvent<string>).detail;
     if (typeof kind === "string" && kinds.includes(kind as Program)) void made.install(kind);

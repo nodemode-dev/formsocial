@@ -412,6 +412,7 @@ type Auth interface {
 type Secrets interface {
 	Put(ctx context.Context, name, value string) error
 	Get(ctx context.Context, name string) (value string, found bool, err error)
+	Known(ctx context.Context, name string) (found bool, last4 string, err error)
 	Delete(ctx context.Context, name string) error
 }
 

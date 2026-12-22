@@ -219,16 +219,16 @@ func checkBase(raw string) error {
 	return nil
 }
 
-func (s *Service) HasKey(ctx context.Context, p Setting) (map[string]bool, error) {
-	out := map[string]bool{}
+func (s *Service) HasKey(ctx context.Context, p Setting) (map[string]bool, map[string]string, error) {
+	out, ends := map[string]bool{}, map[string]string{}
 	for _, e := range p.List {
-		_, ok, err := s.secrets.Get(ctx, KeyRef(e.ID))
+		ok, end, err := s.secrets.Known(ctx, KeyRef(e.ID))
 		if err != nil {
-			return out, err
+			return out, ends, err
 		}
-		out[e.ID] = ok
+		out[e.ID], ends[e.ID] = ok, end
 	}
-	return out, nil
+	return out, ends, nil
 }
 
 func (s *Service) SetKey(ctx context.Context, id, key string) error {

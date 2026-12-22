@@ -2,6 +2,30 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.10.0
+
+FormSocial's window now works the way the other FormAI apps do, and an agent program can start its MCP server with one command.
+
+### New
+
+- Settings, Agents: **Show agent dock tour again**. The short tour of the agent dock now shows by itself only the first time the dock opens. Skip, or closing the dock half way, ends it for good.
+- Menu bar on Windows and Linux: press Alt to move to it, Alt and a menu's first letter or F10 to open one, and type the first letters of a row to jump to it.
+- Settings can be moved by its title and opens where you left it. In a narrow window its sections stay beside it as icons.
+- Agents: `formsocial run mcp` starts the MCP server for programs that only start local commands, and `formsocial run mcp --check` says in one line whether it is there. `formsocial mcp` still works.
+
+### Improved
+
+- Menus: a long menu stops at three quarters of the window and scrolls, with a small arrow while there is more below. Menus no longer cover the menu bar.
+- Side panel: the arrow at its edge is always there, dragging it far to the left hides it, and a double-click on the edge brings back its usual width.
+- Settings: the gear is the same one as in the other FormAI apps.
+- Keys: Settings shows the last four characters of a saved ElevenLabs or provider key. Opening FormSocial or its settings no longer reads your keys from the system keychain; a key is read only when something uses it.
+- Splash: the bar now fills in the time the splash is on screen.
+
+### Fixed
+
+- The MCP server over stdio stopped at once when no token was set or the server was not running. It now starts and lists its tools, and says what is missing when a tool is called.
+- The theme, the panel sizes and the tour choice are kept when FormSocial has to start on another port.
+
 ## 0.9.1
 
 A small fix release.

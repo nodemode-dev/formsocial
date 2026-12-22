@@ -1,6 +1,8 @@
-import { el, q, setClass, setDisabled, setText } from './dom';
+import { el, isMac, q, setClass, setDisabled, setText } from './dom';
 import { icon } from './icons';
 import type { Commands } from './commands';
+import { anyDialogOpen } from './dialogs';
+import { MENU_PAD, MORE_HTML, barFloor, menuCap, showMore } from './menu-fit';
 
 export type MenuItem = string | '-' | SubMenu;
 export interface SubMenu { label: string; items: MenuItem[] }
@@ -9,8 +11,8 @@ export interface MenuOptions { fallback?: (id: string) => string | undefined }
 
 const isSub = (i: MenuItem): i is SubMenu => typeof i === 'object';
 const itemsOf = (def: MenuDef): MenuItem[] => (typeof def.items === 'function' ? def.items() : def.items);
-const MIN_DROP = 160;
 const AIM_MS = 260;
+const TYPE_MS = 700;
 let px = NaN, py = NaN, tracking = false;
 
 function track(): void {
@@ -38,6 +40,10 @@ function within(a: Pt, e: PointerEvent, r: DOMRect): boolean {
 
 export class PopupMenu {
   readonly panel: HTMLElement;
+  private readonly list: HTMLElement;
+  private floor = MENU_PAD;
+  private typed = '';
+  private typedAt = 0;
   private rows: Array<{ id: string; node: HTMLButtonElement }> = [];
   private subs: Array<{ sub: SubMenu; node: HTMLButtonElement; menu: PopupMenu }> = [];
   private key = '';
@@ -51,10 +57,11 @@ export class PopupMenu {
 
   constructor(private readonly commands: Commands, private readonly parent: PopupMenu | null = null, standalone = false, private readonly opts: MenuOptions = {}) {
     track();
-    this.panel = el('<div class="fs-menu" role="menu" tabindex="-1" hidden></div>');
+    this.panel = el(`<div class="fs-menu" role="menu" tabindex="-1" hidden><div class="fs-menu-list" role="none"></div>${MORE_HTML}</div>`);
+    this.list = q(this.panel, '.fs-menu-list');
     document.getElementById('overlay-root')?.appendChild(this.panel);
     this.panel.addEventListener('contextmenu', (e) => e.preventDefault());
-    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+    this.list.addEventListener('scroll', () => { if (this.list.scrollTop !== this.subTop) this.closeSub(); showMore(this.panel, this.list); }, { passive: true });
     this.panel.addEventListener('keydown', (e) => this.keys(e));
     if (standalone) document.addEventListener('pointerdown', (e) => { if (this.isOpen && !this.contains(e.target as Node)) this.close(); }, true);
   }
@@ -69,11 +76,11 @@ export class PopupMenu {
     this.key = key;
     this.closeSub();
     for (const s of this.subs) s.menu.panel.remove();
-    this.panel.textContent = '';
+    this.list.textContent = '';
     this.rows = [];
     this.subs = [];
     for (const item of items) {
-      if (item === '-') { this.panel.appendChild(el('<div class="fs-menu-sep" role="separator"></div>')); continue; }
+      if (item === '-') { this.list.appendChild(el('<div class="fs-menu-sep" role="separator"></div>')); continue; }
       if (isSub(item)) {
         const node = el<HTMLButtonElement>(`<button class="fs-menu-item fs-menu-sub" role="menuitem" aria-haspopup="menu" type="button" tabindex="-1"><span class="fs-menu-check"></span><span class="fs-menu-label"></span><span class="fs-menu-keys">${icon('chevronRight', 12)}</span></button>`);
         setText(q(node, '.fs-menu-label'), item.label);
@@ -84,7 +91,7 @@ export class PopupMenu {
         node.addEventListener('pointermove', (e) => this.hover(e, node, () => this.showSub(menu, node), false));
         node.addEventListener('click', () => { this.showSub(menu, node); menu.focusFirst(); });
         this.subs.push({ sub: item, node, menu });
-        this.panel.appendChild(node);
+        this.list.appendChild(node);
         continue;
       }
       if (!this.commands.get(item) && !this.opts.fallback?.(item)) continue;
@@ -94,7 +101,7 @@ export class PopupMenu {
       node.addEventListener('pointermove', (e) => this.hover(e, node, () => this.closeSub(), false));
       node.addEventListener('click', () => { this.root().close(); this.commands.run(item); });
       this.rows.push({ id: item, node });
-      this.panel.appendChild(node);
+      this.list.appendChild(node);
     }
   }
 
@@ -110,8 +117,9 @@ export class PopupMenu {
     const items = this.items();
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     const move = (n: number): void => { const next = items[(n + items.length) % items.length]; next?.focus(); };
-    if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); e.stopPropagation(); move(at + 1); return; }
-    if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); e.stopPropagation(); move(at < 0 ? -1 : at - 1); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); move(at + 1); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); move(at < 0 ? -1 : at - 1); return; }
+    if (e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); this.root().close(); return; }
     if (e.key === 'Home') { e.preventDefault(); move(0); return; }
     if (e.key === 'End') { e.preventDefault(); move(-1); return; }
     if (e.key === 'Escape') {
@@ -131,6 +139,17 @@ export class PopupMenu {
       e.preventDefault(); e.stopPropagation();
       if (this.parent) { const row = this.parent.subs.find((s) => s.menu === this)?.node; this.close(); row?.focus(); }
       else this.onStep?.(-1);
+      return;
+    }
+    if (e.key.length !== 1 || !/\S/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now(), letter = e.key.toLowerCase();
+    this.typed = now - this.typedAt < TYPE_MS ? this.typed + letter : letter;
+    this.typedAt = now;
+    const from = this.typed.length === 1 ? at + 1 : Math.max(0, at);
+    for (let k = 0; k < items.length; k++) {
+      const n = items[(from + k) % items.length];
+      if (n && (q(n, '.fs-menu-label').textContent ?? '').trim().toLowerCase().startsWith(this.typed)) { n.focus(); return; }
     }
   }
 
@@ -148,7 +167,7 @@ export class PopupMenu {
     if (this.openSub === menu && menu.isOpen) return;
     this.closeSub();
     this.openSub = menu;
-    this.subTop = this.panel.scrollTop;
+    this.subTop = this.list.scrollTop;
     setClass(row, 'is-open', true);
     row.setAttribute('aria-expanded', 'true');
     menu.onClose = () => { setClass(row, 'is-open', false); row.setAttribute('aria-expanded', 'false'); };
@@ -163,17 +182,19 @@ export class PopupMenu {
 
   openAt(x: number, y: number, below = false, focusFirst = false): void {
     if (!this.parent && !this.isOpen) this.returnTo = document.activeElement as HTMLElement | null;
+    this.floor = below ? y : barFloor();
     this.refresh();
     this.panel.style.visibility = 'hidden';
-    this.panel.style.maxHeight = below ? `${Math.max(MIN_DROP, window.innerHeight - y - 8)}px` : '';
+    this.panel.style.maxHeight = `${menuCap(this.floor)}px`;
     this.panel.hidden = false;
-    this.panel.scrollTop = 0;
+    this.list.scrollTop = 0;
     const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
-    const fitsRight = x + w <= window.innerWidth - 4, fitsBelow = y + h <= window.innerHeight - 4;
-    const left = Math.max(4, Math.min(fitsRight ? x : x - w, window.innerWidth - w - 4));
-    const top = below ? y : Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+    const fitsRight = below || x + w <= window.innerWidth - MENU_PAD, fitsBelow = y + h <= window.innerHeight - MENU_PAD;
+    const left = Math.max(MENU_PAD, Math.min(fitsRight ? x : x - w, window.innerWidth - w - MENU_PAD));
+    const top = below ? y : Math.max(this.floor, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
+    showMore(this.panel, this.list, true);
     this.panel.style.visibility = '';
     if (focusFirst) this.focusFirst(); else this.panel.focus({ preventScroll: true });
   }
@@ -187,19 +208,21 @@ export class PopupMenu {
   private openBeside(row: DOMRect): void {
     this.refresh();
     this.panel.style.visibility = 'hidden';
+    this.floor = this.root().floor;
+    this.panel.style.maxHeight = `${menuCap(this.floor)}px`;
     this.panel.hidden = false;
-    this.panel.scrollTop = 0;
-    const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+    this.list.scrollTop = 0;
+    const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = MENU_PAD;
     const right = row.right - 2, left = row.left - w + 2;
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const y = Math.max(this.floor, Math.min(row.top - pad, window.innerHeight - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
+    showMore(this.panel, this.list, true);
     this.panel.style.visibility = '';
   }
 
   private refresh(): void {
-    let checks = false;
     for (const r of this.rows) {
       const cmd = this.commands.get(r.id);
       setText(q(r.node, '.fs-menu-label'), cmd ? this.commands.label(cmd) : this.opts.fallback?.(r.id) ?? r.id);
@@ -207,11 +230,9 @@ export class PopupMenu {
       setDisabled(r.node, !cmd || !this.commands.enabled(cmd));
       const on = !!cmd?.checked?.();
       setClass(r.node, 'is-checked', on);
-      if (cmd?.checked) checks = true;
       if (cmd?.checked) r.node.setAttribute('aria-checked', String(on)); else r.node.removeAttribute('aria-checked');
       r.node.setAttribute('role', cmd?.checked ? 'menuitemcheckbox' : 'menuitem');
     }
-    setClass(this.panel, 'has-checks', checks);
   }
 
   close(): void {
@@ -231,8 +252,10 @@ export class MenuBar {
   private openIndex = -1;
   private aim = 0;
   private from: Pt | null = null;
+  private altLone = false;
+  private barBack: HTMLElement | null = null;
 
-  constructor(host: HTMLElement, commands: Commands, defs: MenuDef[], opts: MenuOptions = {}) {
+  constructor(private readonly host: HTMLElement, commands: Commands, defs: MenuDef[], opts: MenuOptions = {}) {
     host.setAttribute('role', 'menubar');
     defs.forEach((def, i) => {
       const btn = el<HTMLButtonElement>('<button class="fs-menu-btn" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false"></button>');
@@ -247,8 +270,14 @@ export class MenuBar {
       btn.addEventListener('pointerenter', (e) => this.over(i, e, true));
       btn.addEventListener('pointermove', (e) => this.over(i, e, false));
       btn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); this.open(i, true); }
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); this.step(i, e.key === 'ArrowRight' ? 1 : -1, false); }
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        const stop = (): void => { e.preventDefault(); e.stopPropagation(); };
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { stop(); this.open(i, true); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { stop(); this.step(i, e.key === 'ArrowRight' ? 1 : -1, false); }
+        else if (e.key === 'Home') { stop(); this.menus[0]?.btn.focus(); }
+        else if (e.key === 'End') { stop(); this.menus[this.menus.length - 1]?.btn.focus(); }
+        else if (e.key === 'Escape') { stop(); this.leaveBar(); }
+        else if (e.key.length === 1 && /\S/.test(e.key)) { const hit = this.byLetter(e.key); if (hit >= 0) { stop(); this.open(hit, true); } }
       });
       this.menus.push({ btn, menu, def });
     });
@@ -258,11 +287,57 @@ export class MenuBar {
       const t = e.target as Node;
       if (!m.menu.contains(t) && !m.btn.contains(t)) this.close();
     }, true);
-    window.addEventListener('blur', () => this.close());
+    window.addEventListener('blur', () => { this.close(); this.dropAlt(); });
     window.addEventListener('resize', () => this.close());
+    document.addEventListener('pointerdown', () => this.dropAlt(), true);
+    document.addEventListener('keydown', (e) => this.keyDown(e), true);
+    document.addEventListener('keyup', (e) => this.keyUp(e), true);
   }
 
   get isOpen(): boolean { return this.openIndex >= 0; }
+
+  private byLetter(letter: string): number {
+    return this.menus.findIndex((m) => (m.btn.textContent ?? '').trim().charAt(0).toLowerCase() === letter.toLowerCase());
+  }
+
+  private dropAlt(): void {
+    this.altLone = false;
+    setClass(document.documentElement, 'is-menu-mnemonics', false);
+  }
+
+  private leaveBar(): void {
+    const back = this.barBack;
+    this.barBack = null;
+    if (back?.isConnected && back !== document.body) back.focus(); else (document.activeElement as HTMLElement | null)?.blur();
+  }
+
+  private keyDown(e: KeyboardEvent): void {
+    const alone = !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    const ready = this.openIndex < 0 && alone && !anyDialogOpen() && !isMac && this.host.getClientRects().length > 0 && !(e.target instanceof Element && e.target.closest('.xterm'));
+    if (e.key === 'Alt') {
+      if (ready && !e.repeat) { this.altLone = true; setClass(document.documentElement, 'is-menu-mnemonics', true); }
+      return;
+    }
+    this.altLone = false;
+    if (!ready) return;
+    const hit = e.key === 'F10' && !e.altKey ? 0 : e.altKey && /^Key[A-Z]$/.test(e.code) ? this.byLetter(e.code.slice(3)) : -1;
+    if (hit < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.dropAlt();
+    this.open(hit, true);
+  }
+
+  private keyUp(e: KeyboardEvent): void {
+    if (e.key !== 'Alt') return;
+    const lone = this.altLone;
+    this.dropAlt();
+    if (!lone || this.openIndex >= 0 || anyDialogOpen()) return;
+    e.preventDefault();
+    const from = document.activeElement;
+    if (from instanceof HTMLElement && !this.host.contains(from)) this.barBack = from;
+    this.menus[0]?.btn.focus();
+  }
 
   private step(i: number, dir: -1 | 1, opened: boolean): void {
     const n = this.menus.length;
@@ -289,7 +364,6 @@ export class MenuBar {
     this.openIndex = i;
     setClass(m.btn, 'is-open', true);
     m.btn.setAttribute('aria-expanded', 'true');
-    if (focusFirst) m.btn.focus({ preventScroll: true });
     const b = m.btn.getBoundingClientRect();
     m.menu.openAt(b.left, b.bottom + 4, true, focusFirst);
   }

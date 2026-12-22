@@ -2,7 +2,7 @@
   "format": "form-agent-manifest",
   "version": 1,
   "app": "formsocial",
-  "app_version": "0.9.1",
+  "app_version": "0.10.0",
   "mcp": {
     "tools": [
       "account_check",
@@ -115,7 +115,14 @@
     "transports": [
       "http",
       "stdio"
-    ]
+    ],
+    "launch": {
+      "binary": "formsocial-server",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
   },
   "skills": [
     {

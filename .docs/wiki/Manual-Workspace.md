@@ -34,7 +34,7 @@ Settings, General, **When FormSocial opens** chooses Home or **Where I left off*
 
 ## Navigation, tabs and the inspector
 
-- **Navigation** (left): Home, Posts, Audio, Review, Publish and Recipes. View > Show Navigation (Mod+B) hides it; Compact Navigation shows icons only. Drag its edge to resize.
+- **Navigation** (left): Home, Posts, Audio, Review, Publish and Recipes. View > Show Navigation (Mod+B) hides it; Compact Navigation shows icons only. Drag its edge to resize (180 to 420 pixels; double-click goes back to 232), drag it far left to hide it, or use the arrow at the middle of the edge, which also brings it back.
 - **Tabs:** each open post is a tab. Next Tab (Alt+Mod+Right), Previous Tab (Alt+Mod+Left), Close Tab (Alt+Mod+W), Close Other Tabs. A tab shows when its post is saving.
 - **Inspector** (right): for an open post, its script, renders and reviews, with **Open in Audio** and **Open review**. View > Show Inspector (Alt+Mod+I). Drag its edge to resize.
 
