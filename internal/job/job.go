@@ -18,6 +18,7 @@ import (
 type lane struct {
 	handler contract.JobHandler
 	slots   chan struct{}
+	dropped func(contract.Job)
 }
 
 type Queue struct {
@@ -47,6 +48,14 @@ func (q *Queue) Register(kind string, parallel int, handler contract.JobHandler)
 	}
 	q.mu.Lock()
 	q.lanes[kind] = &lane{handler: handler, slots: make(chan struct{}, parallel)}
+	q.mu.Unlock()
+}
+
+func (q *Queue) OnDrop(kind string, dropped func(contract.Job)) {
+	q.mu.Lock()
+	if ln := q.lanes[kind]; ln != nil {
+		ln.dropped = dropped
+	}
 	q.mu.Unlock()
 }
 
@@ -117,6 +126,11 @@ func (q *Queue) work(ctx context.Context, cancel context.CancelFunc, ln *lane, i
 		defer func() { <-ln.slots }()
 	case <-ctx.Done():
 		q.finish(id, nil, ctx.Err())
+		if ln.dropped != nil {
+			if j, err := q.Get(context.Background(), id); err == nil {
+				ln.dropped(j)
+			}
+		}
 		return
 	}
 	bg := context.Background()

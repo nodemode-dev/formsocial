@@ -153,7 +153,7 @@ func (s *Service) handle(ctx context.Context, job contract.Job, report func(floa
 	if err := json.Unmarshal([]byte(job.Payload), &in); err != nil {
 		return nil, fmt.Errorf("the publish job has a payload it cannot read: %w", err)
 	}
-	pub, err := s.Publication(ctx, in.PublicationID)
+	pub, err := s.Publication(context.WithoutCancel(ctx), in.PublicationID)
 	if err != nil {
 		return nil, err
 	}

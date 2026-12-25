@@ -67,6 +67,26 @@ func (s *Service) insertPub(ctx context.Context, p contract.Publication) error {
 	return err
 }
 
+func (s *Service) Recover(ctx context.Context) error {
+	_, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET state = 'failed', error = 'The server stopped while this post was going out. Check the platform before publishing again, in case it went out.', finished_at = ? WHERE state IN ('queued','running')`, store.Now())
+	return err
+}
+
+func (s *Service) dropped(job contract.Job) {
+	var in payload
+	if json.Unmarshal([]byte(job.Payload), &in) != nil {
+		return
+	}
+	pub, err := s.Publication(context.Background(), in.PublicationID)
+	if err != nil || pub.State != "queued" {
+		return
+	}
+	pub.State, pub.Error = contract.PublicationFailed, "It was cancelled before it was posted."
+	if _, err := s.settle(context.Background(), pub); err != nil {
+		s.d.Log.Warn("could not close a cancelled publication", "publication", pub.ID, "err", err)
+	}
+}
+
 func (s *Service) setJob(ctx context.Context, id, jobID string) error {
 	_, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET job_id = ? WHERE id = ?`, jobID, id)
 	return err

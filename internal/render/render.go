@@ -3,6 +3,7 @@ package render
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"path/filepath"
@@ -151,6 +152,18 @@ func (s *Service) RenderAsset(ctx context.Context, postID, sourceAssetID string)
 	}
 	s.tell(id)
 	return j, nil
+}
+
+func (s *Service) Recover(ctx context.Context) error {
+	_, err := s.d.Store.Write.ExecContext(ctx, `UPDATE renders SET status = 'failed', error = 'The server stopped while this clip was rendering.', finished_at = ? WHERE status IN ('pending','running')`, store.Now())
+	return err
+}
+
+func (s *Service) dropped(job contract.Job) {
+	var p payload
+	if json.Unmarshal([]byte(job.Payload), &p) == nil {
+		s.mark(p.RenderID, "failed", "The render was cancelled.", "")
+	}
 }
 
 func (s *Service) tell(id string) {

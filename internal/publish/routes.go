@@ -35,6 +35,11 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 	base := contract.RoutePublish
 	wrap := func(f httpx.Func) http.Handler { return httpx.Wrap(d.Log, f) }
 	d.Services.Jobs.Register(JobKind, jobParallel, s.handle)
+	if q, ok := d.Services.Jobs.(interface {
+		OnDrop(string, func(contract.Job))
+	}); ok {
+		q.OnDrop(JobKind, s.dropped)
+	}
 
 	r.Handle("GET "+base+"/connectors", need(wrap(func(w http.ResponseWriter, req *http.Request) error {
 		httpx.JSON(w, http.StatusOK, map[string]any{"connectors": s.Connectors()})
