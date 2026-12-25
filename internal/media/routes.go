@@ -115,7 +115,7 @@ func serve(w http.ResponseWriter, req *http.Request, path, contentType, name str
 	if disposition := mediaDisposition(name); disposition != "" {
 		w.Header().Set("Content-Disposition", disposition)
 	}
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; sandbox allow-same-origin")
 	w.Header().Set("Cache-Control", "private, max-age=3600")
 	http.ServeContent(w, req, name, st.ModTime().Truncate(time.Second), f)
 	return nil

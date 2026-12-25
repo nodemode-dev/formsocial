@@ -112,7 +112,7 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 	if d := mime.FormatMediaType("inline", map[string]string{"filename": a.Name}); d != "" {
 		h.Set("Content-Disposition", d)
 	}
-	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	h.Set("Content-Security-Policy", "default-src 'none'; media-src 'self'; img-src 'self'; style-src 'unsafe-inline'; sandbox allow-same-origin")
 	h.Set("Cache-Control", "private, max-age=60")
 	h.Set("X-Robots-Tag", "noindex")
 	http.ServeContent(w, r, "", time.UnixMilli(a.CreatedAt), f)
