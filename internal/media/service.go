@@ -134,7 +134,7 @@ func (s *Service) ImportReaderWarn(ctx context.Context, r io.Reader, name, sourc
 	}
 	a.CreatedAt = store.Now()
 	_, err = s.d.Store.Write.ExecContext(ctx, `INSERT INTO assets (id, kind, name, path, mime, bytes, sha256, width, height, aspect, duration_ms, fps, vcodec, acodec, has_audio, poster_path, source, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		a.ID, a.Kind, a.Name, final, a.Mime, a.Bytes, a.SHA256, a.Width, a.Height, a.Aspect, a.DurationMS, a.FPS, a.VCodec, a.ACodec, boolInt(a.HasAudio), poster, a.Source, a.CreatedAt)
+		a.ID, a.Kind, a.Name, s.stored(final), a.Mime, a.Bytes, a.SHA256, a.Width, a.Height, a.Aspect, a.DurationMS, a.FPS, a.VCodec, a.ACodec, boolInt(a.HasAudio), s.stored(poster), a.Source, a.CreatedAt)
 	if err != nil {
 		_ = os.Remove(final)
 		if poster != "" {
@@ -231,7 +231,39 @@ func (s *Service) Path(ctx context.Context, id string) (string, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", httpx.Fail(http.StatusNotFound, "not_found", "there is no such file in the library")
 	}
-	return p, err
+	return s.resolve(p), err
+}
+
+func (s *Service) stored(p string) string {
+	if p == "" {
+		return ""
+	}
+	rel, err := filepath.Rel(s.d.Config.DataDir, p)
+	if err != nil || !filepath.IsLocal(rel) {
+		return p
+	}
+	return filepath.ToSlash(rel)
+}
+
+func (s *Service) resolve(p string) string {
+	if p == "" {
+		return ""
+	}
+	full := p
+	if !filepath.IsAbs(p) && filepath.IsLocal(filepath.FromSlash(p)) {
+		full = filepath.Join(s.d.Config.DataDir, filepath.FromSlash(p))
+	}
+	if _, err := os.Stat(full); err == nil {
+		return full
+	}
+	parts := strings.Split(strings.ReplaceAll(p, "\\", "/"), "/")
+	if n := len(parts); n >= 3 && parts[n-3] == "media" {
+		moved := filepath.Join(s.d.Config.MediaDir(), parts[n-2], parts[n-1])
+		if _, err := os.Stat(moved); err == nil {
+			return moved
+		}
+	}
+	return full
 }
 
 func (s *Service) PosterPath(ctx context.Context, id string) (string, error) {
@@ -240,7 +272,7 @@ func (s *Service) PosterPath(ctx context.Context, id string) (string, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", httpx.Fail(http.StatusNotFound, "not_found", "there is no such file in the library")
 	}
-	return p, err
+	return s.resolve(p), err
 }
 
 func (s *Service) uses(ctx context.Context, id string) ([]string, error) {
@@ -286,9 +318,9 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	if _, err := s.d.Store.Write.ExecContext(ctx, `DELETE FROM assets WHERE id = ?`, id); err != nil {
 		return err
 	}
-	_ = os.Remove(path)
+	_ = os.Remove(s.resolve(path))
 	if poster != "" {
-		_ = os.Remove(poster)
+		_ = os.Remove(s.resolve(poster))
 	}
 	s.d.Services.Events.Publish(contract.TopicAsset, map[string]any{"change": "deleted", "asset": a})
 	return nil
