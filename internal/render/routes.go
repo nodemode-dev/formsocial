@@ -64,6 +64,11 @@ func (s *Service) routes(r *httpx.Router) {
 		if err != nil && len(jobs) == 0 && len(same) == 0 {
 			return err
 		}
+		if len(jobs) > 0 {
+			if rerr := s.d.Services.Posts.ReviewAgain(req.Context(), req.PathValue("id")); rerr != nil {
+				return rerr
+			}
+		}
 		out := map[string]any{"jobs": jobs, "unchanged": same, "error": ""}
 		if err != nil {
 			out["error"] = err.Error()
@@ -88,6 +93,9 @@ func (s *Service) routes(r *httpx.Router) {
 		}
 		j, err := s.RenderAsset(req.Context(), req.PathValue("id"), req.PathValue("assetId"))
 		if err != nil {
+			return err
+		}
+		if err := s.d.Services.Posts.ReviewAgain(req.Context(), req.PathValue("id")); err != nil {
 			return err
 		}
 		httpx.JSON(w, http.StatusAccepted, j)

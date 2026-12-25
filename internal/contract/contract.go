@@ -455,6 +455,7 @@ type Posts interface {
 	DeleteVariant(ctx context.Context, id string) error
 	AttachAsset(ctx context.Context, postID, assetID, role string, position int) error
 	DetachAsset(ctx context.Context, postID, assetID string) error
+	ReviewAgain(ctx context.Context, postID string) error
 	Measure(platform, body, link string) (count, limit int)
 }
 

@@ -88,12 +88,31 @@ func ownEdit(ctx context.Context) bool {
 	return p != nil && p.Role == "owner" && (p.Via == "session" || p.Via == "tab" || p.Via == "recipe")
 }
 
+const wasApproved = `(status IN ('approved', 'scheduled') OR (status = 'published' AND EXISTS (SELECT 1 FROM post_variants WHERE post_id = posts.id AND status <> 'published')))`
+
 func reviewAgain(ctx context.Context, tx *sql.Tx, postID string) error {
 	if ownEdit(ctx) {
 		return nil
 	}
-	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review' WHERE id = ? AND status IN ('approved', 'scheduled')`, postID)
+	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review' WHERE id = ? AND `+wasApproved, postID)
 	return err
+}
+
+func (s *Service) ReviewAgain(ctx context.Context, postID string) error {
+	if ownEdit(ctx) {
+		return nil
+	}
+	err := s.d.Store.Tx(ctx, func(tx *sql.Tx) error {
+		if err := reviewAgain(ctx, tx, postID); err != nil {
+			return err
+		}
+		return s.touch(ctx, tx, postID)
+	})
+	if err != nil {
+		return err
+	}
+	s.publishPost(ctx, postID)
+	return nil
 }
 
 func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract.Variant, error) {

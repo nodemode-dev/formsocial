@@ -174,7 +174,7 @@ func (s *Service) Update(ctx context.Context, id string, patch contract.PostPatc
 		}
 	}
 	sendBack := !ownEdit(ctx) && (next.Title != cur.Title || next.Caption != cur.Caption)
-	res, err := s.d.Store.Write.ExecContext(ctx, `UPDATE posts SET app_id = ?, series = ?, title = ?, caption = ?, publish_at = ?, status = CASE WHEN ? AND status IN ('approved', 'scheduled') THEN 'in_review' ELSE status END, rev = rev + 1, updated_at = ? WHERE id = ? AND rev = ?`,
+	res, err := s.d.Store.Write.ExecContext(ctx, `UPDATE posts SET app_id = ?, series = ?, title = ?, caption = ?, publish_at = ?, status = CASE WHEN ? AND `+wasApproved+` THEN 'in_review' ELSE status END, rev = rev + 1, updated_at = ? WHERE id = ? AND rev = ?`,
 		nullable(next.AppID), next.Series, next.Title, next.Caption, next.PublishAt, sendBack, store.Now(), id, patch.Rev)
 	if err != nil {
 		return cur, err
