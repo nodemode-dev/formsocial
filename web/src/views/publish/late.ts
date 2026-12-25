@@ -48,10 +48,10 @@ class LatePosts {
       .filter((p) => p.publish_at > 0 && p.publish_at < limit && !(p.variants ?? []).some((v) => v.status === 'published'))
       .sort((a, b) => a.publish_at - b.publish_at);
     this.paint();
-    if (this.posts.length && !this.told && !anyDialogOpen()) {
-      this.told = true;
-      this.dialog.open(this.dialog.frame);
-    }
+    if (!this.posts.length || this.told) return;
+    if (anyDialogOpen()) { window.setTimeout(() => this.soon(), 3000); return; }
+    this.told = true;
+    this.dialog.open(this.dialog.frame);
   }
 
   private async markSent(): Promise<void> {
@@ -116,6 +116,7 @@ class LatePosts {
     const post = this.posts.find((p) => p.id === row?.dataset.key);
     if (!b || !row || !post || b.disabled) return;
     this.say(row, '');
+    this.dialog.frame.focus();
     b.disabled = true;
     void (b.dataset.act === 'now' ? this.publish(post) : this.move(post, row)).finally(() => { b.disabled = false; });
   }
