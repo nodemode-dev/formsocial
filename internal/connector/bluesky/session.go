@@ -12,6 +12,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 const (
@@ -148,6 +150,27 @@ func (s *session) authed(ctx context.Context, method, rawURL, ctype string, body
 	return err
 }
 
+func (s *session) create(ctx context.Context, rawURL string, body func() io.Reader, out any) error {
+	post := func() error {
+		return s.do(ctx, "POST", rawURL, "application/json", s.cred["access_jwt"], body, out)
+	}
+	err := post()
+	var ae *apiError
+	if errors.As(err, &ae) && (ae.Status == 401 || ae.Code == "ExpiredToken") {
+		if rerr := s.refresh(ctx); rerr != nil {
+			return rerr
+		}
+		err = post()
+	}
+	if contract.IsUnanswered(err) {
+		return contract.LostPost("Bluesky", "did not give a readable answer after the post was sent")
+	}
+	if errors.As(err, &ae) && ae.Status >= 500 {
+		return contract.LostPost("Bluesky", "answered with status "+itoa(ae.Status)+" after the post was sent")
+	}
+	return err
+}
+
 func (s *session) do(ctx context.Context, method, rawURL, ctype, bearer string, body func() io.Reader, out any) error {
 	var rd io.Reader
 	if body != nil {
@@ -164,9 +187,14 @@ func (s *session) do(ctx context.Context, method, rawURL, ctype, bearer string, 
 		req.Header.Set("Authorization", "Bearer "+bearer)
 	}
 	req.Header.Set("Accept", "application/json")
+	req, sent := contract.Watch(req)
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return errors.New("Bluesky could not be reached. Check the connection and try again.")
+		failed := errors.New("Bluesky could not be reached. Check the connection and try again.")
+		if sent() {
+			return contract.Unanswered(failed)
+		}
+		return failed
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
@@ -180,7 +208,7 @@ func (s *session) do(ctx context.Context, method, rawURL, ctype, bearer string, 
 	}
 	if out != nil {
 		if err := json.Unmarshal(raw, out); err != nil {
-			return errors.New("Bluesky sent an answer that FormSocial could not read. Try again.")
+			return contract.Unanswered(errors.New("Bluesky sent an answer that FormSocial could not read. Try again."))
 		}
 	}
 	return nil

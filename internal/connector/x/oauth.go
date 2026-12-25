@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 type authError string
@@ -197,9 +199,14 @@ func (s *session) do(ctx context.Context, method, endpoint string, body bodyFunc
 			req.Header.Set("Content-Type", ctype)
 		}
 		req.Header.Set("Authorization", "Bearer "+s.cred["access_token"])
+		req, sent := contract.Watch(req)
 		resp, err := s.client.Do(req)
 		if err != nil {
-			return nil, nil, fmt.Errorf("FormSocial could not reach X: %w. Check the server's internet connection and try again.", err)
+			failed := fmt.Errorf("FormSocial could not reach X: %w. Check the server's internet connection and try again.", err)
+			if sent() {
+				return nil, nil, contract.Unanswered(failed)
+			}
+			return nil, nil, failed
 		}
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		resp.Body.Close()

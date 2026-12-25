@@ -69,8 +69,30 @@ func (s *Service) insertPub(ctx context.Context, p contract.Publication) error {
 }
 
 func (s *Service) Recover(ctx context.Context) error {
-	_, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET state = 'failed', error = 'The server stopped while this post was going out. Check the platform before publishing again, in case it went out.', finished_at = ? WHERE state IN ('queued','running')`, store.Now())
-	return err
+	rows, err := s.d.Store.Read.QueryContext(ctx, `SELECT DISTINCT platform FROM publications WHERE state IN ('queued','running')`)
+	if err != nil {
+		return err
+	}
+	var platforms []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			rows.Close()
+			return err
+		}
+		platforms = append(platforms, p)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, p := range platforms {
+		why := "The server stopped while this post was going out. Check " + s.platformName(p) + " before publishing again, in case it went out."
+		if _, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET state = 'failed', error = ?, finished_at = ? WHERE platform = ? AND state IN ('queued','running')`, why, store.Now(), p); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Service) dropped(job contract.Job) {
