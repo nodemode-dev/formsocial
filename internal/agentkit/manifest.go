@@ -8,8 +8,6 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-
-	"github.com/nodemode-dev/formsocial/internal/app"
 )
 
 const (
@@ -64,7 +62,6 @@ type manifest struct {
 	Format     string          `json:"format"`
 	Version    int             `json:"version"`
 	App        string          `json:"app"`
-	AppVersion string          `json:"app_version"`
 	MCP        manifestMCP     `json:"mcp"`
 	Skills     []manifestSkill `json:"skills"`
 	Dock       manifestDock    `json:"dock"`
@@ -120,7 +117,6 @@ func Manifest(path string, tools []ToolInfo) ([]byte, error) {
 		Format:     ManifestFormat,
 		Version:    ManifestVersion,
 		App:        "formsocial",
-		AppVersion: app.Version,
 		MCP:        manifestMCP{Tools: names, ReadOnly: ro, ApprovalGated: []string{}, Transports: []string{"http", "stdio"}, Launch: manifestLaunch{Binary: program, Args: []string{"run", "mcp"}}},
 		Skills:     []manifestSkill{{Name: SkillName, SubSkills: append([]string{}, SubSkills...)}},
 		Dock:       manifestDock{Present: true, Positions: []string{"bottom", "right"}, Tabs: append([]string{}, DockTabs...)},
@@ -217,9 +213,6 @@ func difference(have, want []byte) string {
 	}
 	if len(gone) > 0 {
 		out += "; tools no longer offered: " + strings.Join(gone, ", ")
-	}
-	if h.AppVersion != w.AppVersion {
-		out += "; app version is " + h.AppVersion + " but the app is " + w.AppVersion
 	}
 	return out
 }
