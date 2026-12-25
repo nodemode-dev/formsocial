@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.hardware.input.InputManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.InputDevice
 import android.view.View
 import android.view.ViewGroup
@@ -44,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     private var origin: String? = null
     private var shown = false
     private var loaded = false
+    private var failed = false
     private val incoming = mutableListOf<JSONObject>()
     private val io = Executors.newSingleThreadExecutor()
     private var choosing: ValueCallback<Array<Uri>>? = null
@@ -100,6 +102,7 @@ class MainActivity : AppCompatActivity() {
                 from != null -> Files.download(this, from, uri)
                 else -> false
             }
+            if (!ok) runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
             runOnUiThread {
                 text?.let { done(it.first, if (ok) "ok" else "") }
                 token?.let { done(it, if (ok) "ok" else "") }
@@ -123,14 +126,19 @@ class MainActivity : AppCompatActivity() {
             }
         })
         if (savedInstanceState == null) Files.clean(this)
-        take(intent)
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             say(getString(R.string.webview_old))
             return
         }
         engine.onStopped = { say(getString(R.string.engine_stopped)) }
+        start()
+    }
+
+    private fun start() {
         engine.whenReady { result ->
             result.onSuccess { open(it) }.onFailure {
+                failed = true
                 say(if (it is Engine.StartError && it.plain) it.message.orEmpty() else getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
             }
         }
@@ -150,6 +158,10 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(devices, null)
         reform()
+        if (failed) {
+            failed = false
+            start()
+        }
     }
 
     override fun onStop() {
