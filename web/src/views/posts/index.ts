@@ -9,6 +9,7 @@ import { Editor } from './editor';
 import { PostInspector } from './inspector';
 import { Library } from './library';
 import { stopAll } from './media';
+import { tellMixed } from './mixed';
 import { focus, forgetDetail, saveText, sentence, summary } from './shared';
 
 let ctx: ViewContext | null = null;
@@ -197,7 +198,7 @@ export const view: View = {
   icon: 'posts',
   nav: { count: countOpen },
   commands,
-  setup(c) { ctx = c; },
+  setup(c) { ctx = c; void tellMixed(c); },
   mount(root, c) {
     ctx = c;
     host = el('<div class="fs-posts"></div>');

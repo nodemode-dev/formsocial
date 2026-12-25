@@ -88,6 +88,36 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	})))
+	mixed := contract.RouteImport + "/mixed"
+	r.Handle("GET "+mixed, owner(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
+		list, err := m.s.Mixed(req.Context())
+		if err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"mixed": list})
+		return nil
+	})))
+	r.Handle("POST "+mixed+"/seen", owner(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
+		if err := m.s.MixedSeen(req.Context()); err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
+		return nil
+	})))
+	r.Handle("POST "+mixed+"/fix", owner(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
+		var in struct {
+			PostID  string `json:"post_id"`
+			AssetID string `json:"asset_id"`
+		}
+		if err := httpx.Decode(w, req, &in); err != nil {
+			return err
+		}
+		if err := m.s.FixMixed(req.Context(), in.PostID, in.AssetID); err != nil {
+			return err
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
+		return nil
+	})))
 	route := func(name string, run func(r *http.Request, path string) (contract.ImportReport, error)) {
 		r.Handle("POST "+contract.RouteImport+"/"+name, owner(httpx.Wrap(d.Log, func(w http.ResponseWriter, req *http.Request) error {
 			var in pathBody

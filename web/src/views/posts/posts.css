@@ -40,6 +40,10 @@ a.fs-table-row { color: var(--text-secondary); text-decoration: none; }
 .fs-posts-saved { min-width: 140px; text-align: right; font-variant-numeric: tabular-nums; }
 .fs-posts-banner { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line-2)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--warn) 14%, var(--surface-2)); color: var(--text-primary); font-size: var(--fs-13); line-height: 1.45; }
 .fs-posts-banner-text { flex: 1; }
+.fs-mixed-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.fs-mixed-row { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--line-1); overflow-wrap: anywhere; }
+.fs-mixed-row > p { margin: 0; }
+.fs-mixed-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .fs-posts-ed-body { display: flex; flex-direction: column; }
 .fs-posts-ed-head { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
 .fs-posts-title-input { width: 100%; min-height: 36px; margin: 0; padding: 2px 0; overflow: hidden; border: 0; border-bottom: 1px solid transparent; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 26px; font-weight: 500; line-height: 32px; letter-spacing: -0.015em; resize: none; }
