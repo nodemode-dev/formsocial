@@ -17,6 +17,7 @@ const (
 	recentDefault = 50
 	recentMax     = 200
 	resumeKey     = "resume_container"
+	holdKey       = "resume_hold"
 )
 
 func (s *Service) Recent(ctx context.Context, limit int) ([]contract.Publication, error) {
@@ -144,6 +145,9 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		return pub, err
 	}
 	defer s.lockAccount(acct.ID)()
+	if pub, err = s.Publication(ctx, id); err != nil || pub.State != contract.PublicationPending {
+		return pub, err
+	}
 	cred, err := s.credential(ctx, describe(conn), acct)
 	if err != nil {
 		return pub, err
@@ -153,6 +157,9 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		meta[k] = val
 	}
 	meta[resumeKey] = pub.RemoteID
+	if !publishable(post.Status) || v.UpdatedAt > pub.CreatedAt {
+		meta[holdKey] = "1"
+	}
 	acct.Meta = meta
 	req := contract.PublishRequest{Post: post, Variant: v, Account: acct, Credential: cred, HTTP: s.client()}
 	if pub.AssetID != "" {
