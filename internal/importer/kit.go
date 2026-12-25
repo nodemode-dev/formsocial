@@ -295,7 +295,13 @@ func (s *Service) PostKit(ctx context.Context, htmlPath string) (contract.Import
 			for _, old := range post.Variants {
 				if old.Platform == "x" && old.Label == kp.label && !used[old.ID] {
 					used[old.ID] = true
-					v.ID, v.Rev, v.Status, v.AssetID = old.ID, old.Rev, old.Status, old.AssetID
+					v.ID, v.Rev, v.Status, v.AssetID, v.RemoteID, v.RemoteURL, v.PublishedAt = old.ID, old.Rev, old.Status, old.AssetID, old.RemoteID, old.RemoteURL, old.PublishedAt
+					if old.Status == "published" {
+						if old.Body != v.Body || old.Link != v.Link {
+							r.warn("Kit app %s, post %q is already published, so the kit's new wording was not applied to it.", app.id, kp.label)
+						}
+						v.Body, v.Link = old.Body, old.Link
+					}
 					break
 				}
 			}
