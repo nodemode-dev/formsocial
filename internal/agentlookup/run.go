@@ -7,18 +7,17 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 )
 
-func ChildEnv(c Child) []string {
-	base := environ(c.Base)
-	keep := c.Keep
-	if keep == nil {
-		keep = KeepEnv
-	}
-	drop := map[string]bool{"PATH": true}
+var appImageVars = []string{"APPDIR", "APPIMAGE", "ARGV0", "OWD", "APPIMAGE_UUID"}
+
+func OutsideEnv(base []string) []string {
+	base = environ(base)
+	drop := map[string]bool{}
 	put := []string{}
 	for _, name := range libraryVars {
 		if has(base, name+"_ORIG") {
@@ -28,15 +27,92 @@ func ChildEnv(c Child) []string {
 			drop[name] = true
 		}
 	}
+	out := append(without(base, drop), put...)
+	if appdir := strings.TrimRight(get(base, "APPDIR"), "/"); appdir != "" {
+		return leaveBundle(out, appdir)
+	}
+	return out
+}
+
+func ShellEnv(base []string) []string {
+	env := OutsideEnv(base)
+	marks := map[string]bool{}
+	for _, name := range libraryVars {
+		marks[name+"_ORIG"] = true
+	}
+	if get(env, "APPDIR") != "" {
+		for _, name := range appImageVars {
+			marks[name] = true
+		}
+	}
+	return without(env, marks)
+}
+
+func without(env []string, names map[string]bool) []string {
 	out := []string{}
-	for _, kv := range base {
+	for _, kv := range env {
+		if k, _, _ := strings.Cut(kv, "="); !names[k] {
+			out = append(out, kv)
+		}
+	}
+	return out
+}
+
+func leaveBundle(env []string, appdir string) []string {
+	inside := func(p string) bool { return p == appdir || strings.HasPrefix(p, appdir+"/") }
+	outside := func(parts []string) []string {
+		rest := []string{}
+		for _, p := range parts {
+			if p != "" && !inside(p) {
+				rest = append(rest, p)
+			}
+		}
+		return rest
+	}
+	out := []string{}
+	for _, kv := range env {
+		k, v, _ := strings.Cut(kv, "=")
+		if k == "LD_PRELOAD" {
+			kept := []string{}
+			for _, p := range outside(strings.FieldsFunc(v, func(r rune) bool { return r == ':' || r == ' ' })) {
+				if !strings.HasPrefix(filepath.Base(p), "libwayland-") {
+					kept = append(kept, p)
+				}
+			}
+			if len(kept) > 0 {
+				out = append(out, k+"="+strings.Join(kept, ":"))
+			}
+			continue
+		}
+		parts := strings.Split(v, ":")
+		if k == "APPDIR" || k == "PWD" || !slices.ContainsFunc(parts, inside) {
+			out = append(out, kv)
+			continue
+		}
+		if k == "PATH" || k == "XDG_DATA_DIRS" || slices.Contains(libraryVars, k) {
+			if rest := outside(parts); len(rest) > 0 {
+				out = append(out, k+"="+strings.Join(rest, ":"))
+			}
+		}
+	}
+	return out
+}
+
+func ChildEnv(c Child) []string {
+	base := environ(c.Base)
+	keep := c.Keep
+	if keep == nil {
+		keep = KeepEnv
+	}
+	outer := OutsideEnv(base)
+	out := []string{}
+	for _, kv := range outer {
 		k, _, _ := strings.Cut(kv, "=")
-		if drop[k] || (strings.HasPrefix(k, "CLAUDE") && !keep[k]) {
+		if k == "PATH" || (strings.HasPrefix(k, "CLAUDE") && !keep[k]) {
 			continue
 		}
 		out = append(out, kv)
 	}
-	out = append(out, put...)
 	dirs, _ := ShellPath(base, c.ShellTimeout, false, c.Platform)
 	parts := []string{}
 	if c.Path != "" {
@@ -51,7 +127,7 @@ func ChildEnv(c Child) []string {
 			}
 		}
 	}
-	parts = append(parts, filepath.SplitList(get(base, "PATH"))...)
+	parts = append(parts, filepath.SplitList(get(outer, "PATH"))...)
 	clean := []string{}
 	for _, p := range unique(parts) {
 		if p != "" {

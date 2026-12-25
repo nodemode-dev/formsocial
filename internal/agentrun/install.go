@@ -51,7 +51,7 @@ func (s *Service) Install(userID, kind string, cols, rows int) (*Session, error)
 			return nil, err
 		}
 	}
-	sess, err := s.Terms.Open(userID, title, "shell", cwd, argv, s.childEnv(""), cols, rows)
+	sess, err := s.Terms.Open(userID, title, "shell", cwd, argv, agentlookup.ShellEnv(s.childEnv("")), cols, rows)
 	if err != nil {
 		return nil, failed(err)
 	}

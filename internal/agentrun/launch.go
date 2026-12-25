@@ -40,7 +40,7 @@ func (s *Service) openShell(userID string, cols, rows int) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	sess, err := s.Terms.Open(userID, "", "shell", cwd, nil, s.childEnv(""), cols, rows)
+	sess, err := s.Terms.Open(userID, "", "shell", cwd, nil, agentlookup.ShellEnv(s.childEnv("")), cols, rows)
 	if err != nil {
 		return nil, failed(err)
 	}
