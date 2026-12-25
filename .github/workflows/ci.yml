@@ -47,3 +47,9 @@ jobs:
           want="$(node -p 'require("./web/package.json").version')"
           got="$(./bin/formsocial version)"
           case "$got" in *"$want"*) echo "$got" ;; *) echo "bin/formsocial says '$got' but web/package.json says $want"; exit 1 ;; esac
+      - name: README release badge
+        run: |
+          want="$(node -p 'require("./web/package.json").version')"
+          for text in "Latest release: $want\"" "badge/release-$want-"; do
+            grep -qF "$text" README.md || { echo "README.md: the release badge does not say $want"; exit 1; }
+          done
