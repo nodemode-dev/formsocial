@@ -66,6 +66,7 @@ func (s *Service) run(ctx context.Context, pub *contract.Publication, in payload
 	}
 	acct := *p.Account
 	pub.AccountID = acct.ID
+	defer s.lockAccount(acct.ID)()
 	cred, err := s.credential(ctx, p.Info, acct)
 	if err != nil {
 		return "", err

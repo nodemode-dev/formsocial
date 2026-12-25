@@ -143,6 +143,7 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 	if err != nil {
 		return pub, err
 	}
+	defer s.lockAccount(acct.ID)()
 	cred, err := s.credential(ctx, describe(conn), acct)
 	if err != nil {
 		return pub, err

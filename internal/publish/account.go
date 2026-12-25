@@ -46,6 +46,7 @@ func (s *Service) check(ctx context.Context, accountID string) (checked, error) 
 	if info.Name == "" {
 		info.Name = name
 	}
+	defer s.lockAccount(a.ID)()
 	cred, err := s.credential(ctx, info, a)
 	if err != nil {
 		updated, serr := accounts.SetState(ctx, a.ID, "failed")

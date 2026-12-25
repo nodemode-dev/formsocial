@@ -28,6 +28,14 @@ type Service struct {
 	conns map[string]contract.Connector
 	order []string
 	signs signIns
+	locks sync.Map
+}
+
+func (s *Service) lockAccount(id string) func() {
+	v, _ := s.locks.LoadOrStore(id, &sync.Mutex{})
+	mu := v.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
 }
 
 var _ contract.Publishing = (*Service)(nil)
