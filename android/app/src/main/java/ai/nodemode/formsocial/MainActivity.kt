@@ -36,6 +36,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.URLConnection
 import java.util.concurrent.Executors
 
@@ -52,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private var saving: String? = null
     private var savingText: Pair<String, String>? = null
     private var savingToken: String? = null
+    private var later: Pair<String, Uri>? = null
     private var form = ""
     private var platform: ScriptHandler? = null
     private var asking: String? = null
@@ -96,10 +98,20 @@ class MainActivity : AppCompatActivity() {
             token?.let { done(it, "") }
             return@registerForActivityResult
         }
+        if (from != null && from.startsWith("/") && !loaded) {
+            later = from to uri
+            if (failed) dropLater()
+            return@registerForActivityResult
+        }
+        finishSave(uri, from, text, token)
+    }
+
+    private fun finishSave(uri: Uri, from: String?, text: Pair<String, String>?, token: String?) {
+        val url = if (from != null && from.startsWith("/")) origin.orEmpty() + from else from
         io.execute {
             val ok = when {
                 text != null -> Files.writeText(this, text.second, uri)
-                from != null -> Files.download(this, from, uri)
+                url != null -> Files.download(this, url, uri)
                 else -> false
             }
             if (!ok) runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
@@ -109,6 +121,40 @@ class MainActivity : AppCompatActivity() {
                 if (!ok) Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun dropLater() {
+        val (_, uri) = later ?: return
+        later = null
+        finishSave(uri, null, null, null)
+    }
+
+    private fun held(): File = File(cacheDir, "pending-save")
+
+    private fun pathOf(address: String): String {
+        if (address.startsWith("/")) return address
+        val uri = Uri.parse(address)
+        return uri.encodedPath.orEmpty() + (uri.encodedQuery?.let { "?$it" } ?: "")
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        saving?.let { outState.putString("save.path", pathOf(it)) }
+        savingText?.let { text ->
+            if (runCatching { held().writeText(text.second) }.isSuccess) outState.putBoolean("save.text", true)
+        }
+        later?.let {
+            outState.putString("save.path", it.first)
+            outState.putParcelable("save.to", it.second)
+        }
+    }
+
+    private fun restoreSave(state: Bundle) {
+        val path = state.getString("save.path")
+        val to = state.getParcelable("save.to", Uri::class.java)
+        if (path != null && to != null) later = path to to else saving = path
+        if (state.getBoolean("save.text")) savingText = runCatching { "" to held().readText() }.getOrNull()
+        held().delete()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,10 +171,12 @@ class MainActivity : AppCompatActivity() {
                 moveTaskToBack(true)
             }
         })
+        savedInstanceState?.let { restoreSave(it) }
         if (savedInstanceState == null) Files.clean(this)
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             say(getString(R.string.webview_old))
+            dropLater()
             return
         }
         engine.onStopped = { say(getString(R.string.engine_stopped)) }
@@ -139,6 +187,7 @@ class MainActivity : AppCompatActivity() {
         engine.whenReady { result ->
             result.onSuccess { open(it) }.onFailure {
                 failed = true
+                dropLater()
                 say(if (it is Engine.StartError && it.plain) it.message.orEmpty() else getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
             }
         }
@@ -324,6 +373,10 @@ class MainActivity : AppCompatActivity() {
                 if (incoming.isNotEmpty()) {
                     incoming.forEach { hand(it) }
                     incoming.clear()
+                }
+                later?.let {
+                    later = null
+                    finishSave(it.second, it.first, null, null)
                 }
             }
 
