@@ -6,8 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
 	"github.com/nodemode-dev/formsocial/internal/httpx"
@@ -228,13 +231,16 @@ func (s *Service) CheckSchedule(ctx context.Context) (int, error) {
 			return 0, nil
 		}
 	}
-	posts, err := sv.Posts.List(ctx, contract.PostFilter{Status: "scheduled", Limit: 200})
+	now, count := store.Now(), 0
+	posts, err := s.duePosts(ctx, sv.Posts, now)
 	if err != nil {
 		return 0, err
 	}
-	now, count := store.Now(), 0
 	for _, p := range posts {
-		if p.PublishAt <= 0 || p.PublishAt > now {
+		if now-p.PublishAt > lateLimit.Milliseconds() {
+			if _, told := missed.LoadOrStore(p.ID+" "+strconv.FormatInt(p.PublishAt, 10), true); !told {
+				s.d.Log.Warn("scheduled post not published: its time passed more than a day ago, set a new time", "post", p.ID)
+			}
 			continue
 		}
 		at := strconv.FormatInt(p.PublishAt, 10)
@@ -247,6 +253,32 @@ func (s *Service) CheckSchedule(ctx context.Context) (int, error) {
 		}
 	}
 	return count, nil
+}
+
+const lateLimit = 24 * time.Hour
+
+var missed sync.Map
+
+func (s *Service) duePosts(ctx context.Context, store contract.Posts, now int64) ([]contract.Post, error) {
+	f := contract.PostFilter{Status: "scheduled", Limit: 200}
+	var due []contract.Post
+	for {
+		list, err := store.List(ctx, f)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range list {
+			if p.PublishAt > 0 && p.PublishAt <= now {
+				due = append(due, p)
+			}
+		}
+		if len(list) < f.Limit {
+			break
+		}
+		f.After = list[len(list)-1].ID
+	}
+	sort.Slice(due, func(i, j int) bool { return due[i].PublishAt < due[j].PublishAt })
+	return due, nil
 }
 
 func (s *Service) ranFor(ctx context.Context, recipeID, postID, at string) bool {
