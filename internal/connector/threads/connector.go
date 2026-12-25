@@ -131,6 +131,9 @@ func (c *connector) resume(ctx context.Context, api *graphAPI, req contract.Publ
 
 func (c *connector) finish(ctx context.Context, api *graphAPI, uid, id string, updated map[string]string) (contract.PublishResult, error) {
 	done, err := api.waitContainer(ctx, id, pollEvery())
+	if errors.Is(err, errAlreadyOut) {
+		return contract.PublishResult{State: contract.PublicationPublished, Note: "Threads says this post was already published, but gave no address for it. Look for it on the account.", Credential: updated}, nil
+	}
 	if err != nil {
 		res, _ := failedWith(err.Error(), updated)
 		return res, err

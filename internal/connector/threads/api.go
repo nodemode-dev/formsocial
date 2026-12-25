@@ -165,6 +165,8 @@ func (g *graphAPI) createContainer(ctx context.Context, uid string, p threadPost
 	return out.ID, nil
 }
 
+var errAlreadyOut = errors.New("already published")
+
 type finalError string
 
 func (e finalError) Error() string { return string(e) }
@@ -188,7 +190,7 @@ func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Dura
 		case "EXPIRED":
 			return false, finalError("Threads threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
 		case "PUBLISHED":
-			return false, finalError("Threads says this post was already published. Look for it on the account before publishing again.")
+			return false, errAlreadyOut
 		}
 		if i >= pollRounds {
 			return false, nil

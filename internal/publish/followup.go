@@ -180,7 +180,7 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 			pub.State, pub.Error = contract.PublicationFailed, strings.TrimSpace(cerr.Error())
 			return s.settle(ctx, pub)
 		}
-		return pub, httpx.Fail(http.StatusBadGateway, "platform",fmt.Sprintf("%s could not be asked: %s Press Check again in a minute.", name, strings.TrimSpace(cerr.Error())))
+		return pub, httpx.Fail(http.StatusBadGateway, "platform", fmt.Sprintf("%s could not be asked: %s Press Check again in a minute.", name, strings.TrimSpace(cerr.Error())))
 	}
 	switch res.State {
 	case contract.PublicationPending:
