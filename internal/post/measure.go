@@ -9,6 +9,15 @@ import (
 
 const xURLCost = 23
 
+var bareLinkEndings = map[string]bool{
+	"com": true, "net": true, "org": true, "io": true, "dev": true, "app": true, "ai": true, "co": true,
+	"me": true, "sh": true, "gg": true, "tv": true, "xyz": true, "info": true, "biz": true, "uk": true,
+	"de": true, "fr": true, "es": true, "it": true, "nl": true, "se": true, "no": true, "fi": true,
+	"pl": true, "jp": true, "cn": true, "br": true, "in": true, "au": true, "ca": true, "us": true,
+	"eu": true, "to": true, "ly": true, "so": true, "run": true, "new": true, "page": true, "site": true,
+	"link": true, "blog": true, "social": true, "cloud": true, "edu": true, "gov": true,
+}
+
 func Measure(platformID, body, link string) (count, limit int) {
 	p, ok := lookup(platformID)
 	link = strings.TrimSpace(link)
@@ -228,14 +237,5 @@ func looksLikeURL(tok string) bool {
 			}
 		}
 	}
-	tld := labels[len(labels)-1]
-	if len(tld) < 2 {
-		return false
-	}
-	for _, c := range tld {
-		if !unicode.IsLetter(c) {
-			return false
-		}
-	}
-	return true
+	return bareLinkEndings[strings.ToLower(labels[len(labels)-1])]
 }
