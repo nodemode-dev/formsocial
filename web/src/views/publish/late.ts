@@ -123,6 +123,11 @@ class LatePosts {
 
   private async publish(post: Post): Promise<void> {
     await this.s.loadSettings();
+    let unsure: string | undefined;
+    try {
+      unsure = (await load.publications(post.id)).find((p) => !p.dry_run && /in case it went out|may have gone out/.test(p.error))?.error;
+    } catch (e) { this.s.ctx.toast(`The post could not be read. ${sentence(e)}`, 'error'); return; }
+    if (unsure && !(await this.s.ctx.confirm('Did you check the platform?', `${unsure} Publishing again can post it a second time.`, 'I checked, go on', true))) return;
     if (!(await publishAll(this.s, post.id))) return;
     if (!this.s.dryRun) this.sent.add(post.id);
     this.soon();
