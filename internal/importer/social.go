@@ -288,15 +288,22 @@ func (s *Service) findByFolder(ctx context.Context, plan postPlan, seen *seenBoo
 			claimed[id] = true
 		}
 	}
-	list, err := s.posts().List(ctx, contract.PostFilter{Series: plan.series, AppID: plan.appID, Limit: 200})
-	if err != nil {
-		return none, false, err
-	}
+	f := contract.PostFilter{Series: plan.series, AppID: plan.appID, Limit: 200}
 	var open []contract.Post
-	for _, p := range list {
-		if p.Series == plan.series && !claimed[p.ID] {
-			open = append(open, p)
+	for {
+		list, err := s.posts().List(ctx, f)
+		if err != nil {
+			return none, false, err
 		}
+		for _, p := range list {
+			if p.Series == plan.series && !claimed[p.ID] {
+				open = append(open, p)
+			}
+		}
+		if len(list) < f.Limit {
+			break
+		}
+		f.After = list[len(list)-1].ID
 	}
 	if len(open) == 0 {
 		return none, false, nil
