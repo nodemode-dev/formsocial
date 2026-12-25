@@ -83,11 +83,16 @@ func (s *Service) checkVariant(ctx context.Context, tx *sql.Tx, v *contract.Vari
 	return nil
 }
 
+func ownEdit(ctx context.Context) bool {
+	p := contract.PrincipalFrom(ctx)
+	return p != nil && p.Role == "owner" && (p.Via == "session" || p.Via == "tab" || p.Via == "recipe")
+}
+
 func reviewAgain(ctx context.Context, tx *sql.Tx, postID string) error {
-	if p := contract.PrincipalFrom(ctx); p != nil && p.Role == "owner" && (p.Via == "session" || p.Via == "tab" || p.Via == "recipe") {
+	if ownEdit(ctx) {
 		return nil
 	}
-	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review', rev = rev + 1 WHERE id = ? AND status IN ('approved', 'scheduled')`, postID)
+	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review' WHERE id = ? AND status IN ('approved', 'scheduled')`, postID)
 	return err
 }
 
@@ -175,6 +180,9 @@ func (s *Service) DeleteVariant(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM post_variants WHERE id = ?`, id); err != nil {
+			return err
+		}
+		if err := reviewAgain(ctx, tx, postID); err != nil {
 			return err
 		}
 		return s.touch(ctx, tx, postID)

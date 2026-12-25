@@ -214,6 +214,7 @@ export class Editor {
         for (const f of FIELDS) if (sent[f] !== undefined && this.value(f) !== p[f]) this.dirty.add(f);
         this.savedAt = Date.now();
         this.error = '';
+        this.paintStatus();
         this.hooks.changed(this.post);
       } catch (e) {
         ok = false;

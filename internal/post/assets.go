@@ -3,6 +3,7 @@ package post
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"net/http"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -49,6 +50,15 @@ func (s *Service) AttachAsset(ctx context.Context, postID, assetID, role string,
 		if n == 0 {
 			return httpx.Fail(http.StatusNotFound, "unknown_asset", "That media file is not in the library. It may have been deleted.")
 		}
+		var oldRole string
+		var oldPosition int
+		switch err := tx.QueryRowContext(ctx, `SELECT role, position FROM post_assets WHERE post_id = ? AND asset_id = ?`, postID, assetID).Scan(&oldRole, &oldPosition); {
+		case errors.Is(err, sql.ErrNoRows):
+		case err != nil:
+			return err
+		case oldRole == role && (position < 0 || position == oldPosition):
+			return nil
+		}
 		if position < 0 {
 			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(position) + 1, 0) FROM post_assets WHERE post_id = ?`, postID).Scan(&position); err != nil {
 				return err
@@ -56,6 +66,9 @@ func (s *Service) AttachAsset(ctx context.Context, postID, assetID, role string,
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO post_assets (post_id, asset_id, role, position) VALUES (?, ?, ?, ?)
 			ON CONFLICT(post_id, asset_id) DO UPDATE SET role = excluded.role, position = excluded.position`, postID, assetID, role, position); err != nil {
+			return err
+		}
+		if err := reviewAgain(ctx, tx, postID); err != nil {
 			return err
 		}
 		return s.touch(ctx, tx, postID)
@@ -75,6 +88,9 @@ func (s *Service) DetachAsset(ctx context.Context, postID, assetID string) error
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
 			return httpx.Fail(http.StatusNotFound, "not_attached", "That media file is not on this post.")
+		}
+		if err := reviewAgain(ctx, tx, postID); err != nil {
+			return err
 		}
 		return s.touch(ctx, tx, postID)
 	})
