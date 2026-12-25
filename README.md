@@ -19,7 +19,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.5.0" src="https://img.shields.io/badge/release-0.5.0-3fb950?style=flat-square"></a>
+  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.10.1" src="https://img.shields.io/badge/release-0.10.1-3fb950?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -125,7 +125,7 @@ FormSocial is a Form app, with the family's look, menu bar, command palette and 
 | App | What it does with FormSocial |
 | --- | --- |
 | [FormCut](https://github.com/nodemode-dev/formcut) | Opens a post's FormCut project export, to fine-tune the edit and the mix by hand. |
-| [FormVis](https://github.com/nodemode-dev/formvis) | Where the agent dock comes from: FormSocial carries the same dock module, checked against its manifest. |
+| [FormVis](https://github.com/nodemode-dev/formvis) | Where the agent dock comes from. FormSocial carries dock 2.4.2, checked against its manifest; it was made in FormPDF and FormVis still has to take it. |
 | [FormDeck](https://github.com/nodemode-dev/formdeck) | Where the window's commands, dropdowns and toasts come from. |
 | [FormCompiler](https://github.com/nodemode-dev/formcompiler) | Builds and releases FormSocial for macOS, Windows and Linux. |
 
