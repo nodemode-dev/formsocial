@@ -9,6 +9,11 @@ import (
 	"github.com/nodemode-dev/formsocial/internal/store"
 )
 
+const (
+	stoppedStep       = "The server stopped while this step was running. Retry the step to carry on."
+	stoppedPublishing = "The server stopped while this post was going out. Check the platform before publishing again, in case it went out."
+)
+
 type parkNote struct {
 	WaitingFor string `json:"waiting_for"`
 	Until      int64  `json:"until"`
@@ -131,8 +136,8 @@ func (s *Service) arrived(ctx context.Context, hookID, event string, payload map
 func (s *Service) boot(ctx context.Context) error {
 	now := store.Now()
 	w := s.d.Store.Write
-	if _, err := w.ExecContext(ctx, `UPDATE run_steps SET status = 'failed', error = 'The server stopped while this step was running. Retry the step to carry on.', finished_at = ?
-		WHERE status = 'running' AND run_id IN (SELECT id FROM runs WHERE status = 'running')`, now); err != nil {
+	if _, err := w.ExecContext(ctx, `UPDATE run_steps SET status = 'failed', error = CASE WHEN kind = 'publish' THEN ? ELSE ? END, finished_at = ?
+		WHERE status = 'running' AND run_id IN (SELECT id FROM runs WHERE status = 'running')`, stoppedPublishing, stoppedStep, now); err != nil {
 		return err
 	}
 	if _, err := w.ExecContext(ctx, `UPDATE run_steps SET status = 'skipped', error = 'Not run because the server stopped during this run.', finished_at = ?
@@ -142,12 +147,13 @@ func (s *Service) boot(ctx context.Context) error {
 	if _, err := w.ExecContext(ctx, `UPDATE runs SET status = 'failed', finished_at = ?, context = json_set(context, '$.note', 'The server stopped while this run was going. Retry a failed step to carry on.') WHERE status = 'running'`, now); err != nil {
 		return err
 	}
-	rows, err := s.d.Store.Read.QueryContext(ctx, `SELECT rs.id, rs.run_id, rs.output FROM run_steps rs JOIN runs r ON r.id = rs.run_id WHERE r.status = 'waiting' AND rs.status = 'running'`)
+	rows, err := s.d.Store.Read.QueryContext(ctx, `SELECT rs.id, rs.run_id, rs.output, rs.kind FROM run_steps rs JOIN runs r ON r.id = rs.run_id WHERE r.status = 'waiting' AND rs.status = 'running'`)
 	if err != nil {
 		return err
 	}
 	type parked struct {
 		run, row string
+		kind     string
 		note     parkNote
 		ok       bool
 	}
@@ -156,7 +162,7 @@ func (s *Service) boot(ctx context.Context) error {
 	for rows.Next() {
 		var p parked
 		var out string
-		if err := rows.Scan(&p.row, &p.run, &out); err != nil {
+		if err := rows.Scan(&p.row, &p.run, &out, &p.kind); err != nil {
 			rows.Close()
 			return err
 		}
@@ -167,7 +173,11 @@ func (s *Service) boot(ctx context.Context) error {
 	rows.Close()
 	for _, p := range list {
 		if !p.ok {
-			s.resolve(p.run, p.row, "failed", nil, "The server stopped while this step was running. Retry the step to carry on.")
+			why := stoppedStep
+			if p.kind == "publish" {
+				why = stoppedPublishing
+			}
+			s.resolve(p.run, p.row, "failed", nil, why)
 			continue
 		}
 		s.arm(p.run, p.row, p.note)

@@ -153,7 +153,9 @@ export class RunsPanel {
   private async retry(stepId: string): Promise<void> {
     const run = this.selected;
     if (!run) return;
-    try { const r = await recipesApi.retry(run.id, stepId); this.onRun(r); this.host.ctx.toast('The step is running again.'); } catch (e) { this.host.ctx.toast(errText(e), 'error'); }
+    const why = run.steps?.find((s) => s.step_id === stepId)?.error ?? '';
+    if (/in case it went out|may have gone out/.test(why) && !(await this.host.ctx.confirm('Did you check the platform?', `${why} Retrying can post it a second time.`, 'I checked, retry', true))) return;
+    try { const r = await recipesApi.retry(run.id, stepId);this.onRun(r); this.host.ctx.toast('The step is running again.'); } catch (e) { this.host.ctx.toast(errText(e), 'error'); }
   }
 
   private paintList(): void {
