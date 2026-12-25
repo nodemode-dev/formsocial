@@ -170,6 +170,12 @@ func (g *graphAPI) status(ctx context.Context, id string) (string, string, error
 	return out.StatusCode, out.Status, err
 }
 
+type finalError string
+
+func (e finalError) Error() string { return string(e) }
+
+func (finalError) Final() bool { return true }
+
 func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Duration) (bool, error) {
 	for i := 0; ; i++ {
 		code, status, err := g.status(ctx, id)
@@ -180,11 +186,11 @@ func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Dura
 		case "FINISHED":
 			return true, nil
 		case "ERROR":
-			return false, errors.New("Instagram could not prepare the post: " + reason(status))
+			return false, finalError("Instagram could not prepare the post: " + reason(status))
 		case "EXPIRED":
-			return false, errors.New("Instagram threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
+			return false, finalError("Instagram threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
 		case "PUBLISHED":
-			return false, errors.New("Instagram says this post was already published. Look for it on the account before publishing again.")
+			return false, finalError("Instagram says this post was already published. Look for it on the account before publishing again.")
 		}
 		if i >= pollRounds {
 			return false, nil

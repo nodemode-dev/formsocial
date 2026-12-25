@@ -165,6 +165,12 @@ func (g *graphAPI) createContainer(ctx context.Context, uid string, p threadPost
 	return out.ID, nil
 }
 
+type finalError string
+
+func (e finalError) Error() string { return string(e) }
+
+func (finalError) Final() bool { return true }
+
 func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Duration) (bool, error) {
 	for i := 0; ; i++ {
 		var out struct {
@@ -178,11 +184,11 @@ func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Dura
 		case "FINISHED":
 			return true, nil
 		case "ERROR":
-			return false, errors.New("Threads could not prepare the post: " + reason(out.ErrorMessage))
+			return false, finalError("Threads could not prepare the post: " + reason(out.ErrorMessage))
 		case "EXPIRED":
-			return false, errors.New("Threads threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
+			return false, finalError("Threads threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
 		case "PUBLISHED":
-			return false, errors.New("Threads says this post was already published. Look for it on the account before publishing again.")
+			return false, finalError("Threads says this post was already published. Look for it on the account before publishing again.")
 		}
 		if i >= pollRounds {
 			return false, nil

@@ -52,10 +52,10 @@ func (s *Service) enqueue(ctx context.Context, post contract.Post, v contract.Va
 	}
 	dry := s.dryRun(ctx, opt)
 	if !dry {
-		if busy, err := s.busy(ctx, v.ID); err != nil {
+		if live, err := s.busy(ctx, v.ID); err != nil {
 			return contract.Job{}, err
-		} else if busy {
-			return contract.Job{}, httpx.Fail(http.StatusConflict, "busy", fmt.Sprintf("This %s text is already being published. Wait for it to finish.", s.platformName(v.Platform)))
+		} else if live != "" {
+			return contract.Job{}, s.busyError(v.Platform, live)
 		}
 	}
 	pub := contract.Publication{ID: store.NewID(), PostID: post.ID, VariantID: v.ID, AccountID: p.Account.ID, Platform: v.Platform, DryRun: dry, RunID: opt.RunID, CreatedAt: store.Now()}
@@ -66,6 +66,9 @@ func (s *Service) enqueue(ctx context.Context, post contract.Post, v contract.Va
 		pub.CreatedBy = pr.UserID
 	}
 	if err := s.insertPub(ctx, pub); err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed: publications.variant_id") {
+			return contract.Job{}, s.busyError(v.Platform, "queued")
+		}
 		return contract.Job{}, err
 	}
 	job, err := s.d.Services.Jobs.Enqueue(ctx, JobKind, payload{PublicationID: pub.ID, VariantID: v.ID, PostID: post.ID, AccountID: pub.AccountID, AssetID: pub.AssetID, AskedDryRun: opt.DryRun, DryRun: dry, RunID: opt.RunID})

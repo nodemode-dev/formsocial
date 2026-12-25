@@ -132,7 +132,8 @@ func (c *connector) resume(ctx context.Context, api *graphAPI, req contract.Publ
 func (c *connector) finish(ctx context.Context, api *graphAPI, uid, id string, updated map[string]string) (contract.PublishResult, error) {
 	done, err := api.waitContainer(ctx, id, pollEvery())
 	if err != nil {
-		return failedWith(err.Error(), updated)
+		res, _ := failedWith(err.Error(), updated)
+		return res, err
 	}
 	if !done {
 		return contract.PublishResult{

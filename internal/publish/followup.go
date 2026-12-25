@@ -2,6 +2,7 @@ package publish
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -134,6 +135,11 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		return pub, err
 	}
 	acct, err := accounts.Get(ctx, pub.AccountID)
+	var gone *httpx.Failure
+	if errors.As(err, &gone) && gone.Status == http.StatusNotFound {
+		pub.State, pub.Error = contract.PublicationFailed, fmt.Sprintf("The %s account this was sent with has been removed, so it cannot be checked. Look on %s before publishing again.", name, name)
+		return s.settle(ctx, pub)
+	}
 	if err != nil {
 		return pub, err
 	}
@@ -169,7 +175,11 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 			_, _ = accounts.SetState(bg, acct.ID, "expired")
 			return pub, httpx.Fail(http.StatusConflict, "expired", fmt.Sprintf("%s The %s account %s is now marked expired. Connect it again under Accounts, then press Check again.", strings.TrimSpace(cerr.Error()), name, handleOf(acct)))
 		}
-		return pub, httpx.Fail(http.StatusBadGateway, "platform", fmt.Sprintf("%s could not be asked: %s Press Check again in a minute.", name, strings.TrimSpace(cerr.Error())))
+		if isFinal(cerr) {
+			pub.State, pub.Error = contract.PublicationFailed, strings.TrimSpace(cerr.Error())
+			return s.settle(ctx, pub)
+		}
+		return pub, httpx.Fail(http.StatusBadGateway, "platform",fmt.Sprintf("%s could not be asked: %s Press Check again in a minute.", name, strings.TrimSpace(cerr.Error())))
 	}
 	switch res.State {
 	case contract.PublicationPending:

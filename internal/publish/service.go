@@ -154,6 +154,11 @@ func isAuthFailure(err error) bool {
 	return false
 }
 
+func isFinal(err error) bool {
+	var f interface{ Final() bool }
+	return errors.As(err, &f) && f.Final()
+}
+
 func (s *Service) services() (contract.Posts, contract.Accounts, error) {
 	if s.d.Services.Posts == nil || s.d.Services.Accounts == nil {
 		return nil, nil, httpx.Fail(http.StatusServiceUnavailable, "not_ready", "the posts or accounts part of FormSocial is not running")

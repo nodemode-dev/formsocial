@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -114,10 +115,21 @@ func (s *Service) finishPub(ctx context.Context, p contract.Publication) (contra
 	return s.Publication(ctx, p.ID)
 }
 
-func (s *Service) busy(ctx context.Context, variantID string) (bool, error) {
-	var n int
-	err := s.d.Store.Read.QueryRowContext(ctx, `SELECT COUNT(*) FROM publications WHERE variant_id = ? AND state IN ('queued','running') AND dry_run = 0`, variantID).Scan(&n)
-	return n > 0, err
+func (s *Service) busy(ctx context.Context, variantID string) (string, error) {
+	var state string
+	err := s.d.Store.Read.QueryRowContext(ctx, `SELECT state FROM publications WHERE variant_id = ? AND state IN ('queued','running','pending') AND dry_run = 0 LIMIT 1`, variantID).Scan(&state)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return state, err
+}
+
+func (s *Service) busyError(platform, state string) error {
+	name := s.platformName(platform)
+	if state == contract.PublicationPending {
+		return httpx.Fail(http.StatusConflict, "busy", fmt.Sprintf("%s is still working on this text. Press Check on its entry in Publish.", name))
+	}
+	return httpx.Fail(http.StatusConflict, "busy", fmt.Sprintf("This %s text is already being published. Wait for it to finish.", name))
 }
 
 func (s *Service) addNote(ctx context.Context, id, note string) {
