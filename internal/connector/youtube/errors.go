@@ -51,7 +51,7 @@ func mapAPIError(action string, status int, reason, message string) error {
 	case "youtubeSignupRequired":
 		return errors.New("This Google account has no YouTube channel, so it cannot upload. Create a channel on YouTube with this account, then connect the account again.")
 	case "authError", "authorizationRequired":
-		return errors.New("YouTube did not accept the sign-in. Press Connect on the YouTube account and sign in with Google again.")
+		return authError("YouTube did not accept the sign-in. Press Connect on the YouTube account and sign in with Google again.")
 	case "forbidden", "channelForbidden":
 		return errors.New("YouTube says this channel cannot upload through FormSocial. Check in YouTube Studio that the channel can upload videos and has no strikes or holds, then connect the account again.")
 	case "forbiddenPrivacySetting":
@@ -66,7 +66,7 @@ func mapAPIError(action string, status int, reason, message string) error {
 		return errors.New("YouTube received no video. Publish again.")
 	}
 	if status == http.StatusUnauthorized {
-		return errors.New("YouTube did not accept the sign-in. Press Connect on the YouTube account and sign in with Google again.")
+		return authError("YouTube did not accept the sign-in. Press Connect on the YouTube account and sign in with Google again.")
 	}
 	if status == http.StatusForbidden {
 		return errors.New("YouTube refused the request: the account or project is not allowed to do this. Check that the YouTube Data API is turned on in Google Cloud and that the channel can upload, then try again.")
