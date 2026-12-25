@@ -64,16 +64,22 @@ func (s *Service) allPosts(ctx context.Context) ([]contract.Post, error) {
 }
 
 func (s *Service) findPost(ctx context.Context, series, title string) (contract.Post, bool, error) {
-	list, err := s.posts().List(ctx, contract.PostFilter{Series: series, Limit: 5000})
-	if err != nil {
-		return contract.Post{}, false, err
-	}
-	for _, p := range list {
-		if p.Series == series && p.Title == title {
-			return p, true, nil
+	f := contract.PostFilter{Series: series, Limit: 200}
+	for {
+		list, err := s.posts().List(ctx, f)
+		if err != nil {
+			return contract.Post{}, false, err
 		}
+		for _, p := range list {
+			if p.Series == series && p.Title == title {
+				return p, true, nil
+			}
+		}
+		if len(list) < f.Limit {
+			return contract.Post{}, false, nil
+		}
+		f.After = list[len(list)-1].ID
 	}
-	return contract.Post{}, false, nil
 }
 
 type appBook struct {
