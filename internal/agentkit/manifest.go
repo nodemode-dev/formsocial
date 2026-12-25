@@ -114,12 +114,12 @@ func Manifest(path string, tools []ToolInfo) ([]byte, error) {
 	sort.Strings(names)
 	sort.Strings(ro)
 	m := manifest{
-		Format:     ManifestFormat,
-		Version:    ManifestVersion,
-		App:        "formsocial",
-		MCP:        manifestMCP{Tools: names, ReadOnly: ro, ApprovalGated: []string{}, Transports: []string{"http", "stdio"}, Launch: manifestLaunch{Binary: program, Args: []string{"run", "mcp"}}},
-		Skills:     []manifestSkill{{Name: SkillName, SubSkills: append([]string{}, SubSkills...)}},
-		Dock:       manifestDock{Present: true, Positions: []string{"bottom", "right"}, Tabs: append([]string{}, DockTabs...)},
+		Format:  ManifestFormat,
+		Version: ManifestVersion,
+		App:     "formsocial",
+		MCP:     manifestMCP{Tools: names, ReadOnly: ro, ApprovalGated: []string{}, Transports: []string{"http", "stdio"}, Launch: manifestLaunch{Binary: program, Args: []string{"run", "mcp"}}},
+		Skills:  []manifestSkill{{Name: SkillName, SubSkills: append([]string{}, SubSkills...)}},
+		Dock:    manifestDock{Present: true, Positions: []string{"bottom", "right"}, Tabs: append([]string{}, DockTabs...)},
 	}
 	raw, err := encode(m)
 	if err != nil {
