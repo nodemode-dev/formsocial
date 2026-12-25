@@ -2,6 +2,36 @@
 
 Every release of FormSocial, newest first. Each section is the release notes formcompiler publishes: what changed for the person using the app, then what changed for developers. Earlier versions are in `.docs/wiki/Releases.md`.
 
+## 0.10.2
+
+A release of fixes for publishing, importing, review and the library.
+
+### Changed
+
+- API tokens can publish only when Settings, Agents is set to **Allowed**. Scripts that publish with a token are refused until you choose it.
+- If someone other than the owner changes an approved or scheduled post's texts, title, caption, clip or pictures, or starts a new render, the post goes back to review. The same holds for a published post that still has texts to send. With publishing for members turned off, members cannot approve or schedule.
+- A scheduled post more than a day overdue is not published. The window lists such posts, with **Publish now** and **Reschedule**.
+- Saving account sign-in details replaces everything kept for that account, so enter every value and press Connect again where the platform has it.
+- FormSocial asks which account to use when only one of several can post.
+- After the update FormSocial lists once any posts that may hold another post's clip, and can put the right one back.
+
+### Fixed
+
+- One platform text is published once, even from two windows, and a post the platform already shows as published is recorded that way.
+- A post or render cut off by closing the app or cancelling can be tried again.
+- When the connection drops or a platform fails just as a post is being sent, FormSocial does not try again by itself. It names the platform to look at, and asks before a retry from the window.
+- **Check** does not publish a copy Instagram or Threads prepared if the text changed or the post went back to review since.
+- Changing a caption's first line renames the imported post instead of making a second one.
+- Importing a post kit or posts folder again keeps your edits and what was really published, and each post gets its own clip.
+- Scheduled posts publish on time however many are waiting, text posts too, and taking a post off the schedule no longer publishes it.
+- X no longer counts file names and version numbers as links, adds a link twice, or fails when two texts post at once.
+- Files still open after the data folder is moved or restored, and the library serves them only as video, picture or sound.
+- A video or sound opened in its own tab plays.
+- The agent panel recovers from dropped connections and failed installs. In a zoomed browser tab, menus open where you click and Settings drags with the pointer.
+- Right-clicking selected text offers the system menu, so you can copy it.
+- Shell tabs in the installed Linux app use your own libraries and search path, and removing the applications menu entry says so when it fails.
+- Settings you change stay after a reload. On Android a shared file is imported once, a waiting save survives the app being restored, and a server that failed to start is tried again.
+
 ## 0.10.1
 
 A small fix release.

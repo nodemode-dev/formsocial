@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <img alt="Status: Live - v0.10.1" src="https://img.shields.io/badge/status-Live%20--%20v0.10.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.10.2" src="https://img.shields.io/badge/status-Live%20--%20v0.10.2-2ea043?style=flat-square">
   <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-Tauri%202-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.10.1" src="https://img.shields.io/badge/release-0.10.1-3fb950?style=flat-square"></a>
+  <a href="https://github.com/nodemode-dev/formcompiler/releases?q=formsocial-v&expanded=true"><img alt="Latest release: 0.10.2" src="https://img.shields.io/badge/release-0.10.2-3fb950?style=flat-square"></a>
 </p>
 
 <p align="center">
