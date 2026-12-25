@@ -37,6 +37,8 @@ go build -o bin/formsocial ./cmd/formsocial && ./bin/formsocial version
 
 CI also checks that the server's version matches `web/package.json`. `make check` runs `go vet` and the TypeScript check together.
 
+So that GitHub credits the work to you, read the organization's [contributing page](https://github.com/nodemode-dev/.github/blob/main/CONTRIBUTING.md) before you commit.
+
 - Keep each pull request to one change.
 - Write commit subjects the way the history does: `type(scope): lowercase sentence describing the effect (x.y.z)`. Leave the version alone; a maintainer bumps every version site together when releasing.
 - A new shared type goes in `internal/contract` first, then in `web/src/api/types.ts`. A schema change is a new numbered migration, never an edit to an old one.
