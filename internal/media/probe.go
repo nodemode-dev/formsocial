@@ -7,7 +7,6 @@ import (
 	"errors"
 	"io/fs"
 	"math"
-	"mime"
 	"os/exec"
 	"path/filepath"
 	"strconv"
@@ -54,8 +53,14 @@ func kindFromExt(ext string) string {
 	return ""
 }
 
+var mimeTypes = map[string]string{
+	".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v", ".webm": "video/webm", ".mkv": "video/x-matroska", ".avi": "video/x-msvideo",
+	".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".bmp": "image/bmp", ".tif": "image/tiff", ".tiff": "image/tiff",
+	".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".aac": "audio/aac", ".ogg": "audio/ogg", ".opus": "audio/ogg", ".flac": "audio/flac",
+}
+
 func mimeFor(ext, kind string) string {
-	if m := mime.TypeByExtension(strings.ToLower(ext)); m != "" {
+	if m := mimeTypes[strings.ToLower(ext)]; m != "" {
 		return m
 	}
 	switch kind {

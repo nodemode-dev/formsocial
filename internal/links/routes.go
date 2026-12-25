@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"mime"
 	"net/http"
 	"os"
 	"time"
@@ -108,6 +109,10 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request) {
 	if a.Mime != "" {
 		h.Set("Content-Type", a.Mime)
 	}
+	if d := mime.FormatMediaType("inline", map[string]string{"filename": a.Name}); d != "" {
+		h.Set("Content-Disposition", d)
+	}
+	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	h.Set("Cache-Control", "private, max-age=60")
 	h.Set("X-Robots-Tag", "noindex")
 	http.ServeContent(w, r, "", time.UnixMilli(a.CreatedAt), f)

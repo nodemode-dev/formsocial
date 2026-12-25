@@ -2,6 +2,7 @@ package media
 
 import (
 	"errors"
+	"mime"
 	"net/http"
 	"os"
 	"strconv"
@@ -91,7 +92,14 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 	return nil
 }
 
-func serve(w http.ResponseWriter, req *http.Request, path, mime, name string) error {
+func mediaDisposition(name string) string {
+	if name == "" {
+		return ""
+	}
+	return mime.FormatMediaType("inline", map[string]string{"filename": name})
+}
+
+func serve(w http.ResponseWriter, req *http.Request, path, contentType, name string) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return httpx.Fail(http.StatusNotFound, "file_missing", "the file is no longer on the server's disk")
@@ -101,9 +109,13 @@ func serve(w http.ResponseWriter, req *http.Request, path, mime, name string) er
 	if err != nil {
 		return err
 	}
-	if mime != "" {
-		w.Header().Set("Content-Type", mime)
+	if contentType != "" {
+		w.Header().Set("Content-Type", contentType)
 	}
+	if disposition := mediaDisposition(name); disposition != "" {
+		w.Header().Set("Content-Disposition", disposition)
+	}
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.Header().Set("Cache-Control", "private, max-age=3600")
 	http.ServeContent(w, req, name, st.ModTime().Truncate(time.Second), f)
 	return nil
