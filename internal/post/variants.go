@@ -83,13 +83,22 @@ func (s *Service) checkVariant(ctx context.Context, tx *sql.Tx, v *contract.Vari
 	return nil
 }
 
+func reviewAgain(ctx context.Context, tx *sql.Tx, postID string) error {
+	if p := contract.PrincipalFrom(ctx); p != nil && p.Role == "owner" && (p.Via == "session" || p.Via == "tab" || p.Via == "recipe") {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review', rev = rev + 1 WHERE id = ? AND status IN ('approved', 'scheduled')`, postID)
+	return err
+}
+
 func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract.Variant, error) {
 	now := store.Now()
 	err := s.d.Store.Tx(ctx, func(tx *sql.Tx) error {
 		if v.ID != "" {
 			var postID string
 			var rev int
-			err := tx.QueryRowContext(ctx, `SELECT post_id, rev FROM post_variants WHERE id = ?`, v.ID).Scan(&postID, &rev)
+			var old contract.Variant
+			err := tx.QueryRowContext(ctx, `SELECT post_id, rev, platform, body, link, COALESCE(asset_id, '') FROM post_variants WHERE id = ?`, v.ID).Scan(&postID, &rev, &old.Platform, &old.Body, &old.Link, &old.AssetID)
 			if errors.Is(err, sql.ErrNoRows) {
 				return errNoVariant
 			}
@@ -114,6 +123,11 @@ func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract
 			if n, _ := res.RowsAffected(); n == 0 {
 				return errStale
 			}
+			if old.Platform != v.Platform || old.Body != v.Body || old.Link != v.Link || old.AssetID != v.AssetID {
+				if err := reviewAgain(ctx, tx, v.PostID); err != nil {
+					return err
+				}
+			}
 			return s.touch(ctx, tx, v.PostID)
 		}
 		if err := s.postExists(ctx, tx, v.PostID); err != nil {
@@ -132,6 +146,9 @@ func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
 			v.ID, v.PostID, v.Platform, v.Label, v.Body, v.Link, nullable(v.AssetID), v.Status, v.RemoteID, v.RemoteURL, v.PublishedAt, v.Position, now)
 		if err != nil {
+			return err
+		}
+		if err := reviewAgain(ctx, tx, v.PostID); err != nil {
 			return err
 		}
 		return s.touch(ctx, tx, v.PostID)

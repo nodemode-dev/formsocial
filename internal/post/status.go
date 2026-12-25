@@ -59,6 +59,19 @@ func wordList(states []string) string {
 	return strings.Join(words[:len(words)-1], ", ") + " or " + words[len(words)-1]
 }
 
+func (s *Service) mayReview(ctx context.Context) error {
+	p := contract.PrincipalFrom(ctx)
+	if p == nil || p.Role == "owner" {
+		return nil
+	}
+	if st := s.d.Services.Settings; st != nil {
+		if v, err := st.Get(ctx, "publish.members"); err == nil && strings.EqualFold(strings.TrimSpace(v), "on") {
+			return nil
+		}
+	}
+	return httpx.Fail(http.StatusForbidden, "owner_only", "Only an owner can approve or schedule a post. Ask an owner to do this, or to turn on publishing for members in the settings.")
+}
+
 func (s *Service) SetStatus(ctx context.Context, id, status string) (contract.Post, error) {
 	return s.setStatus(ctx, id, status, nil)
 }
@@ -86,6 +99,11 @@ func (s *Service) setStatus(ctx context.Context, id, status string, want *int) (
 	if !allowed(cur, status) {
 		return contract.Post{}, httpx.Fail(http.StatusConflict, "bad_move", fmt.Sprintf("A post that is %s cannot become %s. From %s it can move to %s.", statusWords[cur], statusWords[status], statusWords[cur], wordList(nextStates[cur])))
 	}
+	if (cur == "in_review" && status == "approved") || status == "scheduled" {
+		if err := s.mayReview(ctx); err != nil {
+			return contract.Post{}, err
+		}
+	}
 	now := store.Now()
 	if status == "scheduled" && publishAt <= now {
 		return contract.Post{}, httpx.Fail(http.StatusConflict, "not_future", "Set a publish time in the future before you schedule this post.")
@@ -105,7 +123,7 @@ func (s *Service) setStatus(ctx context.Context, id, status string, want *int) (
 	if h := s.d.Services.Hooks; h != nil {
 		h.Emit(ctx, contract.EventPostStatus, out)
 	}
-	if r := s.d.Services.Recipes; r != nil && status == "approved" {
+	if r := s.d.Services.Recipes; r != nil && status == "approved" && cur != "scheduled" {
 		r.Fire(ctx, contract.TriggerPostApproved, id, nil)
 	}
 	return out, nil
