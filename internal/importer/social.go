@@ -2,6 +2,9 @@ package importer
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -260,6 +263,72 @@ func (s *Service) SocialFolder(ctx context.Context, dir string) (contract.Import
 	return r.ImportReport, nil
 }
 
+func asImported(p contract.Post, plan postPlan) bool {
+	return p.Title == firstLine(p.Caption) || p.Title == plan.folder
+}
+
+func fileDigest(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return ""
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func (s *Service) findByFolder(ctx context.Context, plan postPlan, seen *seenBook) (contract.Post, bool, error) {
+	none := contract.Post{}
+	claimed := map[string]bool{}
+	for ident, id := range seen.Folders {
+		if ident != plan.ident {
+			claimed[id] = true
+		}
+	}
+	list, err := s.posts().List(ctx, contract.PostFilter{Series: plan.series, AppID: plan.appID, Limit: 200})
+	if err != nil {
+		return none, false, err
+	}
+	var open []contract.Post
+	for _, p := range list {
+		if p.Series == plan.series && !claimed[p.ID] {
+			open = append(open, p)
+		}
+	}
+	if len(open) == 0 {
+		return none, false, nil
+	}
+	mine := map[string]bool{}
+	for _, f := range plan.files {
+		if sum := fileDigest(f.path); sum != "" {
+			mine[sum] = true
+		}
+	}
+	var holding []contract.Post
+	for _, p := range open {
+		full, err := s.posts().Get(ctx, p.ID)
+		if err != nil {
+			return none, false, err
+		}
+		for _, a := range full.Assets {
+			if mine[a.SHA256] {
+				holding = append(holding, full)
+				break
+			}
+		}
+	}
+	switch {
+	case len(holding) == 1:
+		return holding[0], true, nil
+	case len(holding) == 0 && len(open) == 1 && asImported(open[0], plan):
+		return open[0], true, nil
+	}
+	return none, false, nil
+}
+
 func (s *Service) savePost(ctx context.Context, plan postPlan, seen *seenBook, r *run) (contract.Post, error) {
 	var found contract.Post
 	var ok bool
@@ -271,6 +340,12 @@ func (s *Service) savePost(ctx context.Context, plan postPlan, seen *seenBook, r
 	}
 	if !ok {
 		found, ok, err = s.findPost(ctx, plan.series, plan.title)
+		if err != nil {
+			return found, err
+		}
+	}
+	if !ok && plan.ident != "" {
+		found, ok, err = s.findByFolder(ctx, plan, seen)
 		if err != nil {
 			return found, err
 		}
@@ -294,7 +369,10 @@ func (s *Service) savePost(ctx context.Context, plan postPlan, seen *seenBook, r
 	}
 	patch := contract.PostPatch{Rev: full.Rev}
 	changed := false
-	was := seen.Posts[full.ID]
+	was, recorded := seen.Posts[full.ID]
+	if !recorded && full.Rev == 1 && asImported(full, plan) {
+		was = seenPost{Caption: digest(full.Caption), Title: digest(full.Title)}
+	}
 	switch {
 	case full.Caption == plan.caption:
 		was.Caption = digest(plan.caption)
@@ -313,7 +391,7 @@ func (s *Service) savePost(ctx context.Context, plan postPlan, seen *seenBook, r
 		was.Title = digest(plan.title)
 		changed = true
 	case was.Title != digest(plan.title):
-		r.skip("%q was renamed here, so the file did not rename it.", full.Title)
+		r.skip("%q keeps its title, which is not the one last imported, so the file did not rename it.", full.Title)
 	}
 	if plan.appID != "" && full.AppID != plan.appID {
 		patch.AppID = &plan.appID
