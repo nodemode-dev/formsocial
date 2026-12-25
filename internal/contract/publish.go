@@ -41,6 +41,7 @@ const (
 	PublicationFailed       = "failed"
 	SettingPublishDryRun    = "publish.dry_run"
 	SettingSchedulerEnabled = "recipes.scheduler"
+	MayHavePosted           = "The post may have gone out: check the account before publishing again."
 )
 
 type CredentialField struct {

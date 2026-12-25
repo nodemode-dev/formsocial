@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -253,7 +254,7 @@ func (s *Service) runStep(r *runner, st *runState, row contract.RunStep, step co
 			s.park(st.run.ID, row.ID, out)
 			return
 		}
-		if err == nil || try >= extra || r.ctx.Err() != nil {
+		if err == nil || try >= extra || r.ctx.Err() != nil || strings.Contains(err.Error(), contract.MayHavePosted) {
 			s.settle(st.run.ID, row.ID, out, err)
 			return
 		}

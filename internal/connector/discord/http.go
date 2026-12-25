@@ -7,10 +7,13 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 const maxWait = 120 * time.Second
@@ -29,6 +32,10 @@ func send(ctx context.Context, client *http.Client, build func() (*http.Request,
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, nil, ctx.Err()
+			}
+			var op *net.OpError
+			if req.Method == http.MethodPost && !(errors.As(err, &op) && op.Op == "dial") {
+				return nil, nil, errors.New("The connection to Discord dropped before it answered. " + contract.MayHavePosted)
 			}
 			return nil, nil, errors.New("FormSocial could not reach Discord. Check the internet connection and try again.")
 		}
