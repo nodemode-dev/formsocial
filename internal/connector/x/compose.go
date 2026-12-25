@@ -28,8 +28,12 @@ func intentLink(body, link string) string {
 }
 
 func (c *Connector) compose(req contract.PublishRequest) contract.PublishResult {
+	link := req.Variant.Link
+	if strings.Contains(req.Variant.Body, strings.TrimSpace(link)) {
+		link = ""
+	}
 	h := &contract.Handoff{
-		OpenURL:  intentLink(req.Variant.Body, req.Variant.Link),
+		OpenURL:  intentLink(req.Variant.Body, link),
 		CopyText: postText(req.Variant),
 	}
 	steps := []string{"Open the link. X opens a new post with the text filled in. Check that you are signed in as the right account."}
