@@ -28,6 +28,14 @@ type Service struct {
 	conns map[string]contract.Connector
 	order []string
 	signs signIns
+	locks sync.Map
+}
+
+func (s *Service) lockAccount(id string) func() {
+	v, _ := s.locks.LoadOrStore(id, &sync.Mutex{})
+	mu := v.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
 }
 
 var _ contract.Publishing = (*Service)(nil)
@@ -118,6 +126,15 @@ func (s *Service) setting(ctx context.Context, name string) string {
 
 func (s *Service) mayPublish(ctx context.Context) error {
 	p := contract.PrincipalFrom(ctx)
+	if p != nil && p.Via == "api" {
+		switch s.setting(ctx, contract.SettingOutsideAgent) {
+		case "allowed":
+		case "blocked":
+			return httpx.Fail(http.StatusForbidden, "outside_agents", "FormSocial does not let outside agents make changes. A person can allow it in Settings, Agents.")
+		default:
+			return httpx.Fail(http.StatusForbidden, "outside_agents", "FormSocial has not yet been told whether outside agents may make changes. A person can choose Allowed in Settings, Agents.")
+		}
+	}
 	if p == nil || p.Role == "owner" {
 		return nil
 	}
@@ -152,6 +169,11 @@ func isAuthFailure(err error) bool {
 		return true
 	}
 	return false
+}
+
+func isFinal(err error) bool {
+	var f interface{ Final() bool }
+	return errors.As(err, &f) && f.Final()
 }
 
 func (s *Service) services() (contract.Posts, contract.Accounts, error) {

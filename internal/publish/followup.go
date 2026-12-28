@@ -2,6 +2,7 @@ package publish
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -16,6 +17,7 @@ const (
 	recentDefault = 50
 	recentMax     = 200
 	resumeKey     = "resume_container"
+	holdKey       = "resume_hold"
 )
 
 func (s *Service) Recent(ctx context.Context, limit int) ([]contract.Publication, error) {
@@ -134,7 +136,16 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		return pub, err
 	}
 	acct, err := accounts.Get(ctx, pub.AccountID)
+	var gone *httpx.Failure
+	if errors.As(err, &gone) && gone.Status == http.StatusNotFound {
+		pub.State, pub.Error = contract.PublicationFailed, fmt.Sprintf("The %s account this was sent with has been removed, so it cannot be checked. Look on %s before publishing again.", name, name)
+		return s.settle(ctx, pub)
+	}
 	if err != nil {
+		return pub, err
+	}
+	defer s.lockAccount(acct.ID)()
+	if pub, err = s.Publication(ctx, id); err != nil || pub.State != contract.PublicationPending {
 		return pub, err
 	}
 	cred, err := s.credential(ctx, describe(conn), acct)
@@ -146,6 +157,9 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		meta[k] = val
 	}
 	meta[resumeKey] = pub.RemoteID
+	if !publishable(post.Status) || v.UpdatedAt > pub.CreatedAt {
+		meta[holdKey] = "1"
+	}
 	acct.Meta = meta
 	req := contract.PublishRequest{Post: post, Variant: v, Account: acct, Credential: cred, HTTP: s.client()}
 	if pub.AssetID != "" {
@@ -168,6 +182,13 @@ func (s *Service) Resume(ctx context.Context, id string) (contract.Publication, 
 		if isAuthFailure(cerr) {
 			_, _ = accounts.SetState(bg, acct.ID, "expired")
 			return pub, httpx.Fail(http.StatusConflict, "expired", fmt.Sprintf("%s The %s account %s is now marked expired. Connect it again under Accounts, then press Check again.", strings.TrimSpace(cerr.Error()), name, handleOf(acct)))
+		}
+		if isFinal(cerr) {
+			pub.State, pub.Error = contract.PublicationFailed, strings.TrimSpace(cerr.Error())
+			return s.settle(ctx, pub)
+		}
+		if strings.Contains(cerr.Error(), contract.MayHavePosted) {
+			return pub, httpx.Fail(http.StatusBadGateway, "platform", fmt.Sprintf("%s Press Check to ask %s what became of it.", strings.TrimSpace(cerr.Error()), name))
 		}
 		return pub, httpx.Fail(http.StatusBadGateway, "platform", fmt.Sprintf("%s could not be asked: %s Press Check again in a minute.", name, strings.TrimSpace(cerr.Error())))
 	}

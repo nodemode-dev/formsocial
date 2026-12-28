@@ -23,7 +23,7 @@ main ──●──────────●──────────●
 ## Workflow
 
 1. `git switch main && git pull`, then `git switch -c feat/[slug]`.
-2. Commit in small steps: `type(scope): what changed`, one author and committer `nodemode-ai <mackin@nodemode.ai>`, no attribution trailer, no emoji, no em dash.
+2. Commit in small steps: `type(scope): what changed`, no attribution trailer, no emoji, no em dash. nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 3. A series that releases ends with `chore(release): X.Y.Z` holding every version site (the wiki's Releases page lists them).
 4. Open a pull request into `main`. The owner merges it with a **merge commit** through `fpush`. Never squash and never rebase onto `main`.
 5. Delete the branch after the merge.

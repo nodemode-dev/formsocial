@@ -110,7 +110,7 @@ func (c *connector) Publish(ctx context.Context, req contract.PublishRequest) (c
 	if err != nil {
 		return failedWith(err.Error(), updated)
 	}
-	return c.finish(ctx, api, uid, id, notes, updated)
+	return c.finish(ctx, api, uid, id, notes, updated, false)
 }
 
 func (c *connector) resume(ctx context.Context, api *graphAPI, req contract.PublishRequest, id string) (contract.PublishResult, error) {
@@ -122,13 +122,18 @@ func (c *connector) resume(ctx context.Context, api *graphAPI, req contract.Publ
 	if err != nil {
 		return failedWith(err.Error(), updated)
 	}
-	return c.finish(ctx, api, uid, id, nil, updated)
+	return c.finish(ctx, api, uid, id, nil, updated, req.Account.Meta["resume_hold"] != "")
 }
 
-func (c *connector) finish(ctx context.Context, api *graphAPI, uid, id string, notes []string, updated map[string]string) (contract.PublishResult, error) {
+func (c *connector) finish(ctx context.Context, api *graphAPI, uid, id string, notes []string, updated map[string]string, hold bool) (contract.PublishResult, error) {
 	done, err := api.waitContainer(ctx, id, pollEvery())
+	if errors.Is(err, errAlreadyOut) {
+		notes = append(notes, "Instagram says this post was already published, but gave no address for it. Look for it on the account.")
+		return contract.PublishResult{State: contract.PublicationPublished, Note: strings.Join(notes, " "), Credential: updated}, nil
+	}
 	if err != nil {
-		return failedWith(err.Error(), updated)
+		res, _ := failedWith(err.Error(), updated)
+		return res, err
 	}
 	if !done {
 		return contract.PublishResult{
@@ -137,6 +142,9 @@ func (c *connector) finish(ctx context.Context, api *graphAPI, uid, id string, n
 			Note:       "Instagram is still preparing the post. A later check will finish it; there is nothing to do now.",
 			Credential: updated,
 		}, nil
+	}
+	if hold {
+		return contract.PublishResult{State: contract.PublicationFailed, Note: "The text changed or the post went back to review after this was sent to Instagram, so FormSocial did not publish the prepared copy. Publish it again once it is approved.", Credential: updated}, nil
 	}
 	mediaID, err := api.publish(ctx, uid, id)
 	if err != nil {

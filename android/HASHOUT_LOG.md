@@ -9,3 +9,5 @@
 - `Files.kt`: a download from the window carries the WebView's own cookie for the server, since every media route needs the session.
 - `SecretKey.kt`, `Termux.kt`, `EngineProvider.kt`: the family's shared files, unchanged except the package line.
 - `MainActivity.kt`: the window asks for a file save with `saveUrl` (a path on the server, the file's name) instead of a link with `download`, because the WebView ignores that attribute and would open a rendered video in place; the save sheet comes up and `Files.download` copies the file into what the person picked. The DownloadListener stays for responses sent as attachments.
+- `MainActivity.kt`: a restored activity or a start from Recents takes in no shared file again, a failed save deletes the empty document, and a server that failed to start is asked again when the app returns to the front.
+- `MainActivity.kt`: a save that is waiting is carried across a restore (the file's path, or the text in a cache file), and a download waits until the page has signed in again.

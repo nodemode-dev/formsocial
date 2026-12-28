@@ -8,8 +8,7 @@ Versions follow semver. A tag reads `v` then three dot-separated numbers, such a
    - `internal/app/version.go` (`const Version`)
    - `web/package.json`, and both version fields of `web/package-lock.json`
    - `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, with the `formsocial` entry in `src-tauri/Cargo.lock`
-   - `agents/manifest.json` (`app_version`; `formsocial agents manifest` rewrites it)
-   - `README.md`, the status badge `Live - vX.Y.Z`
+   - `README.md`, the status badge `Live - vX.Y.Z` and the release badge, which CI checks against `web/package.json`
    - `CHANGELOG.md`, the version's section at the top
    Android takes its `versionName` from `web/package.json`. Also move the Current version line in `.docs/wiki/Home.md` in the same pull request.
 2. **Checks:** `make check` and what CI runs ([[Development-Workflow]]) pass on the branch.

@@ -7,7 +7,7 @@ import { Dialog } from '../kit/dialogs';
 import { el, q, setChecked, setClass, setHidden, setText } from '../kit/dom';
 import { icon } from '../kit/icons';
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setIntensity, setTheme, themeSwatchesHtml } from '../kit/themes';
-import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, setScale } from '../kit/ui-scale';
+import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, readScale, rootZoom, setScale } from '../kit/ui-scale';
 import type { PrefsSection } from './api';
 import { offersDesktopTitlebar, setDesktopTitlebar, titlebarMode } from './caption';
 import { entryKnown, entryStatus, setEntry, type EntryStatus } from './desktop-entry';
@@ -176,7 +176,8 @@ export class Prefs extends Dialog {
       if (e.button !== 0 || (e.target instanceof Element && e.target.closest('button, input, label'))) return;
       const at = { ...this.offset }, sx = e.clientX, sy = e.clientY;
       head.setPointerCapture(e.pointerId);
-      const move = (ev: PointerEvent): void => this.moveFrame(at.x + ev.clientX - sx, at.y + ev.clientY - sy);
+      const z = rootZoom();
+      const move = (ev: PointerEvent): void => this.moveFrame(at.x + (ev.clientX - sx) / z, at.y + (ev.clientY - sy) / z);
       const up = (): void => {
         head.removeEventListener('pointermove', move);
         head.removeEventListener('pointerup', up);
@@ -191,11 +192,11 @@ export class Prefs extends Dialog {
   }
 
   private moveFrame(x: number, y: number): void {
-    const was = this.offset, r = this.frame.getBoundingClientRect();
+    const was = this.offset, r = this.frame.getBoundingClientRect(), z = rootZoom();
     if (!r.width) return;
-    const left = r.left - was.x, top = r.top - was.y;
-    const nx = Math.min(Math.max(x, 48 - r.width - left), window.innerWidth - 48 - left);
-    const ny = Math.min(Math.max(y, -top), window.innerHeight - 44 - top);
+    const left = r.left / z - was.x, top = r.top / z - was.y;
+    const nx = Math.min(Math.max(x, 48 - r.width / z - left), window.innerWidth / z - 48 - left);
+    const ny = Math.min(Math.max(y, -top), window.innerHeight / z - 44 - top);
     this.offset = { x: nx, y: ny };
     this.frame.style.translate = nx || ny ? `${nx}px ${ny}px` : '';
   }

@@ -71,33 +71,44 @@ func (g *graphAPI) do(ctx context.Context, method, path string, versioned bool, 
 	if versioned {
 		req.Header.Set("Authorization", "Bearer "+g.token)
 	}
+	req, sent := contract.Watch(req)
 	resp, err := g.http.Do(req)
 	if err != nil {
 		var ue *url.Error
 		if errors.As(err, &ue) {
 			err = ue.Err
 		}
+		failed := fmt.Errorf("FormSocial could not reach Instagram (%v). Check the internet connection and try again.", err)
 		if ctx.Err() != nil {
-			return errors.New("FormSocial stopped waiting for Instagram.")
+			failed = errors.New("FormSocial stopped waiting for Instagram.")
 		}
-		return fmt.Errorf("FormSocial could not reach Instagram (%v). Check the internet connection and try again.", err)
+		if sent() {
+			return contract.Unanswered(failed)
+		}
+		return failed
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return errors.New("Instagram's answer was cut off. Try again.")
+		return contract.Unanswered(errors.New("Instagram's answer was cut off. Try again."))
 	}
 	var wrap struct {
 		Error *metaError `json:"error"`
 	}
+	var refused error
 	if json.Unmarshal(body, &wrap) == nil && wrap.Error != nil {
-		return wrap.Error
+		refused = wrap.Error
+	} else if resp.StatusCode >= 300 {
+		refused = fmt.Errorf("Instagram answered with status %d. Try again later.", resp.StatusCode)
 	}
-	if resp.StatusCode >= 300 {
-		return fmt.Errorf("Instagram answered with status %d. Try again later.", resp.StatusCode)
+	if refused != nil {
+		if resp.StatusCode >= 500 {
+			return contract.Unanswered(refused)
+		}
+		return refused
 	}
 	if out != nil && json.Unmarshal(body, out) != nil {
-		return errors.New("Instagram gave an answer FormSocial could not read. Try again later.")
+		return contract.Unanswered(errors.New("Instagram gave an answer FormSocial could not read. Try again later."))
 	}
 	return nil
 }
@@ -170,6 +181,14 @@ func (g *graphAPI) status(ctx context.Context, id string) (string, string, error
 	return out.StatusCode, out.Status, err
 }
 
+var errAlreadyOut = errors.New("already published")
+
+type finalError string
+
+func (e finalError) Error() string { return string(e) }
+
+func (finalError) Final() bool { return true }
+
 func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Duration) (bool, error) {
 	for i := 0; ; i++ {
 		code, status, err := g.status(ctx, id)
@@ -180,11 +199,11 @@ func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Dura
 		case "FINISHED":
 			return true, nil
 		case "ERROR":
-			return false, errors.New("Instagram could not prepare the post: " + reason(status))
+			return false, finalError("Instagram could not prepare the post: " + reason(status))
 		case "EXPIRED":
-			return false, errors.New("Instagram threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
+			return false, finalError("Instagram threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
 		case "PUBLISHED":
-			return false, errors.New("Instagram says this post was already published. Look for it on the account before publishing again.")
+			return false, errAlreadyOut
 		}
 		if i >= pollRounds {
 			return false, nil
@@ -201,11 +220,12 @@ func (g *graphAPI) publish(ctx context.Context, uid, creation string) (string, e
 	var out struct {
 		ID string `json:"id"`
 	}
-	if err := g.do(ctx, http.MethodPost, "/"+url.PathEscape(uid)+"/media_publish", true, url.Values{"creation_id": {creation}}, &out); err != nil {
-		return "", err
+	err := g.do(ctx, http.MethodPost, "/"+url.PathEscape(uid)+"/media_publish", true, url.Values{"creation_id": {creation}}, &out)
+	if contract.IsUnanswered(err) || err == nil && out.ID == "" {
+		return "", contract.LostPost("Instagram", "did not confirm the post after it was sent")
 	}
-	if out.ID == "" {
-		return "", errors.New("Instagram did not confirm the post. Look for it on the account before publishing again.")
+	if err != nil {
+		return "", err
 	}
 	return out.ID, nil
 }

@@ -2,6 +2,9 @@ package importer
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,6 +22,7 @@ type mediaFile struct {
 
 type postPlan struct {
 	series, folder, title, caption, appID, appName string
+	ident                                          string
 	files                                          []mediaFile
 }
 
@@ -176,7 +180,7 @@ func plansFor(dir string, r *run) ([]postPlan, error) {
 				kdir := filepath.Join(sdir, k.Name())
 				caption := readCaption(kdir)
 				head := firstLine(caption)
-				plan := postPlan{series: series, folder: k.Name(), caption: caption, title: head, appID: appIDFor(k.Name()), files: collect(kdir, r)}
+				plan := postPlan{series: series, folder: k.Name(), ident: series + "/" + k.Name(), caption: caption, title: head, appID: appIDFor(k.Name()), files: collect(kdir, r)}
 				plan.appName = appNameFrom(head, k.Name())
 				plans = append(plans, plan)
 			}
@@ -191,7 +195,7 @@ func plansFor(dir string, r *run) ([]postPlan, error) {
 		if caption == "" {
 			r.warn("%s has no caption.txt, so its post has no caption.", series)
 		}
-		plans = append(plans, postPlan{series: series, folder: series, caption: caption, title: firstLine(caption), files: files})
+		plans = append(plans, postPlan{series: series, folder: series, ident: series, caption: caption, title: firstLine(caption), files: files})
 	}
 	return plans, nil
 }
@@ -203,6 +207,10 @@ func (s *Service) SocialFolder(ctx context.Context, dir string) (contract.Import
 		return r.ImportReport, err
 	}
 	book, err := s.loadApps(ctx)
+	if err != nil {
+		return r.ImportReport, err
+	}
+	seen, err := s.loadSeen(ctx)
 	if err != nil {
 		return r.ImportReport, err
 	}
@@ -225,7 +233,7 @@ func (s *Service) SocialFolder(ctx context.Context, dir string) (contract.Import
 				r.Apps++
 			}
 		}
-		post, err := s.savePost(ctx, plan)
+		post, err := s.savePost(ctx, plan, seen, r)
 		if err != nil {
 			return r.ImportReport, err
 		}
@@ -235,16 +243,10 @@ func (s *Service) SocialFolder(ctx context.Context, dir string) (contract.Import
 			have[a.ID] = true
 		}
 		for i, f := range plan.files {
-			asset, found, err := s.media().FindByName(ctx, f.name)
+			asset, err := s.media().ImportFile(ctx, f.path, f.name, "import")
 			if err != nil {
-				return r.ImportReport, err
-			}
-			if !found {
-				asset, err = s.media().ImportFile(ctx, f.path, f.name, "import")
-				if err != nil {
-					r.skip("%s: could not be imported: %s", f.path, err.Error())
-					continue
-				}
+				r.skip("%s: could not be imported: %s", f.path, err.Error())
+				continue
 			}
 			if !have[asset.ID] {
 				if err := s.posts().AttachAsset(ctx, post.ID, asset.ID, f.role, i); err != nil {
@@ -255,16 +257,118 @@ func (s *Service) SocialFolder(ctx context.Context, dir string) (contract.Import
 			r.Assets++
 		}
 	}
+	if err := s.saveSeen(ctx, seen); err != nil {
+		return r.ImportReport, err
+	}
 	return r.ImportReport, nil
 }
 
-func (s *Service) savePost(ctx context.Context, plan postPlan) (contract.Post, error) {
-	found, ok, err := s.findPost(ctx, plan.series, plan.title)
+func asImported(p contract.Post, plan postPlan) bool {
+	return p.Title == firstLine(p.Caption) || p.Title == plan.folder
+}
+
+func fileDigest(path string) string {
+	f, err := os.Open(path)
 	if err != nil {
-		return found, err
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return ""
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func (s *Service) findByFolder(ctx context.Context, plan postPlan, seen *seenBook) (contract.Post, bool, error) {
+	none := contract.Post{}
+	claimed := map[string]bool{}
+	for ident, id := range seen.Folders {
+		if ident != plan.ident {
+			claimed[id] = true
+		}
+	}
+	f := contract.PostFilter{Series: plan.series, AppID: plan.appID, Limit: 200}
+	var open []contract.Post
+	for {
+		list, err := s.posts().List(ctx, f)
+		if err != nil {
+			return none, false, err
+		}
+		for _, p := range list {
+			if p.Series == plan.series && !claimed[p.ID] {
+				open = append(open, p)
+			}
+		}
+		if len(list) < f.Limit {
+			break
+		}
+		f.After = list[len(list)-1].ID
+	}
+	if len(open) == 0 {
+		return none, false, nil
+	}
+	mine := map[string]bool{}
+	for _, f := range plan.files {
+		if sum := fileDigest(f.path); sum != "" {
+			mine[sum] = true
+		}
+	}
+	var holding []contract.Post
+	for _, p := range open {
+		full, err := s.posts().Get(ctx, p.ID)
+		if err != nil {
+			return none, false, err
+		}
+		for _, a := range full.Assets {
+			if mine[a.SHA256] {
+				holding = append(holding, full)
+				break
+			}
+		}
+	}
+	switch {
+	case len(holding) == 1:
+		return holding[0], true, nil
+	case len(holding) == 0 && len(open) == 1 && asImported(open[0], plan):
+		return open[0], true, nil
+	}
+	return none, false, nil
+}
+
+func (s *Service) savePost(ctx context.Context, plan postPlan, seen *seenBook, r *run) (contract.Post, error) {
+	var found contract.Post
+	var ok bool
+	var err error
+	if id := seen.Folders[plan.ident]; plan.ident != "" && id != "" {
+		if p, gerr := s.posts().Get(ctx, id); gerr == nil && p.Series == plan.series {
+			found, ok = p, true
+		}
 	}
 	if !ok {
-		return s.posts().Create(ctx, contract.Post{AppID: plan.appID, Series: plan.series, Title: plan.title, Caption: plan.caption, Status: "draft"})
+		found, ok, err = s.findPost(ctx, plan.series, plan.title)
+		if err != nil {
+			return found, err
+		}
+	}
+	if !ok && plan.ident != "" {
+		found, ok, err = s.findByFolder(ctx, plan, seen)
+		if err != nil {
+			return found, err
+		}
+	}
+	if !ok {
+		made, err := s.posts().Create(ctx, contract.Post{AppID: plan.appID, Series: plan.series, Title: plan.title, Caption: plan.caption, Status: "draft"})
+		if err == nil {
+			seen.Posts[made.ID] = seenPost{Caption: digest(plan.caption), Title: digest(plan.title)}
+			if plan.ident != "" {
+				seen.Folders[plan.ident] = made.ID
+			}
+		}
+		return made, err
+	}
+	if plan.ident != "" {
+		seen.Folders[plan.ident] = found.ID
 	}
 	full, err := s.posts().Get(ctx, found.ID)
 	if err != nil {
@@ -272,19 +376,41 @@ func (s *Service) savePost(ctx context.Context, plan postPlan) (contract.Post, e
 	}
 	patch := contract.PostPatch{Rev: full.Rev}
 	changed := false
-	if full.Caption != plan.caption {
+	was, recorded := seen.Posts[full.ID]
+	if !recorded && full.Rev == 1 && asImported(full, plan) {
+		was = seenPost{Caption: digest(full.Caption), Title: digest(full.Title)}
+	}
+	switch {
+	case full.Caption == plan.caption:
+		was.Caption = digest(plan.caption)
+	case full.Caption == "" || was.Caption == digest(full.Caption):
 		patch.Caption = &plan.caption
+		was.Caption = digest(plan.caption)
 		changed = true
+	default:
+		r.skip("%q: the caption here is not the one last imported, so the file did not replace it. Delete the post here and import again to take the file's caption.", full.Title)
+	}
+	switch {
+	case full.Title == plan.title:
+		was.Title = digest(plan.title)
+	case was.Title == digest(full.Title):
+		patch.Title = &plan.title
+		was.Title = digest(plan.title)
+		changed = true
+	case was.Title != digest(plan.title):
+		r.skip("%q keeps its title, which is not the one last imported, so the file did not rename it.", full.Title)
 	}
 	if plan.appID != "" && full.AppID != plan.appID {
 		patch.AppID = &plan.appID
 		changed = true
 	}
 	if !changed {
+		seen.Posts[full.ID] = was
 		return full, nil
 	}
 	if _, err := s.posts().Update(ctx, full.ID, patch); err != nil {
 		return full, err
 	}
+	seen.Posts[full.ID] = was
 	return s.posts().Get(ctx, full.ID)
 }

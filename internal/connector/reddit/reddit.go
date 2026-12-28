@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -166,6 +167,9 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 		}
 	}
 	resp, raw, err := s.call(ctx, http.MethodPost, "/api/submit", form)
+	if contract.IsUnanswered(err) {
+		return contract.PublishResult{Credential: s.updated()}, contract.LostPost("Reddit", "did not answer after the post was sent")
+	}
 	if err != nil {
 		return contract.PublishResult{Credential: s.updated()}, err
 	}
@@ -173,6 +177,9 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 	jerr := json.Unmarshal(raw, &a)
 	if ps := problems(a); len(ps) > 0 {
 		return contract.PublishResult{Credential: s.updated()}, errors.New(sentence(ps[0], sr))
+	}
+	if resp.StatusCode >= 500 {
+		return contract.PublishResult{Credential: s.updated()}, contract.LostPost("Reddit", "answered with status "+strconv.Itoa(resp.StatusCode)+" after the post was sent")
 	}
 	if resp.StatusCode/100 != 2 {
 		return contract.PublishResult{Credential: s.updated()}, statusError("submit the post", resp, raw)

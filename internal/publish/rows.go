@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/nodemode-dev/formsocial/internal/contract"
@@ -67,6 +68,48 @@ func (s *Service) insertPub(ctx context.Context, p contract.Publication) error {
 	return err
 }
 
+func (s *Service) Recover(ctx context.Context) error {
+	rows, err := s.d.Store.Read.QueryContext(ctx, `SELECT DISTINCT platform FROM publications WHERE state IN ('queued','running')`)
+	if err != nil {
+		return err
+	}
+	var platforms []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			rows.Close()
+			return err
+		}
+		platforms = append(platforms, p)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, p := range platforms {
+		why := "The server stopped while this post was going out. Check " + s.platformName(p) + " before publishing again, in case it went out."
+		if _, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET state = 'failed', error = ?, finished_at = ? WHERE platform = ? AND state IN ('queued','running')`, why, store.Now(), p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Service) dropped(job contract.Job) {
+	var in payload
+	if json.Unmarshal([]byte(job.Payload), &in) != nil {
+		return
+	}
+	pub, err := s.Publication(context.Background(), in.PublicationID)
+	if err != nil || pub.State != "queued" {
+		return
+	}
+	pub.State, pub.Error = contract.PublicationFailed, "It was cancelled before it was posted."
+	if _, err := s.settle(context.Background(), pub); err != nil {
+		s.d.Log.Warn("could not close a cancelled publication", "publication", pub.ID, "err", err)
+	}
+}
+
 func (s *Service) setJob(ctx context.Context, id, jobID string) error {
 	_, err := s.d.Store.Write.ExecContext(ctx, `UPDATE publications SET job_id = ? WHERE id = ?`, jobID, id)
 	return err
@@ -94,10 +137,21 @@ func (s *Service) finishPub(ctx context.Context, p contract.Publication) (contra
 	return s.Publication(ctx, p.ID)
 }
 
-func (s *Service) busy(ctx context.Context, variantID string) (bool, error) {
-	var n int
-	err := s.d.Store.Read.QueryRowContext(ctx, `SELECT COUNT(*) FROM publications WHERE variant_id = ? AND state IN ('queued','running') AND dry_run = 0`, variantID).Scan(&n)
-	return n > 0, err
+func (s *Service) busy(ctx context.Context, variantID string) (string, error) {
+	var state string
+	err := s.d.Store.Read.QueryRowContext(ctx, `SELECT state FROM publications WHERE variant_id = ? AND state IN ('queued','running','pending') AND dry_run = 0 LIMIT 1`, variantID).Scan(&state)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return state, err
+}
+
+func (s *Service) busyError(platform, state string) error {
+	name := s.platformName(platform)
+	if state == contract.PublicationPending {
+		return httpx.Fail(http.StatusConflict, "busy", fmt.Sprintf("%s is still working on this text. Press Check on its entry in Publish.", name))
+	}
+	return httpx.Fail(http.StatusConflict, "busy", fmt.Sprintf("This %s text is already being published. Wait for it to finish.", name))
 }
 
 func (s *Service) addNote(ctx context.Context, id, note string) {

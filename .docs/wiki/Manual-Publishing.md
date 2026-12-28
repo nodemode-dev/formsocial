@@ -14,7 +14,7 @@ Instagram and Threads fetch media from a link, so they need FormSocial reachable
 
 ## Ready to publish
 
-**Ready to publish** lists each post with texts marked Ready, and for each text the **Account** and the **File** it would send (the newest ready render with the voice-over, else the clip, else a picture). **Mark a text ready first** appears when none is. Only an approved or scheduled post can really be published.
+**Ready to publish** lists each post with texts marked Ready, and for each text the **Account** and the **File** it would send (the newest ready render with the voice-over, else the clip, else a picture). **Mark a text ready first** appears when none is. Only an approved or scheduled post can really be published. A change by anyone but the owner to its texts, title, clip or pictures, or a new render they start, sends it back to review. **Check** does not publish a copy Instagram or Threads prepared if the text has changed since or the post is back in review.
 
 ## Publishing
 

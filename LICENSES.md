@@ -63,7 +63,7 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | --- | --- | --- |
 | `web/src/ui/kit/tokens.css`, `scrollbars.css`, `dom.ts` | formvis 1.53.9, by way of the family design pack | Apache-2.0 (parts MIT, from the NodeMode base) |
 | `web/src/ui/kit/commands.ts` | FormDeck `frontend/src/ui/commands.ts` | Apache-2.0 |
-| `web/src/dock/` (16 files, module 2.3.1, hashes in its `MANIFEST.json`) | Form.md `web/src/dock/` (itself an unchanged copy of the FormVis dock) | Apache-2.0 |
+| `web/src/dock/` (16 files, module 2.4.2, hashes in its `MANIFEST.json`) | FormPDF `frontend/src/dock/`, unchanged; 2.4.2 was made there and FormVis, the dock's source, still has to take it | Apache-2.0 |
 | `src-tauri/src/desktop_entry.rs`, `src-tauri/src/ui_scale.rs`, `web/src/ui/kit/ui-scale.ts` | the Form family modules (FormAI suite, 0.7.0 here) | Apache-2.0 |
 | `web/src/fonts/inter-*.woff2` with `Inter-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
 | `web/src/fonts/jetbrains-mono-*.woff2` with `JetBrainsMono-OFL.txt` | Form.md `web/src/fonts/` | SIL OFL 1.1 |
@@ -89,7 +89,6 @@ Apache-2.0 work carried into this GPL-3.0-only repository keeps its notices. The
 | `internal/providers/` | FormNET 0.13.0 `internal/providers/` (Apache-2.0) | settings kept in FormSocial's settings table, keys through `contract.Secrets`, the instructions passed in, token counts read |
 | `src-tauri/src/titlebar.rs`, `web/src/ui/frame/caption.ts`, `web/src/dock-tabs.ts`, `web/src/android.ts` | FormNET 0.13.0's files of similar names (Apache-2.0) | FormSocial's names, classes and bridge |
 | `android/` | FormNET 0.13.0 `android/` (Apache-2.0), itself after FormPDF's shell | FormSocial's names, port, shared media files, Custom Tab sign-in and the save sheet; `SecretKey.kt`, `Termux.kt`, `EngineProvider.kt` are the family's shared files, only the package line changed |
-| `web/src/dock/` 2.4.0 | the family dock module, byte for byte as in FormNET and Form.md | nothing |
 | AndroidX browser 1.8.0 | Apache-2.0 | the Android shell, Custom Tabs for sign-in |
 
 ### Written here from family recipes

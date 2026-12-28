@@ -3,6 +3,7 @@ import { icon } from './icons';
 import type { Commands } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { MENU_PAD, MORE_HTML, barFloor, menuCap, showMore } from './menu-fit';
+import { rootZoom } from './ui-scale';
 
 export type MenuItem = string | '-' | SubMenu;
 export interface SubMenu { label: string; items: MenuItem[] }
@@ -182,6 +183,9 @@ export class PopupMenu {
 
   openAt(x: number, y: number, below = false, focusFirst = false): void {
     if (!this.parent && !this.isOpen) this.returnTo = document.activeElement as HTMLElement | null;
+    const z = rootZoom(), wide = window.innerWidth / z, tall = window.innerHeight / z;
+    x /= z;
+    y /= z;
     this.floor = below ? y : barFloor();
     this.refresh();
     this.panel.style.visibility = 'hidden';
@@ -189,9 +193,9 @@ export class PopupMenu {
     this.panel.hidden = false;
     this.list.scrollTop = 0;
     const w = this.panel.offsetWidth, h = this.panel.offsetHeight;
-    const fitsRight = below || x + w <= window.innerWidth - MENU_PAD, fitsBelow = y + h <= window.innerHeight - MENU_PAD;
-    const left = Math.max(MENU_PAD, Math.min(fitsRight ? x : x - w, window.innerWidth - w - MENU_PAD));
-    const top = below ? y : Math.max(this.floor, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - MENU_PAD));
+    const fitsRight = below || x + w <= wide - MENU_PAD, fitsBelow = y + h <= tall - MENU_PAD;
+    const left = Math.max(MENU_PAD, Math.min(fitsRight ? x : x - w, wide - w - MENU_PAD));
+    const top = below ? y : Math.max(this.floor, Math.min(fitsBelow ? y : y - h, tall - h - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
     showMore(this.panel, this.list, true);
@@ -202,7 +206,7 @@ export class PopupMenu {
   openUnder(anchor: HTMLElement, alignRight = false, focusFirst = false): void {
     const r = anchor.getBoundingClientRect();
     this.openAt(alignRight ? r.right : r.left, r.bottom + 4, true, focusFirst);
-    if (alignRight) this.panel.style.left = `${Math.round(Math.max(4, r.right - this.panel.offsetWidth))}px`;
+    if (alignRight) this.panel.style.left = `${Math.round(Math.max(4, r.right / rootZoom() - this.panel.offsetWidth))}px`;
   }
 
   private openBeside(row: DOMRect): void {
@@ -213,9 +217,10 @@ export class PopupMenu {
     this.panel.hidden = false;
     this.list.scrollTop = 0;
     const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = MENU_PAD;
-    const right = row.right - 2, left = row.left - w + 2;
-    const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(this.floor, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const z = rootZoom();
+    const right = row.right / z - 2, left = row.left / z - w + 2;
+    const x = right + w <= window.innerWidth / z - pad ? right : Math.max(pad, left);
+    const y = Math.max(this.floor, Math.min(row.top / z - pad, window.innerHeight / z - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     showMore(this.panel, this.list, true);

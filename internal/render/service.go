@@ -49,6 +49,11 @@ func (module) ID() string { return "render" }
 
 func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 	d.Services.Jobs.Register(jobKind, jobParallel, m.s.runJob)
+	if q, ok := d.Services.Jobs.(interface {
+		OnDrop(string, func(contract.Job))
+	}); ok {
+		q.OnDrop(jobKind, m.s.dropped)
+	}
 	m.s.routes(r)
 	return nil
 }

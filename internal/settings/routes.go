@@ -66,6 +66,11 @@ func (m module) Mount(r *httpx.Router, d *app.Deps) error {
 			sort.Strings(bad)
 			return httpx.Fail(http.StatusBadRequest, "unknown_setting", "these settings are not known: "+strings.Join(bad, ", "))
 		}
+		if _, ok := in.Values[contract.SettingOutsideAgent]; ok {
+			if p := contract.PrincipalFrom(req.Context()); p != nil && p.Via != "session" && p.Via != "tab" {
+				return httpx.Fail(http.StatusForbidden, "person_only", "A person has to change what outside agents may do, in Settings, Agents.")
+			}
+		}
 		if err := s.setMany(req.Context(), in.Values); err != nil {
 			return err
 		}

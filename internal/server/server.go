@@ -134,6 +134,9 @@ func Build(ctx context.Context, cfg config.Config, keys *formsecrets.Store, dist
 		return fail(err)
 	}
 	services.Rendering = renderSvc
+	if err := renderSvc.Recover(ctx); err != nil {
+		return fail(err)
+	}
 	reviewSvc, err := review.New(deps)
 	if err != nil {
 		return fail(err)
@@ -174,6 +177,9 @@ func Build(ctx context.Context, cfg config.Config, keys *formsecrets.Store, dist
 		return fail(err)
 	}
 	services.Publish = publishSvc
+	if err := publishSvc.Recover(ctx); err != nil {
+		return fail(err)
+	}
 	for _, c := range []contract.Connector{
 		x.New(), youtube.New(), discord.New(), instagram.New(), threads.New(), reddit.New(), tiktok.New(), bluesky.New(),
 	} {

@@ -83,13 +83,46 @@ func (s *Service) checkVariant(ctx context.Context, tx *sql.Tx, v *contract.Vari
 	return nil
 }
 
+func ownEdit(ctx context.Context) bool {
+	p := contract.PrincipalFrom(ctx)
+	return p != nil && p.Role == "owner" && (p.Via == "session" || p.Via == "tab" || p.Via == "recipe")
+}
+
+const wasApproved = `(status IN ('approved', 'scheduled') OR (status = 'published' AND EXISTS (SELECT 1 FROM post_variants WHERE post_id = posts.id AND status <> 'published')))`
+
+func reviewAgain(ctx context.Context, tx *sql.Tx, postID string) error {
+	if ownEdit(ctx) {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `UPDATE posts SET status = 'in_review' WHERE id = ? AND `+wasApproved, postID)
+	return err
+}
+
+func (s *Service) ReviewAgain(ctx context.Context, postID string) error {
+	if ownEdit(ctx) {
+		return nil
+	}
+	err := s.d.Store.Tx(ctx, func(tx *sql.Tx) error {
+		if err := reviewAgain(ctx, tx, postID); err != nil {
+			return err
+		}
+		return s.touch(ctx, tx, postID)
+	})
+	if err != nil {
+		return err
+	}
+	s.publishPost(ctx, postID)
+	return nil
+}
+
 func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract.Variant, error) {
 	now := store.Now()
 	err := s.d.Store.Tx(ctx, func(tx *sql.Tx) error {
 		if v.ID != "" {
 			var postID string
 			var rev int
-			err := tx.QueryRowContext(ctx, `SELECT post_id, rev FROM post_variants WHERE id = ?`, v.ID).Scan(&postID, &rev)
+			var old contract.Variant
+			err := tx.QueryRowContext(ctx, `SELECT post_id, rev, platform, body, link, COALESCE(asset_id, '') FROM post_variants WHERE id = ?`, v.ID).Scan(&postID, &rev, &old.Platform, &old.Body, &old.Link, &old.AssetID)
 			if errors.Is(err, sql.ErrNoRows) {
 				return errNoVariant
 			}
@@ -114,6 +147,11 @@ func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract
 			if n, _ := res.RowsAffected(); n == 0 {
 				return errStale
 			}
+			if old.Platform != v.Platform || old.Body != v.Body || old.Link != v.Link || old.AssetID != v.AssetID {
+				if err := reviewAgain(ctx, tx, v.PostID); err != nil {
+					return err
+				}
+			}
 			return s.touch(ctx, tx, v.PostID)
 		}
 		if err := s.postExists(ctx, tx, v.PostID); err != nil {
@@ -132,6 +170,9 @@ func (s *Service) SaveVariant(ctx context.Context, v contract.Variant) (contract
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
 			v.ID, v.PostID, v.Platform, v.Label, v.Body, v.Link, nullable(v.AssetID), v.Status, v.RemoteID, v.RemoteURL, v.PublishedAt, v.Position, now)
 		if err != nil {
+			return err
+		}
+		if err := reviewAgain(ctx, tx, v.PostID); err != nil {
 			return err
 		}
 		return s.touch(ctx, tx, v.PostID)
@@ -158,6 +199,9 @@ func (s *Service) DeleteVariant(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM post_variants WHERE id = ?`, id); err != nil {
+			return err
+		}
+		if err := reviewAgain(ctx, tx, postID); err != nil {
 			return err
 		}
 		return s.touch(ctx, tx, postID)

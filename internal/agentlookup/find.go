@@ -99,7 +99,7 @@ func askShell(sh string, flags []string, env []string, timeout time.Duration) []
 }
 
 func ShellPath(env []string, timeout time.Duration, fresh bool, platform string) ([]string, string) {
-	env = environ(env)
+	env = ShellEnv(env)
 	if timeout <= 0 {
 		timeout = 10 * time.Second
 	}

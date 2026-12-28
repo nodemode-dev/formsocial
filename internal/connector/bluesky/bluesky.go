@@ -104,7 +104,7 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 		URI string `json:"uri"`
 		CID string `json:"cid"`
 	}
-	err := s.authed(ctx, "POST", s.base+"/xrpc/com.atproto.repo.createRecord", "application/json", jsonBody(map[string]any{
+	err := s.create(ctx, s.base+"/xrpc/com.atproto.repo.createRecord", jsonBody(map[string]any{
 		"repo": s.cred["did"], "collection": "app.bsky.feed.post", "record": record,
 	}), &created)
 	if err != nil {

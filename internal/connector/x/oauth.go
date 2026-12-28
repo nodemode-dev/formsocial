@@ -13,9 +13,17 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
-var errReconnect = errors.New("X did not accept the saved sign-in. Press Connect on the X account to sign in again, then try once more.")
+type authError string
+
+func (e authError) Error() string { return string(e) }
+
+func (authError) AuthFailure() bool { return true }
+
+var errReconnect error = authError("X did not accept the saved sign-in. Press Connect on the X account to sign in again, then try once more.")
 
 func (c *Connector) AuthURL(credential map[string]string, redirectURI, state, verifier string) (string, error) {
 	id := strings.TrimSpace(credential["client_id"])
@@ -88,7 +96,11 @@ func (c *Connector) token(ctx context.Context, credential map[string]string, for
 		if why == "" {
 			why = "status " + strconv.Itoa(resp.StatusCode)
 		}
-		return tokenAnswer{}, fmt.Errorf("X refused the sign-in (%s). Check the Client ID, Client secret and callback address in the X Developer Console, then press Connect again.", why)
+		msg := fmt.Sprintf("X refused the sign-in (%s). Check the Client ID, Client secret and callback address in the X Developer Console, then press Connect again.", why)
+		if resp.StatusCode == http.StatusBadRequest || resp.StatusCode == http.StatusUnauthorized {
+			return tokenAnswer{}, authError(msg)
+		}
+		return tokenAnswer{}, errors.New(msg)
 	}
 	return tok, nil
 }
@@ -137,8 +149,12 @@ func (s *session) refresh(ctx context.Context) error {
 	form.Set("grant_type", "refresh_token")
 	form.Set("refresh_token", rt)
 	tok, err := s.c.token(ctx, s.cred, form, s.client)
-	if err != nil {
+	var refused authError
+	if errors.As(err, &refused) {
 		return fmt.Errorf("%w %s", errReconnect, err.Error())
+	}
+	if err != nil {
+		return err
 	}
 	s.cred = mergeToken(s.cred, tok, s.c.now())
 	s.changed = true
@@ -183,9 +199,14 @@ func (s *session) do(ctx context.Context, method, endpoint string, body bodyFunc
 			req.Header.Set("Content-Type", ctype)
 		}
 		req.Header.Set("Authorization", "Bearer "+s.cred["access_token"])
+		req, sent := contract.Watch(req)
 		resp, err := s.client.Do(req)
 		if err != nil {
-			return nil, nil, fmt.Errorf("FormSocial could not reach X: %w. Check the server's internet connection and try again.", err)
+			failed := fmt.Errorf("FormSocial could not reach X: %w. Check the server's internet connection and try again.", err)
+			if sent() {
+				return nil, nil, contract.Unanswered(failed)
+			}
+			return nil, nil, failed
 		}
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		resp.Body.Close()

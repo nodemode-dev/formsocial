@@ -159,7 +159,13 @@ func postToken(ctx context.Context, client *http.Client, form url.Values) (token
 	return tokenReply{}, tokenError(resp.StatusCode, reply.Error)
 }
 
-var errGrant = errors.New("Google no longer accepts the saved YouTube sign-in: the refresh token expired or was revoked. " +
+type authError string
+
+func (e authError) Error() string { return string(e) }
+
+func (authError) AuthFailure() bool { return true }
+
+var errGrant error = authError("Google no longer accepts the saved YouTube sign-in: the refresh token expired or was revoked. " +
 	"This usually means the OAuth consent screen in Google Cloud is still in Testing, where refresh tokens stop working after 7 days. " +
 	"Set the consent screen to In production (or Internal for a Workspace account), then press Connect and sign in again.")
 

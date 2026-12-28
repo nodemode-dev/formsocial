@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 type videoSnippet struct {
@@ -36,9 +38,10 @@ type chunkState struct {
 	offset int64
 	done   bool
 	id     string
+	unsure bool
 }
 
-func (t *tokens) upload(ctx context.Context, file io.ReaderAt, size int64, mime string, meta videoResource) (string, error) {
+func (t *tokens) upload(ctx context.Context, file io.ReaderAt, size int64, mime string, meta videoResource) (id string, err error) {
 	session, err := t.startSession(ctx, size, mime, meta)
 	if err != nil {
 		return "", err
@@ -46,9 +49,21 @@ func (t *tokens) upload(ctx context.Context, file io.ReaderAt, size int64, mime 
 	chunk := chunkSize(size)
 	var offset int64
 	failures := 0
+	unsure := false
+	defer func() {
+		if err != nil && unsure {
+			err = contract.LostPost("YouTube", "did not confirm the video after all of it was sent")
+		}
+	}()
 	for {
 		end := min(offset+chunk, size)
 		st, err := t.sendChunk(ctx, session, file, offset, end, size)
+		if end == size && st.unsure {
+			unsure = true
+		}
+		if err == nil && !st.done && st.offset < size {
+			unsure = false
+		}
 		if err == nil && st.done {
 			return st.id, nil
 		}
@@ -73,14 +88,24 @@ func (t *tokens) upload(ctx context.Context, file io.ReaderAt, size int64, mime 
 			return "", err
 		}
 		st, err = t.querySession(ctx, session, size)
+		for unsure && failures < maxRetries && errors.As(err, &retry) {
+			failures++
+			if err := sleep(ctx, backoff(failures, retry.after)); err != nil {
+				return "", err
+			}
+			st, err = t.querySession(ctx, session, size)
+		}
 		if err != nil {
-			if errors.As(err, &retry) {
+			if !unsure && errors.As(err, &retry) {
 				continue
 			}
 			return "", err
 		}
 		if st.done {
 			return st.id, nil
+		}
+		if st.offset < size {
+			unsure = false
 		}
 		offset = st.offset
 	}
@@ -154,14 +179,16 @@ func (t *tokens) sessionPut(ctx context.Context, session string, body func() (io
 		req.ContentLength = n
 		req.Header.Set("Authorization", "Bearer "+token)
 		req.Header.Set("Content-Range", rng)
+		req, sent := contract.Watch(req)
 		resp, err := t.client.Do(req)
 		if err != nil {
 			if ctx.Err() != nil {
-				return chunkState{}, ctx.Err()
+				return chunkState{unsure: sent()}, ctx.Err()
 			}
-			return chunkState{}, &retryErr{why: plainNetErr(err)}
+			return chunkState{unsure: sent()}, &retryErr{why: plainNetErr(err)}
 		}
 		st, err := readChunkReply(resp)
+		st.unsure = resp.StatusCode >= 500 || resp.StatusCode/100 == 2 && err != nil
 		if resp.StatusCode == http.StatusUnauthorized && attempt == 0 {
 			if err := t.refresh(ctx); err != nil {
 				return chunkState{}, err

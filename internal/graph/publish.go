@@ -53,6 +53,19 @@ func (s *Service) stepRender(ctx context.Context, e *stepEnv) (map[string]any, e
 	if rd == nil {
 		return nil, missing("rendering")
 	}
+	if posts := s.svc().Posts; posts != nil {
+		p, err := posts.Get(ctx, e.postID())
+		if err != nil {
+			return nil, err
+		}
+		clip := false
+		for _, a := range p.Assets {
+			clip = clip || (a.Kind == "video" && (a.Role == "" || a.Role == "clip"))
+		}
+		if !clip {
+			return map[string]any{"jobs": 0, "rendered": 0, "job_ids": ""}, nil
+		}
+	}
 	jobs, err := rd.RenderPost(ctx, e.postID())
 	if err != nil {
 		return nil, err

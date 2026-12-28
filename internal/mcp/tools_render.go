@@ -30,6 +30,9 @@ func (s *Service) renderPost(ctx context.Context, raw json.RawMessage) (any, str
 	if err != nil {
 		return nil, "", err
 	}
+	if err := s.reviewAgain(ctx, in.PostID); err != nil {
+		return nil, "", err
+	}
 	ids := make([]string, 0, len(jobs))
 	for _, j := range jobs {
 		ids = append(ids, j.ID)
@@ -60,7 +63,18 @@ func (s *Service) renderAsset(ctx context.Context, raw json.RawMessage) (any, st
 	if err != nil {
 		return nil, "", err
 	}
+	if err := s.reviewAgain(ctx, in.PostID); err != nil {
+		return nil, "", err
+	}
 	return map[string]any{"job": j}, jobLine(j), nil
+}
+
+func (s *Service) reviewAgain(ctx context.Context, postID string) error {
+	posts, err := s.posts()
+	if err != nil {
+		return err
+	}
+	return posts.ReviewAgain(ctx, postID)
 }
 
 func (s *Service) fmcExport(ctx context.Context, raw json.RawMessage) (any, string, error) {

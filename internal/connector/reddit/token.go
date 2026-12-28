@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 const (
@@ -157,12 +159,17 @@ func (s *session) call(ctx context.Context, method, path string, form url.Values
 		}
 		req.Header.Set("Authorization", "bearer "+s.cred["access_token"])
 		req.Header.Set("User-Agent", s.agent())
+		req, sent := contract.Watch(req)
 		resp, err := s.client.Do(req)
 		if err != nil {
+			failed := errors.New("FormSocial could not reach Reddit. Check the internet connection and try again.")
 			if ctx.Err() != nil {
-				return nil, nil, ctx.Err()
+				failed = ctx.Err()
 			}
-			return nil, nil, errors.New("FormSocial could not reach Reddit. Check the internet connection and try again.")
+			if sent() {
+				return nil, nil, contract.Unanswered(failed)
+			}
+			return nil, nil, failed
 		}
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		resp.Body.Close()

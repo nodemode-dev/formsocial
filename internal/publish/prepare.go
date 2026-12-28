@@ -158,6 +158,15 @@ func (s *Service) chooseAccount(ctx context.Context, accounts contract.Accounts,
 		}
 	}
 	switch {
+	case len(usable) == 1 && len(list) > 1:
+		var out []string
+		for _, a := range list {
+			if a.ID != usable[0].ID {
+				out = append(out, handleOf(a)+" is "+a.State)
+			}
+		}
+		p.AccountWhy = fmt.Sprintf("Only %s can post on %s now: %s.", handleOf(usable[0]), name, strings.Join(out, ", "))
+		p.refuse(http.StatusConflict, "choose_account", p.AccountWhy+" Choose the account to use.")
 	case len(usable) == 1:
 		a := usable[0]
 		p.Account = &a

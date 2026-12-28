@@ -10,6 +10,7 @@ import { publishAll } from './actions';
 import { act, load, nameOfPlatform, type Publication } from './data';
 import { HandoffSection } from './handoff';
 import { HistorySection } from './history';
+import { watchLate } from './late';
 import { ReadySection } from './ready';
 import { Store } from './state';
 
@@ -151,7 +152,7 @@ export const view: View = {
   nav: { count: countReady },
   commands,
   setup(c) {
-    ensureStore(c);
+    watchLate(c, ensureStore(c));
     c.on<Publication>('publication' as Topic, (p) => { if (p?.id) onPublication(p); });
     c.on<Job>('job', (j) => { if (j?.id) onJob(j); });
     c.on<Post | { id?: string; deleted?: boolean }>('post', (d) => {

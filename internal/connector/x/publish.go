@@ -94,6 +94,9 @@ func (c *Connector) publishAPI(ctx context.Context, req contract.PublishRequest)
 		body["media"] = map[string]any{"media_ids": []string{id}}
 	}
 	resp, raw, err := s.do(ctx, http.MethodPost, c.apiBase+"/2/tweets", jsonBody(body))
+	if contract.IsUnanswered(err) {
+		return fail(contract.LostPost("X", "did not answer after the post was sent"))
+	}
 	if err != nil {
 		return fail(err)
 	}
@@ -104,7 +107,13 @@ func (c *Connector) publishAPI(ctx context.Context, req contract.PublishRequest)
 		} `json:"data"`
 	}
 	_ = json.Unmarshal(raw, &out)
-	if resp.StatusCode/100 != 2 || out.Data.ID == "" {
+	if resp.StatusCode >= 500 {
+		return fail(contract.LostPost("X", fmt.Sprintf("answered with status %d after the post was sent", resp.StatusCode)))
+	}
+	if resp.StatusCode/100 == 2 && out.Data.ID == "" {
+		return fail(contract.LostPost("X", "took the post but its answer could not be read"))
+	}
+	if resp.StatusCode/100 != 2 {
 		return fail(c.apiError("creating the post", resp, raw))
 	}
 	return contract.PublishResult{

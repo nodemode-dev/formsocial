@@ -68,7 +68,7 @@ func handleOf(a contract.Account) string {
 func postText(v contract.Variant) string {
 	body := strings.TrimSpace(v.Body)
 	link := strings.TrimSpace(v.Link)
-	if link == "" {
+	if link == "" || strings.Contains(body, link) {
 		return body
 	}
 	if body == "" {

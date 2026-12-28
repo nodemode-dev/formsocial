@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 const maxWait = 120 * time.Second
@@ -25,8 +27,12 @@ func send(ctx context.Context, client *http.Client, build func() (*http.Request,
 			return nil, nil, err
 		}
 		req.Header.Set("User-Agent", userAgent)
+		req, sent := contract.Watch(req)
 		resp, err := client.Do(req)
 		if err != nil {
+			if req.Method == http.MethodPost && sent() {
+				return nil, nil, contract.LostPost("Discord", "did not answer after the post was sent")
+			}
 			if ctx.Err() != nil {
 				return nil, nil, ctx.Err()
 			}

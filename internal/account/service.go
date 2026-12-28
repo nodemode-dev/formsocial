@@ -145,11 +145,6 @@ func (s *Service) setCredential(ctx context.Context, id string, cred map[string]
 	}
 	clean := map[string]string{}
 	pasted := 0
-	if old, oerr := s.Credential(ctx, id); oerr == nil {
-		for k, v := range old {
-			clean[k] = v
-		}
-	}
 	for k, v := range cred {
 		if v = strings.TrimSpace(v); v != "" {
 			clean[k] = v

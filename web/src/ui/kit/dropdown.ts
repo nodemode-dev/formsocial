@@ -1,5 +1,6 @@
 import { el, escapeHtml, setHidden, setText } from './dom';
 import { icon } from './icons';
+import { rootZoom } from './ui-scale';
 
 export function enhanceSelect(select: HTMLSelectElement, opts: { search?: string; onOpen?: () => void } = {}): void {
   const btn = el<HTMLButtonElement>(`<button class="fs-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="fs-dd-label"></span>${icon('chevronDown', 12)}</button>`);
@@ -53,9 +54,10 @@ export function enhanceSelect(select: HTMLSelectElement, opts: { search?: string
     setHidden(pop, false);
     btn.setAttribute('aria-expanded', 'true');
     const r = btn.getBoundingClientRect(), h = pop.offsetHeight;
-    pop.style.minWidth = `${Math.round(r.width)}px`;
-    pop.style.left = `${Math.round(Math.min(r.left, window.innerWidth - pop.offsetWidth - 4))}px`;
-    pop.style.top = `${Math.round(r.bottom + 4 + h <= window.innerHeight - 4 ? r.bottom + 4 : Math.max(4, r.top - 4 - h))}px`;
+    const z = rootZoom(), top = r.top / z, bottom = r.bottom / z;
+    pop.style.minWidth = `${Math.round(r.width / z)}px`;
+    pop.style.left = `${Math.round(Math.min(r.left / z, window.innerWidth / z - pop.offsetWidth - 4))}px`;
+    pop.style.top = `${Math.round(bottom + 4 + h <= window.innerHeight / z - 4 ? bottom + 4 : Math.max(4, top - 4 - h))}px`;
     (search ?? (list.querySelector('.is-chosen') as HTMLElement | null) ?? btn).focus();
     (list.querySelector('.is-chosen') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
   };

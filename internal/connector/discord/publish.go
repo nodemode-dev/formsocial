@@ -94,6 +94,9 @@ func (connector) Publish(ctx context.Context, req contract.PublishRequest) (cont
 	if err != nil {
 		return contract.PublishResult{}, err
 	}
+	if resp.StatusCode >= 500 {
+		return contract.PublishResult{}, contract.LostPost("Discord", fmt.Sprintf("answered with status %d after the post was sent", resp.StatusCode))
+	}
 	if resp.StatusCode/100 != 2 {
 		return contract.PublishResult{}, statusError("post the message", resp, raw)
 	}

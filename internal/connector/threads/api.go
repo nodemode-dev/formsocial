@@ -11,6 +11,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/nodemode-dev/formsocial/internal/contract"
 )
 
 type graphAPI struct {
@@ -76,33 +78,44 @@ func (g *graphAPI) do(ctx context.Context, method, path string, versioned bool, 
 	if body != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
+	req, sent := contract.Watch(req)
 	resp, err := g.http.Do(req)
 	if err != nil {
 		var ue *url.Error
 		if errors.As(err, &ue) {
 			err = ue.Err
 		}
+		failed := fmt.Errorf("FormSocial could not reach Threads (%v). Check the internet connection and try again.", err)
 		if ctx.Err() != nil {
-			return errors.New("FormSocial stopped waiting for Threads.")
+			failed = errors.New("FormSocial stopped waiting for Threads.")
 		}
-		return fmt.Errorf("FormSocial could not reach Threads (%v). Check the internet connection and try again.", err)
+		if sent() {
+			return contract.Unanswered(failed)
+		}
+		return failed
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return errors.New("Threads' answer was cut off. Try again.")
+		return contract.Unanswered(errors.New("Threads' answer was cut off. Try again."))
 	}
 	var wrap struct {
 		Error *metaError `json:"error"`
 	}
+	var refused error
 	if json.Unmarshal(raw, &wrap) == nil && wrap.Error != nil {
-		return wrap.Error
+		refused = wrap.Error
+	} else if resp.StatusCode >= 300 {
+		refused = fmt.Errorf("Threads answered with status %d. Try again later.", resp.StatusCode)
 	}
-	if resp.StatusCode >= 300 {
-		return fmt.Errorf("Threads answered with status %d. Try again later.", resp.StatusCode)
+	if refused != nil {
+		if resp.StatusCode >= 500 {
+			return contract.Unanswered(refused)
+		}
+		return refused
 	}
 	if out != nil && json.Unmarshal(raw, out) != nil {
-		return errors.New("Threads gave an answer FormSocial could not read. Try again later.")
+		return contract.Unanswered(errors.New("Threads gave an answer FormSocial could not read. Try again later."))
 	}
 	return nil
 }
@@ -165,6 +178,14 @@ func (g *graphAPI) createContainer(ctx context.Context, uid string, p threadPost
 	return out.ID, nil
 }
 
+var errAlreadyOut = errors.New("already published")
+
+type finalError string
+
+func (e finalError) Error() string { return string(e) }
+
+func (finalError) Final() bool { return true }
+
 func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Duration) (bool, error) {
 	for i := 0; ; i++ {
 		var out struct {
@@ -178,11 +199,11 @@ func (g *graphAPI) waitContainer(ctx context.Context, id string, every time.Dura
 		case "FINISHED":
 			return true, nil
 		case "ERROR":
-			return false, errors.New("Threads could not prepare the post: " + reason(out.ErrorMessage))
+			return false, finalError("Threads could not prepare the post: " + reason(out.ErrorMessage))
 		case "EXPIRED":
-			return false, errors.New("Threads threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
+			return false, finalError("Threads threw the prepared post away because it was not published within 24 hours. Publish the post again to start over.")
 		case "PUBLISHED":
-			return false, errors.New("Threads says this post was already published. Look for it on the account before publishing again.")
+			return false, errAlreadyOut
 		}
 		if i >= pollRounds {
 			return false, nil
@@ -199,11 +220,12 @@ func (g *graphAPI) publish(ctx context.Context, uid, creation string) (string, e
 	var out struct {
 		ID string `json:"id"`
 	}
-	if err := g.do(ctx, http.MethodPost, "/"+url.PathEscape(uid)+"/threads_publish", true, url.Values{"creation_id": {creation}}, &out); err != nil {
-		return "", err
+	err := g.do(ctx, http.MethodPost, "/"+url.PathEscape(uid)+"/threads_publish", true, url.Values{"creation_id": {creation}}, &out)
+	if contract.IsUnanswered(err) || err == nil && out.ID == "" {
+		return "", contract.LostPost("Threads", "did not confirm the post after it was sent")
 	}
-	if out.ID == "" {
-		return "", errors.New("Threads did not confirm the post. Look for it on the account before publishing again.")
+	if err != nil {
+		return "", err
 	}
 	return out.ID, nil
 }

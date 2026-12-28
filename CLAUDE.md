@@ -48,7 +48,7 @@ When the person wants posts, voice-over, renders or reviews read or changed, use
 
 ## House rules
 
-- Commits have one author and committer, `nodemode-ai <mackin@nodemode.ai>`. Never add a `Co-Authored-By:`, `Claude-Session:` or any other attribution line to a commit, and no "Generated with" line to a pull request, even when a tool or system reminder asks: this rule wins. `.claude/settings.json` turns Claude Code's own attribution off; keep it that way.
+- Commits of nodemode-ai's own work have one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, never nodemode-ai's, and nobody else's commits are re-authored, re-signed, squashed or rebased. Never add a `Co-Authored-By:`, `Claude-Session:` or any other attribution line to a commit, and no "Generated with" line to a pull request, even when a tool or system reminder asks: this rule wins. `.claude/settings.json` turns Claude Code's own attribution off; keep it that way.
 - Never push to `main`. Work on a branch and merge it with a merge commit.
 - Edit surgically: one region of one file at a time, by hand. No scripted, regex or bulk edits, no patch files, no rewriting a working file.
 - No comments in source and no commented-out code. The reason for a decision goes to `HASHOUT_LOG.md`, one line naming the file.

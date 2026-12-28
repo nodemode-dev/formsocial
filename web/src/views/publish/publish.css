@@ -6,6 +6,14 @@
 .fs-pub-banner .fs-check { flex: none; }
 
 .fs-pub-tabs { margin-bottom: var(--space-4); }
+.fs-st-late { height: 20px; padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text-primary); font: inherit; font-size: var(--fs-11); cursor: pointer; }
+.fs-st-late[hidden] { display: none; }
+.fs-st-late > .icon { color: var(--warn); }
+.fs-late-list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
+.fs-late-row { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--line-1); }
+.fs-late-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); overflow-wrap: anywhere; }
+.fs-late-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fs-late-row > .fs-note { margin: 0; }
 .fs-pub-body { display: flex; flex-direction: column; gap: var(--space-6); }
 .fs-pub-body > .fs-section { margin: 0; }
 
