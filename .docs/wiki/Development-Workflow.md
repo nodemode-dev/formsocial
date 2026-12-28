@@ -14,7 +14,7 @@ The house rules are in `CLAUDE.md` (and `AGENTS.md` for other agents). In short:
 - **The window:** mounts once and is patched in place, no flash; every colour and z-index from the tokens in `web/src/ui/theme/` and `web/src/ui/kit/tokens.css`; plain-word strings.
 - **Secrets** only through `d.Services.Secrets` or `d.Services.Accounts.Credential`; never logged, returned or stored in clear.
 - **Versions with dots:** `v0.9.1`.
-- **Commits:** one author and committer, `nodemode-ai <mackin@nodemode.ai>`; Conventional Commits (`feat`, `fix`, `chore`, `build`, `docs`, `refactor`) with the package as scope; no attribution trailer, no emoji, no em dash. The last commit of a release is `chore(release): X.Y.Z`.
+- **Commits:** nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. Conventional Commits (`feat`, `fix`, `chore`, `build`, `docs`, `refactor`) with the package as scope; no attribution trailer, no emoji, no em dash. The last commit of a release is `chore(release): X.Y.Z`.
 - **No tests** unless the owner asks. Pieces are exercised with throwaway programs that are deleted.
 - **Never against real platforms** from an agent session: no real post, account check or hook unless the owner asked for exactly that. Stand-in addresses (`FORMSOCIAL_*_API_BASE` and others, listed in `CLAUDE.md`) replace a platform for a scratch run.
 
