@@ -172,6 +172,21 @@ FormSocial does not host Form extensions: it has no Extensions menu, and FormPor
 - **Data:** the database, media, audio and renders in the data folder (`data/` from a checkout, `~/FormSocial` in the app), never committed. Every token and key it keeps is in the system keychain, or, without one, in `secrets.sealed` there, sealed with a key kept in your config folder, never beside it. `formsocial where` says which.
 - **Network:** only what you ask for: no telemetry, no update check, and the server listens on 127.0.0.1 unless you set `FORMSOCIAL_ADDR`. It talks to a platform when you connect an account or publish, to ElevenLabs with your own key, to GitHub when a recipe watches a release, and to the address of a webhook you add.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formsocial/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formsocial/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formsocial/score.svg" alt="FormSocial's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormSocial compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formsocial](https://formai.tools/benchmarks/formsocial/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
